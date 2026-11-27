@@ -83,6 +83,21 @@ const OrganizationAdminPage = lazy(() =>
     default: module.OrganizationAdminPage,
   })),
 );
+const AdmissionsListPage = lazy(() =>
+  import('../admissions/AdmissionsListPage.js').then((module) => ({
+    default: module.AdmissionsListPage,
+  })),
+);
+const ApplicationReviewPage = lazy(() =>
+  import('../admissions/ApplicationReviewPage.js').then((module) => ({
+    default: module.ApplicationReviewPage,
+  })),
+);
+const NewApplicationPage = lazy(() =>
+  import('../admissions/AdmissionsListPage.js').then((module) => ({
+    default: module.NewApplicationPage,
+  })),
+);
 const EnrollmentWizardPage = lazy(() =>
   import('../students/EnrollmentWizardPage.js').then((module) => ({
     default: module.EnrollmentWizardPage,
@@ -317,7 +332,15 @@ const roleRoutes: RouteObject[] = [
       },
       {
         path: 'organizations/:organizationId/admissions',
-        element: <Navigate to="../admissions/enroll" replace />,
+        element: <AdmissionsListPage />,
+      },
+      {
+        path: 'organizations/:organizationId/admissions/applications/new',
+        element: <NewApplicationPage />,
+      },
+      {
+        path: 'organizations/:organizationId/admissions/applications/:applicationId',
+        element: <ApplicationReviewPage />,
       },
       {
         path: 'organizations/:organizationId/admissions/enroll',
@@ -498,6 +521,10 @@ const roleRoutes: RouteObject[] = [
       {
         path: 'organizations/:organizationId/attendance',
         element: <AttendanceDashboard />,
+      },
+      {
+        path: 'organizations/:organizationId/timetable',
+        element: <TeacherTimetablePage />,
       },
       {
         path: 'organizations/:organizationId/examinations',

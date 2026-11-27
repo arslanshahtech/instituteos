@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { CalendarDays, CheckCircle2, Clock3, XCircle } from 'lucide-react';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { paginateItems } from './attendance-utils.js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../components/ui/Button.js';
@@ -32,11 +34,14 @@ interface Props {
   organizationId: string;
   campusId: string;
   academicYearId: string;
+  academicYearLabel: string;
+  campusLabel: string;
   date: string;
   onDateChange: (date: string) => void;
   classes: ClassChoice[];
   sections: SectionChoice[];
   canWrite: boolean;
+  mode?: 'overview' | 'classes';
   onOpenRegister: (classId: string, sectionId: string) => void;
 }
 
@@ -77,11 +82,14 @@ export function AttendanceClassesOverview({
   organizationId,
   campusId,
   academicYearId,
+  academicYearLabel,
+  campusLabel,
   date,
   onDateChange,
   classes,
   sections,
   canWrite,
+  mode = 'classes',
   onOpenRegister,
 }: Props) {
   const queryClient = useQueryClient();
@@ -89,6 +97,8 @@ export function AttendanceClassesOverview({
   const [period, setPeriod] = useState<'week' | 'month'>('month');
   const range = useMemo(() => periodRange(date, period), [date, period]);
   const [search, setSearch] = useState('');
+  const [selectedClassId, setSelectedClassId] = useState('');
+  const [selectedSectionId, setSelectedSectionId] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 6;
   const [bulkSaving, setBulkSaving] = useState(false);
@@ -209,6 +219,12 @@ export function AttendanceClassesOverview({
     ],
   );
 
+  const classOptions = Array.from(
+    new Map(cards.map((card) => [card.classId, card.className])).entries(),
+  );
+  const sectionOptions = cards.filter(
+    (card) => !selectedClassId || card.classId === selectedClassId,
+  );
   const filteredCards = cards.filter((card) => {
     const matchesFilter = filter === 'All' || card.status === filter;
     const needle = search.trim().toLocaleLowerCase();
@@ -217,7 +233,9 @@ export function AttendanceClassesOverview({
       `${card.className} ${card.sectionName}`
         .toLocaleLowerCase()
         .includes(needle);
-    return matchesFilter && matchesSearch;
+    const matchesClass = !selectedClassId || card.classId === selectedClassId;
+    const matchesSection = !selectedSectionId || card.sectionId === selectedSectionId;
+    return matchesFilter && matchesSearch && matchesClass && matchesSection;
   });
 
   const {
@@ -227,6 +245,7 @@ export function AttendanceClassesOverview({
     start: pageStart,
     end: pageEnd,
   } = paginateItems(filteredCards, page, pageSize);
+  const displayCards = mode === 'overview' ? filteredCards : visibleCards;
 
   const totals = cards.reduce(
     (result, card) => ({
@@ -353,7 +372,7 @@ export function AttendanceClassesOverview({
 
   return (
     <div
-      className="attendance-classes-overview"
+      className={`attendance-classes-overview${mode === 'overview' ? ' attendance-classes-overview--landing' : ''}`}
       data-testid="attendance-classes-overview"
     >
       <section
@@ -362,48 +381,43 @@ export function AttendanceClassesOverview({
       >
         <div className="attendance-classes-summary-heading">
           <div>
-            <h2>Attendance summary</h2>
-            <p>
-              {period === 'week' ? 'This week' : 'This month'} ·{' '}
-              {periodTotals.recorded} recorded entries
-            </p>
+            <h2>Attendance Overview</h2>
+            <p>{localDateLabel(date)} · {period === 'week' ? 'Weekly' : 'Monthly'} summary</p>
           </div>
-          <span>
-            {totalClasses} {totalClasses === 1 ? 'class' : 'classes'} ·{' '}
-            {cards.length} sections · {totals.students} students
-          </span>
-        </div>
-        <div className="attendance-classes-stats">
-          {(
-            [
-              {
-                status: 'present',
-                label: 'Present',
-                count: periodTotals.present,
-              },
-              { status: 'absent', label: 'Absent', count: periodTotals.absent },
-              { status: 'late', label: 'Late', count: periodTotals.late },
-              { status: 'leave', label: 'Leave', count: periodTotals.leave },
-            ] as const
-          ).map((item) => (
-            <article
-              className={`attendance-classes-stat attendance-classes-stat--${item.status}`}
-              key={item.status}
-            >
-              <span className="attendance-classes-stat-label">
-                <span aria-hidden="true" />
-                {item.label}
-              </span>
-              <strong>{item.count}</strong>
-              <p>
-                {periodTotals.recorded
-                  ? `${Math.round((item.count / periodTotals.recorded) * 100)}% of recorded entries`
-                  : 'No records in this period'}
-              </p>
-            </article>
-          ))}
+          <div className="attendance-classes-summary-context">
+            <span><small>SESSION</small><strong>{academicYearLabel}</strong></span>
+            <span><small>CAMPUS</small><strong>{campusLabel}</strong></span>
+            <span><small>CLASSES</small><strong>{totalClasses}</strong></span>
+            <span><small>STUDENTS</small><strong>{totals.students}</strong></span>
+          </div>
         </div>
       </section>
+
+      <div className="workspace-metric-grid attendance-classes-stats" aria-label="Attendance totals">
+        {([
+          { status: 'present', label: 'Present', count: periodTotals.present, icon: CheckCircle2 },
+          { status: 'absent', label: 'Absent', count: periodTotals.absent, icon: XCircle },
+          { status: 'late', label: 'Late', count: periodTotals.late, icon: Clock3 },
+          { status: 'leave', label: 'Leave', count: periodTotals.leave, icon: CalendarDays },
+        ] as const).map((item) => (
+          <WorkspaceMetricCard
+            key={item.status}
+            metric={{
+              label: item.label,
+              value: String(item.count),
+              detail: periodTotals.recorded
+                ? `${Math.round((item.count / periodTotals.recorded) * 100)}% of recorded entries`
+                : 'No records in this period',
+              icon: item.icon,
+              progress: periodTotals.recorded
+                ? (item.count / periodTotals.recorded) * 100
+                : 0,
+              className: `attendance-classes-stat attendance-classes-stat--${item.status} attendance-metric-card attendance-metric-${item.status}`,
+            }}
+            labelClassName="attendance-classes-stat-label"
+          />
+        ))}
+      </div>
 
       <section
         className="attendance-classes-filter-panel"
@@ -419,29 +433,16 @@ export function AttendanceClassesOverview({
               value={date}
             />
           </label>
-          <label className="attendance-classes-period">
-            <span>Summary period</span>
-            <select
-              aria-label="Attendance summary period"
-              value={period}
-              onChange={(event) =>
-                setPeriod(event.target.value as 'week' | 'month')
-              }
-            >
-              <option value="week">This week</option>
-              <option value="month">This month</option>
-            </select>
-          </label>
           <div className="attendance-classes-search-row">
             <label className="attendance-classes-search">
-              <span>Search classes</span>
+              <span>Search</span>
               <input
                 aria-label="Search classes and sections"
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Search by class or section"
+                placeholder="Search classes..."
                 type="search"
                 value={search}
               />
@@ -460,6 +461,59 @@ export function AttendanceClassesOverview({
               </button>
             )}
           </div>
+          <label className="attendance-classes-select-filter">
+            <span>Class</span>
+            <select
+              aria-label="Filter by class"
+              value={selectedClassId}
+              onChange={(event) => {
+                setSelectedClassId(event.target.value);
+                setSelectedSectionId('');
+                setPage(1);
+              }}
+            >
+              <option value="">All classes</option>
+              {classOptions.map(([id, name]) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="attendance-classes-select-filter">
+            <span>Section</span>
+            <select
+              aria-label="Filter by section"
+              disabled={!selectedClassId}
+              value={selectedSectionId}
+              onChange={(event) => {
+                setSelectedSectionId(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All sections</option>
+              {sectionOptions.map((card) => (
+                <option key={card.sectionId} value={card.sectionId}>
+                  {card.sectionName}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="attendance-classes-period" role="group" aria-label="Summary period">
+            <span>Period</span>
+            <div className="attendance-classes-period-options">
+              <button
+                aria-pressed={period === 'week'}
+                className={period === 'week' ? 'is-active' : ''}
+                onClick={() => setPeriod('week')}
+                type="button"
+              >This week</button>
+              <button
+                aria-pressed={period === 'month'}
+                className={period === 'month' ? 'is-active' : ''}
+                onClick={() => setPeriod('month')}
+                type="button"
+              >This month</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -473,39 +527,50 @@ export function AttendanceClassesOverview({
         className="attendance-classes-list-panel"
         aria-label="Class registers"
       >
-        <label className="attendance-classes-status-filter">
-          <span>Attendance status</span>
-          <select
-            aria-label="Attendance status"
-            onChange={(event) => {
-              setFilter(event.target.value as RegisterFilter);
-              setPage(1);
-            }}
-            value={filter}
-          >
-            <option value="All">All Students ({filterCounts.All})</option>
-            <option value="Not marked">
-              Not marked ({filterCounts['Not marked']})
-            </option>
-            <option value="Partly marked">
-              Partly marked ({filterCounts['Partly marked']})
-            </option>
-            <option value="Marked">Marked ({filterCounts.Marked})</option>
-          </select>
-        </label>
         <div className="attendance-classes-list-toolbar">
-          <div className="attendance-classes-results" aria-live="polite">
-            Showing {pageStart + (filteredCards.length > 0 ? 1 : 0)} to{' '}
-            {pageEnd} of {filteredCards.length} class sections
-          </div>
-          {canWrite && (
-            <Button disabled={bulkSaving} onClick={() => void markAllPresent()}>
-              {bulkSaving ? 'Saving...' : 'Mark All Present'}
-            </Button>
+          {mode === 'overview' ? (
+            <>
+              <div className="attendance-classes-results" aria-live="polite">
+                <strong>Classes at a glance</strong>
+                <span>
+                  {search.trim()
+                    ? `Showing ${filteredCards.length} of ${cards.length} class sections`
+                    : 'Attendance progress for every class and section'}
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="attendance-classes-results" aria-live="polite">
+                Showing {pageStart + (filteredCards.length > 0 ? 1 : 0)} to{' '}
+                {pageEnd} of {filteredCards.length} class sections
+              </div>
+              <label className="attendance-classes-status-filter">
+                <span className="visually-hidden">Filter class attendance</span>
+                <select
+                  aria-label="Attendance status"
+                  onChange={(event) => {
+                    setFilter(event.target.value as RegisterFilter);
+                    setPage(1);
+                  }}
+                  value={filter}
+                >
+                  <option value="All">All classes ({filterCounts.All})</option>
+                  <option value="Not marked">Not marked ({filterCounts['Not marked']})</option>
+                  <option value="Partly marked">Partly marked ({filterCounts['Partly marked']})</option>
+                  <option value="Marked">Marked ({filterCounts.Marked})</option>
+                </select>
+              </label>
+              {canWrite && (
+                <Button disabled={bulkSaving} onClick={() => void markAllPresent()}>
+                  {bulkSaving ? 'Saving...' : 'Mark All Present'}
+                </Button>
+              )}
+            </>
           )}
         </div>
         <div className="attendance-classes-grid">
-          {visibleCards.map((card, index) => (
+          {displayCards.map((card, index) => (
             <article
               className="attendance-class-card"
               key={card.sectionId}
@@ -551,14 +616,23 @@ export function AttendanceClassesOverview({
                   LV: {card.periodCounts.leave}
                 </span>
               </div>
-              <Button
-                className="attendance-class-open-button"
-                onClick={() => onOpenRegister(card.classId, card.sectionId)}
-              >
-                {card.status === 'Marked'
-                  ? 'View Attendance'
-                  : 'Mark Attendance'}
-              </Button>
+              <div className="attendance-class-actions">
+                <Button
+                  className="attendance-class-view-button"
+                  onClick={() => onOpenRegister(card.classId, card.sectionId)}
+                  type="button"
+                  variant="quiet"
+                >
+                  View Class
+                </Button>
+                <Button
+                  className="attendance-class-open-button"
+                  onClick={() => onOpenRegister(card.classId, card.sectionId)}
+                  type="button"
+                >
+                  {card.status === 'Marked' ? 'View Attendance' : 'Mark Attendance'}
+                </Button>
+              </div>
             </article>
           ))}
           {filteredCards.length === 0 && (
@@ -577,32 +651,34 @@ export function AttendanceClassesOverview({
             </div>
           )}
         </div>
-        <nav
-          className="attendance-classes-pagination"
-          aria-label="Class register pages"
-        >
-          <span>
-            Page {currentPage} of {pageCount}
-          </span>
-          <div>
-            <button
-              aria-label="Previous page"
-              disabled={currentPage <= 1}
-              onClick={() => setPage(currentPage - 1)}
-              type="button"
-            >
-              <span aria-hidden="true">‹</span>
-            </button>
-            <button
-              aria-label="Next page"
-              disabled={currentPage >= pageCount}
-              onClick={() => setPage(currentPage + 1)}
-              type="button"
-            >
-              <span aria-hidden="true">›</span>
-            </button>
-          </div>
-        </nav>
+        {mode === 'classes' && (
+          <nav
+            className="attendance-classes-pagination"
+            aria-label="Class register pages"
+          >
+            <span>
+              Page {currentPage} of {pageCount}
+            </span>
+            <div>
+              <button
+                aria-label="Previous page"
+                disabled={currentPage <= 1}
+                onClick={() => setPage(currentPage - 1)}
+                type="button"
+              >
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button
+                aria-label="Next page"
+                disabled={currentPage >= pageCount}
+                onClick={() => setPage(currentPage + 1)}
+                type="button"
+              >
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
+          </nav>
+        )}
       </section>
     </div>
   );

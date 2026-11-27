@@ -96,12 +96,14 @@ describe('AcademicSubjectsReferenceView', () => {
         classes={classes}
         schedules={schedules}
         canWrite
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Subjects' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Subjects' })).toBeNull();
+    expect(
+      within(screen.getByRole('region', { name: 'Subject summary' })).getAllByRole('article'),
+    ).toHaveLength(4);
     expect(screen.getAllByText('Mathematics').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Physics').length).toBeGreaterThan(0);
     const table = screen.getByRole('table');
@@ -111,8 +113,7 @@ describe('AcademicSubjectsReferenceView', () => {
     expect(screen.queryByText('Department')).toBeNull();
   });
 
-  it('filters subjects by class and search and supports create, edit and delete', () => {
-    const onCreate = vi.fn();
+  it('filters subjects by class and search and supports edit and delete', () => {
     const onEdit = vi.fn();
     const onDelete = vi.fn();
     render(
@@ -121,7 +122,6 @@ describe('AcademicSubjectsReferenceView', () => {
         classes={classes}
         schedules={schedules}
         canWrite
-        onCreate={onCreate}
         onEdit={onEdit}
         onDelete={onDelete}
       />,
@@ -151,8 +151,6 @@ describe('AcademicSubjectsReferenceView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Mathematics' }));
     expect(onEdit).toHaveBeenCalledWith(subjects[0]);
     expect(onDelete).toHaveBeenCalledWith(subjects[0]);
-    fireEvent.click(screen.getByRole('button', { name: /Add Subject/ }));
-    expect(onCreate).toHaveBeenCalled();
   });
 
   it('renders mobile subject rows and opens complete subject details', () => {
@@ -183,7 +181,6 @@ describe('AcademicSubjectsReferenceView', () => {
         classes={classes}
         schedules={schedules}
         canWrite
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
@@ -219,7 +216,6 @@ describe('AcademicSubjectsReferenceView', () => {
         classes={classes}
         schedules={schedules}
         canWrite={false}
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
@@ -241,7 +237,6 @@ describe('AcademicSubjectsReferenceView', () => {
         classes={classes}
         schedules={[]}
         canWrite={false}
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,

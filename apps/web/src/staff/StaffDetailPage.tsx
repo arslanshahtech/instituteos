@@ -177,7 +177,7 @@ export function StaffDetailPage() {
   ] as const;
 
   return (
-    <main className="page-stack student-management-page staff-management-page staff-profile-page">
+    <main className="page-stack student-management-page staff-management-page staff-profile-page reference-live-module">
       <div className="staff-profile-page-heading">
         <div className="staff-profile-identity">
           <Link

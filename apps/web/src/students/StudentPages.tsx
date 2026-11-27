@@ -30,6 +30,7 @@ import {
   WorkspaceFilterSelect,
   WorkspaceModuleSection,
   WorkspaceModuleToolbar,
+  WorkspaceMetricCard,
 } from '../components/ui/WorkspacePrimitives.js';
 import { ApiError } from '../api/client.js';
 import { DataTable } from '../components/ui/DataTable.js';
@@ -718,51 +719,46 @@ export function StudentsListPage() {
         />
 
         <section
-          className="student-summary-grid"
+          className="workspace-metric-grid student-summary-grid"
           aria-label="Student overview statistics"
         >
-          <article>
-            <span>STUDENTS</span>
-            <strong>
-              {summary.data?.summary.total.toLocaleString('en-PK') ?? '—'}
-            </strong>
-            <small>Registered student records</small>
-            <span className="student-summary-icon">
-              <Users size={18} />
-            </span>
-          </article>
-          <article>
-            <span>CLASSES</span>
-            <strong>
-              {academicClasses.data?.items.length.toLocaleString('en-PK') ??
-                '—'}
-            </strong>
-            <small>In current session</small>
-            <span className="student-summary-icon">
-              <BookOpen size={18} />
-            </span>
-          </article>
-          <article>
-            <span>SECTIONS</span>
-            <strong>
-              {academicSections.data?.items.length.toLocaleString('en-PK') ??
-                '—'}
-            </strong>
-            <small>In current session</small>
-            <span className="student-summary-icon">
-              <Layers size={18} />
-            </span>
-          </article>
-          <article>
-            <span>SESSIONS</span>
-            <strong>
-              {academicYears.data?.items.length.toLocaleString('en-PK') ?? '—'}
-            </strong>
-            <small>Academic year periods</small>
-            <span className="student-summary-icon">
-              <CalendarDays size={18} />
-            </span>
-          </article>
+          {[
+            {
+              label: 'Students',
+              value: summary.data?.summary.total.toLocaleString('en-PK') ?? '—',
+              detail: 'Registered student records',
+              icon: Users,
+              progress: 88,
+            },
+            {
+              label: 'Classes',
+              value:
+                academicClasses.data?.items.length.toLocaleString('en-PK') ??
+                '—',
+              detail: 'In current session',
+              icon: BookOpen,
+              progress: 64,
+            },
+            {
+              label: 'Sections',
+              value:
+                academicSections.data?.items.length.toLocaleString('en-PK') ??
+                '—',
+              detail: 'In current session',
+              icon: Layers,
+              progress: 52,
+            },
+            {
+              label: 'Sessions',
+              value:
+                academicYears.data?.items.length.toLocaleString('en-PK') ?? '—',
+              detail: 'Academic year periods',
+              icon: CalendarDays,
+              progress: 42,
+            },
+          ].map((metric) => (
+            <WorkspaceMetricCard key={metric.label} metric={metric} />
+          ))}
         </section>
         <WorkspaceModuleSection className="student-filter-panel panel">
           <WorkspaceModuleToolbar className="student-filters">

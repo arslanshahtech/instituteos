@@ -27,6 +27,8 @@ function settingsRecord(
       smsAlerts: false,
       autoAttendanceAlerts: false,
     },
+    navigation: { layout: 'top' },
+    appearance: { theme: 'obsidian-gold' },
     staffSetup: {
       departments: [],
       designations: [],
@@ -71,6 +73,8 @@ function repository(overrides: Partial<SettingsRepository> = {}) {
               ...input.teacherSelfAttendance,
             },
             staffSetup: { ...current.staffSetup, ...input.staffSetup },
+            navigation: { ...current.navigation, ...input.navigation },
+            appearance: { ...current.appearance, ...input.appearance },
           };
         },
       ),
@@ -270,6 +274,26 @@ describe('SettingsService', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
 
     expect(repo.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('persists one of the curated organization themes and rejects unknown themes', async () => {
+    const repo = repository();
+    const service = new SettingsService(repo);
+    await service.updateSettings(
+      organizationId,
+      { appearance: { theme: 'teal-ocean' } },
+      { userId, role: 'organization_owner' },
+    );
+    expect(repo.updateSettings).toHaveBeenCalledWith(organizationId, {
+      appearance: { theme: 'teal-ocean' },
+    });
+    await expect(
+      service.updateSettings(
+        organizationId,
+        { appearance: { theme: 'rose-quartz' as 'obsidian-gold' } },
+        { userId, role: 'organization_owner' },
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('rejects settings updates from non-manager roles', async () => {

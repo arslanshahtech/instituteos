@@ -21,6 +21,8 @@ function settingsRecord(
       record.localization as OrganizationSettingsRecord['localization'],
     notifications:
       record.notifications as OrganizationSettingsRecord['notifications'],
+    navigation: (record.navigation ?? { layout: 'top' }) as OrganizationSettingsRecord['navigation'],
+    appearance: (record.appearance ?? { theme: 'obsidian-gold' }) as OrganizationSettingsRecord['appearance'],
     staffSetup: (record.staffSetup ?? {
       departments: [],
       designations: [],
@@ -48,6 +50,8 @@ function updateFields(input: OrganizationSettingsInput) {
     'notifications',
     'teacherSelfAttendance',
     'staffSetup',
+    'navigation',
+    'appearance',
   ] as const) {
     const values = input[section];
     if (!values) continue;

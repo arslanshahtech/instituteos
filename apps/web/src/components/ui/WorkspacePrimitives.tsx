@@ -7,6 +7,7 @@ export interface WorkspaceMetric {
   value: string;
   detail: string;
   icon: LucideIcon;
+  progress?: number;
   className?: string;
 }
 
@@ -273,19 +274,53 @@ export function WorkspaceStaffCard({
   );
 }
 
-export function WorkspaceMetricCard({ metric }: { metric: WorkspaceMetric }) {
+export function WorkspaceMetricCard({
+  metric,
+  onClick,
+  ariaPressed,
+  labelClassName = '',
+  iconClassName = '',
+}: {
+  metric: WorkspaceMetric;
+  onClick?: () => void;
+  ariaPressed?: boolean;
+  labelClassName?: string;
+  iconClassName?: string;
+}) {
   const Icon = metric.icon;
-  return (
-    <article
-      className={`reference-metric-card ${metric.className ?? ''}`.trim()}
-    >
-      <div className="reference-metric-icon">
+  const className = `reference-metric-card workspace-metric-card ${metric.className ?? ''}`.trim();
+  const content = (
+    <>
+      <div className={`reference-metric-icon ${iconClassName}`.trim()}>
         <Icon size={15} aria-hidden="true" />
       </div>
-      <span className="reference-metric-label">{metric.label}</span>
+      <span className={`reference-metric-label ${labelClassName}`.trim()}>
+        {metric.label}
+      </span>
       <strong>{metric.value}</strong>
       <small>{metric.detail}</small>
-    </article>
+      {metric.progress !== undefined && (
+        <span className="reference-metric-progress" aria-hidden="true">
+          <span
+            style={{
+              width: `${Math.max(0, Math.min(100, metric.progress))}%`,
+            }}
+          />
+        </span>
+      )}
+    </>
+  );
+  return onClick ? (
+    <button
+      type="button"
+      className={className}
+      onClick={onClick}
+      aria-pressed={ariaPressed}
+    >
+      {content}
+    </button>
+  ) : (
+    <article className={className}>{content}</article>
   );
 }
 

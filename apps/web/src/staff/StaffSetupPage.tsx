@@ -352,7 +352,7 @@ export function StaffSetupPage() {
     );
 
   return (
-    <div className="staff-setup-page">
+    <div className="staff-setup-page reference-live-module">
       <WorkspacePageHeading
         eyebrow=""
         title="Staff Setup"

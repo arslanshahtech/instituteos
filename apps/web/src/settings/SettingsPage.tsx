@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Check, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
+import { Bell, Check, LockKeyhole, ShieldCheck, UserRound, PanelsTopLeft, Palette, Sparkles } from 'lucide-react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { ErrorState, LoadingState } from '../components/ui/States.js';
 import { apiMessage, useOrganizationAccess } from '../staff/StaffPageShared.js';
@@ -14,7 +14,7 @@ import { ProfileSettingsPage } from './ProfileSettingsPage.js';
 import './settings.css';
 
 const managerRoles = ['organization_owner', 'organization_admin'];
-type SettingsTab = 'my-profile' | 'notifications' | 'roles-permissions';
+type SettingsTab = 'my-profile' | 'notifications' | 'roles-permissions' | 'navigation' | 'appearance';
 type Permission = string;
 type RolePolicyData = {
   policies: Record<string, Permission[]>;
@@ -109,6 +109,15 @@ const permissionGroups: Array<{
   },
 ];
 
+const themeOptions = [
+  { id: 'obsidian-gold', name: 'Black & Gold', mood: 'Warm understated luxury', colors: ['#20201E', '#33312C', '#B18A4B', '#F6F5F1'] },
+  { id: 'midnight-sapphire', name: 'Midnight Sapphire', mood: 'Refined executive blue', colors: ['#1D3046', '#304963', '#527DAA', '#F3F6F9'] },
+  { id: 'teal-ocean', name: 'Teal Ocean', mood: 'Balanced coastal teal', colors: ['#203F40', '#345958', '#438E87', '#F3F7F6'] },
+  { id: 'sage-forest', name: 'Sage Forest', mood: 'Natural muted green', colors: ['#293C32', '#405747', '#718B70', '#F5F7F2'] },
+  { id: 'violet-mist', name: 'Lavender Slate', mood: 'Quiet refined lavender', colors: ['#343344', '#4B4A60', '#8B829F', '#F7F6F8'] },
+  { id: 'jade-luxe', name: 'Jade Luxe', mood: 'Deep sophisticated jade', colors: ['#254139', '#3B5C50', '#568E78', '#F3F7F4'] },
+] as const;
+
 const settingsTabs: Array<{
   id: SettingsTab;
   title: string;
@@ -124,6 +133,16 @@ const settingsTabs: Array<{
     title: 'Notifications',
     icon: Bell,
   },
+  {
+    id: 'navigation',
+    title: 'Navigation layout',
+    icon: PanelsTopLeft,
+  },
+  {
+    id: 'appearance',
+    title: 'Appearance & Themes',
+    icon: Palette,
+  },
 ];
 
 function parseSettingsTab(value: string | null): SettingsTab {
@@ -131,6 +150,8 @@ function parseSettingsTab(value: string | null): SettingsTab {
     'my-profile',
     'notifications',
     'roles-permissions',
+    'navigation',
+    'appearance',
   ];
   return allowed.includes(value as SettingsTab)
     ? (value as SettingsTab)
@@ -178,7 +199,7 @@ function RolePermissionsPanel({ organizationId }: { organizationId: string }) {
   });
   const activeCount = useMemo(() => selected.length, [selected]);
   if (query.isPending)
-    return <LoadingState message="Loading role permissions…" />;
+    return <LoadingState message="Loading role permissionsÃ¢â‚¬Â¦" />;
   if (query.error || !query.data) {
     return (
       <ErrorState
@@ -249,7 +270,7 @@ function RolePermissionsPanel({ organizationId }: { organizationId: string }) {
             disabled={!dirty || save.isPending}
             onClick={() => save.mutate()}
           >
-            {save.isPending ? 'Saving…' : 'Save permissions'}
+            {save.isPending ? 'SavingÃ¢â‚¬Â¦' : 'Save permissions'}
           </button>
         </div>
       </div>
@@ -375,7 +396,7 @@ function NotificationsSettings({
       </div>
       {saving && (
         <p className="settings-saving-note" role="status">
-          Saving notification preferences…
+          Saving notification preferencesÃ¢â‚¬Â¦
         </p>
       )}
     </section>
@@ -396,7 +417,7 @@ export function SettingsPage() {
     access.data?.permissions.includes('organization.update') === true;
   const isOwner = access.data?.role === 'organization_owner';
   const activeTab =
-    (requestedTab === 'notifications' && !canReadSettings) ||
+    ((requestedTab === 'notifications' || requestedTab === 'navigation' || requestedTab === 'appearance') && !canReadSettings) ||
     (requestedTab === 'roles-permissions' && !isOwner)
       ? 'my-profile'
       : requestedTab;
@@ -411,7 +432,7 @@ export function SettingsPage() {
   }, [access.data, access.isPending, activeTab, searchParams, setSearchParams]);
 
   if (access.isPending)
-    return <LoadingState message="Checking organization access…" />;
+    return <LoadingState message="Checking organization accessÃ¢â‚¬Â¦" />;
   if (access.error || !access.data) {
     return (
       <ErrorState
@@ -483,7 +504,7 @@ export function SettingsPage() {
             />
           )
         ) : settings.isPending ? (
-          <LoadingState message="Loading organization settings…" />
+          <LoadingState message="Loading organization settingsÃ¢â‚¬Â¦" />
         ) : settings.error || !settings.data ? (
           <ErrorState
             title="Organization settings unavailable"
@@ -496,6 +517,58 @@ export function SettingsPage() {
           />
         ) : (
           <>
+            {activeTab === 'appearance' && (
+              <section className="settings-card organization-theme-settings">
+                <header className="settings-card-heading organization-theme-heading">
+                  <div>
+                    <span className="settings-kicker">WORKSPACE PERSONALIZATION</span>
+                    <h2>Choose your institute theme</h2>
+                    <p>Select a premium color identity. Your choice is saved for this organization and applied across the workspace.</p>
+                  </div>
+                  <span className="organization-theme-count"><Sparkles size={15} /> {themeOptions.length} curated themes</span>
+                </header>
+                <div className="organization-theme-grid" aria-label="Available organization themes">
+                  {themeOptions.map((theme) => {
+                    const selected = settings.data!.settings.appearance.theme === theme.id;
+                    return (
+                      <button key={theme.id} type="button" className={'organization-theme-option' + (selected ? ' is-selected' : '')} aria-pressed={selected} disabled={!canUpdateSettings || updateSettings.isPending} onClick={() => updateSettings.mutate({ appearance: { theme: theme.id } })}>
+                        <span className="organization-theme-preview" aria-hidden="true">
+                          <span className="organization-theme-preview-top" style={{ background: theme.colors[0] }}><i style={{ background: theme.colors[2] }} /><i /><i /></span>
+                          <span className="organization-theme-preview-body" style={{ background: theme.colors[3] }}><i style={{ background: theme.colors[1] }} /><i style={{ background: theme.colors[2] }} /><i /></span>
+                          <span className="organization-theme-swatches">{theme.colors.map((color) => <i key={color} style={{ background: color }} />)}</span>
+                        </span>
+                        <span className="organization-theme-copy"><strong>{theme.name}</strong><small>{theme.mood}</small></span>
+                        <span className="organization-theme-selection">{selected ? <><Check size={14} /> Selected</> : 'Select theme'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {!canUpdateSettings && <p className="settings-readonly-note">You have read-only access to organization settings.</p>}
+                {updateSettings.isPending && <p className="settings-saving-note" role="status">Applying your theme?</p>}
+              </section>
+            )}
+            {activeTab === 'navigation' && (
+              <section className="settings-card organization-navigation-settings">
+                <header className="settings-card-heading">
+                  <div>
+                    <span className="settings-kicker">WORKSPACE EXPERIENCE</span>
+                    <h2>Organization navigation</h2>
+                    <p>Choose how this organizationÃ¢â‚¬â„¢s modules appear to its users. The selected layout is saved for this organization.</p>
+                  </div>
+                </header>
+                <div className="organization-navigation-options" role="radiogroup" aria-label="Navigation layout">
+                  {([{ value: 'top', title: 'Top header navigation', description: 'Dashboard stays as a direct link. Other group names expand to show their modules.' }, { value: 'sidebar', title: 'Side navigation', description: 'Keep the existing vertical navigation with expandable module groups.' }] as const).map((option) => (
+                    <label className={'organization-navigation-option' + (settings.data!.settings.navigation.layout === option.value ? ' is-selected' : '')} key={option.value}>
+                      <input type="radio" name="organization-navigation-layout" value={option.value} checked={settings.data!.settings.navigation.layout === option.value} disabled={!canUpdateSettings || updateSettings.isPending} onChange={() => updateSettings.mutate({ navigation: { layout: option.value } })} />
+                      <span className="organization-navigation-preview" aria-hidden="true"><span /><span /><span /></span>
+                      <span className="organization-navigation-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
+                      {settings.data!.settings.navigation.layout === option.value && <Check size={18} aria-hidden="true" />}
+                    </label>
+                  ))}
+                </div>
+                {!canUpdateSettings && <p className="settings-readonly-note">You have read-only access to organization settings.</p>}
+              </section>
+            )}
             {activeTab === 'notifications' && (
               <NotificationsSettings
                 settings={settings.data.settings}

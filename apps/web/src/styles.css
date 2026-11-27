@@ -22,3 +22,6 @@
 @import './styles/reference-theme.css';
 
 @import './styles/modules/payroll.css';
+@import './styles/admin-premium-theme.css';
+@import './styles/theme-system.css';
+@import './styles/search-dialog-fix.css';

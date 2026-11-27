@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { CheckCircle2, Clock3, Users, XCircle } from 'lucide-react';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { paginateItems } from './attendance-utils.js';
 import type { StaffRecord } from '../staff/staff-api.js';
 import type {
@@ -168,49 +170,29 @@ export function AttendanceStaffWorkspace({
       </header>
 
       <div
-        className="attendance-staff-metrics"
+        className="workspace-metric-grid attendance-staff-metrics"
         aria-label="Staff attendance summary"
       >
-        <article className="attendance-staff-metric attendance-staff-metric-checked">
-          <span className="attendance-staff-metric-label">Total Staff</span>
-          <strong>{staff.length}</strong>
-          <span className="attendance-staff-metric-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="m5 12 4.2 4.2L19 6.5" />
-            </svg>
-          </span>
-        </article>
-        <article className="attendance-staff-metric attendance-staff-metric-present">
-          <span className="attendance-staff-metric-label">Present</span>
-          <strong>{counts.present}</strong>
-          <span className="attendance-staff-metric-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="7.5" />
-              <path d="M8.5 12h7" />
-            </svg>
-          </span>
-        </article>
-        <article className="attendance-staff-metric attendance-staff-metric-absent">
-          <span className="attendance-staff-metric-label">Absent</span>
-          <strong>{counts.absent}</strong>
-          <span className="attendance-staff-metric-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="m7 7 10 10M17 7 7 17" />
-            </svg>
-          </span>
-        </article>
-        <article className="attendance-staff-metric attendance-staff-metric-leave">
-          <span className="attendance-staff-metric-label">
-            Leave / Half day
-          </span>
-          <strong>{counts.leave + counts.halfDay}</strong>
-          <span className="attendance-staff-metric-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-          </span>
-        </article>
+        {[
+          { label: 'Total Staff', value: staff.length, detail: 'Active staff members', icon: Users, tone: 'checked' },
+          { label: 'Present', value: counts.present, detail: 'Staff present today', icon: CheckCircle2, tone: 'present' },
+          { label: 'Absent', value: counts.absent, detail: 'Staff absent today', icon: XCircle, tone: 'absent' },
+          { label: 'Leave / Half day', value: counts.leave + counts.halfDay, detail: 'Staff on leave or half day', icon: Clock3, tone: 'leave' },
+        ].map((item) => (
+          <WorkspaceMetricCard
+            key={item.label}
+            metric={{
+              label: item.label,
+              value: String(item.value),
+              detail: item.detail,
+              icon: item.icon,
+              progress: staff.length ? (item.value / staff.length) * 100 : 0,
+              className: `attendance-staff-metric attendance-staff-metric-${item.tone} attendance-metric-card attendance-metric-${item.tone}`,
+            }}
+            labelClassName="attendance-staff-metric-label"
+            iconClassName="attendance-staff-metric-icon"
+          />
+        ))}
       </div>
 
       <div className="attendance-staff-table-card">

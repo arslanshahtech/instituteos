@@ -160,20 +160,65 @@ export class MongoAttendanceRepository implements AttendanceRepository {
     organizationId: string,
     userId: string,
   ): Promise<{ id: string; campusId?: string } | null> {
+    const organizationObjectId = oid(organizationId);
+    const userObjectId = oid(userId);
+    const eligibleStatuses = ['active', 'on_leave'];
     const matches = await StaffMemberModel.find({
-      organizationId: oid(organizationId),
-      userId: oid(userId),
-      status: 'active',
+      organizationId: organizationObjectId,
+      userId: userObjectId,
+      status: { $in: eligibleStatuses },
     })
       .select({ _id: 1, campusId: 1 })
       .limit(2)
       .lean();
-    if (matches.length !== 1) return null;
+    if (matches.length === 1) {
+      return {
+        id: String(matches[0]!._id),
+        ...(matches[0]!.campusId
+          ? { campusId: String(matches[0]!.campusId) }
+          : {}),
+      };
+    }
+    if (matches.length > 1) return null;
+
+    const account = await AuthUserModel.findOne({
+      _id: userObjectId,
+      status: 'active',
+      emailVerifiedAt: { $exists: true, $ne: null },
+    })
+      .select({ email: 1 })
+      .lean();
+    const email = account?.email?.trim().toLowerCase();
+    if (!email) return null;
+
+    const unlinked = await StaffMemberModel.find({
+      organizationId: organizationObjectId,
+      email,
+      userId: null,
+      status: { $in: eligibleStatuses },
+    })
+      .select({ _id: 1 })
+      .limit(2)
+      .lean();
+    if (unlinked.length !== 1) return null;
+
+    const linked = await StaffMemberModel.findOneAndUpdate(
+      {
+        _id: unlinked[0]!._id,
+        organizationId: organizationObjectId,
+        email,
+        userId: null,
+        status: { $in: eligibleStatuses },
+      },
+      { $set: { userId: userObjectId } },
+      { new: true },
+    )
+      .select({ _id: 1, campusId: 1 })
+      .lean();
+    if (!linked) return null;
     return {
-      id: String(matches[0]!._id),
-      ...(matches[0]!.campusId
-        ? { campusId: String(matches[0]!.campusId) }
-        : {}),
+      id: String(linked._id),
+      ...(linked.campusId ? { campusId: String(linked.campusId) } : {}),
     };
   }
 

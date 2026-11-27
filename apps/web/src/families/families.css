@@ -82,14 +82,19 @@
 .families-detail-panel {
   overflow: hidden;
   padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(15 23 42 / 4%);
 }
 .families-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border, #e1e5ea);
+  padding: 16px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
 }
 .families-toolbar > div {
   display: flex;
@@ -132,8 +137,9 @@
 }
 .families-table th {
   padding: 12px 14px;
-  border-bottom: 1px solid var(--border, #e1e5ea);
-  color: var(--muted, #718096);
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.045em;
@@ -144,6 +150,9 @@
   border-bottom: 1px solid var(--border, #edf0f2);
   font-size: 13px;
   white-space: nowrap;
+}
+.families-table tbody tr:hover {
+  background: #fcfaf6;
 }
 .families-table tbody tr:last-child td {
   border-bottom: 0;
@@ -354,9 +363,8 @@
 }
 
 .families-search:focus-within {
-  border-color: var(--color-primary, #0f766e);
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--color-primary, #0f766e) 14%, transparent);
+  border-color: var(--theme-accent, #b8944d);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 14%, transparent);
 }
 
 .families-search > svg {
@@ -413,8 +421,8 @@
   > .pagination
   .pagination-controls
   .button:not(:disabled):hover {
-  border-color: var(--color-primary, #0f766e);
-  background: var(--surface-muted, #f2f4f7);
+  border-color: var(--theme-accent, #b8944d);
+  background: #faf8f3;
 }
 
 .families-list-panel > .pagination .pagination-page {
@@ -454,7 +462,7 @@
 .families-actions a:focus-visible,
 .families-actions button:focus-visible,
 .families-detail-panel td a:focus-visible {
-  outline: 2px solid var(--color-primary, #0f766e);
+  outline: 2px solid var(--theme-accent, #b8944d);
   outline-offset: 2px;
 }
 
@@ -668,8 +676,8 @@
   }
 
   .families-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .families-stats article {
@@ -716,6 +724,13 @@
 
   .families-detail-panel h2 {
     padding: 14px 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .families-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 }
 

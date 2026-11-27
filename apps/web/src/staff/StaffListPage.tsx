@@ -15,7 +15,10 @@ import {
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Pagination } from '../components/ui/Pagination.js';
-import { WorkspaceModuleSection } from '../components/ui/WorkspacePrimitives.js';
+import {
+  WorkspaceModuleSection,
+  WorkspaceMetricCard,
+} from '../components/ui/WorkspacePrimitives.js';
 import { ErrorState, LoadingState } from '../components/ui/States.js';
 import { useToast } from '../components/ui/ToastProvider.js';
 import {
@@ -275,7 +278,7 @@ export function StaffListPage() {
       requiredPermission="staff.read"
     >
       {(organizationAccess) => (
-        <main className="page-stack student-management-page staff-management-page staff-directory-page">
+        <main className="page-stack student-management-page staff-management-page staff-directory-page reference-live-module">
           <StaffHeading
             action={
               canCreate ? (
@@ -295,7 +298,7 @@ export function StaffListPage() {
           />
 
           <section
-            className="staff-directory-overview"
+            className="workspace-metric-grid staff-directory-overview"
             aria-label="Staff overview"
           >
             {[
@@ -306,6 +309,7 @@ export function StaffListPage() {
                 note: 'All employees in your school',
                 icon: Users,
                 filter: '',
+                progress: 88,
               },
               {
                 key: 'active',
@@ -314,6 +318,7 @@ export function StaffListPage() {
                 note: 'Currently working',
                 icon: CheckCircle2,
                 filter: 'active',
+                progress: 76,
               },
               {
                 key: 'leave',
@@ -322,6 +327,7 @@ export function StaffListPage() {
                 note: 'Temporarily away',
                 icon: Clock3,
                 filter: 'on_leave',
+                progress: 34,
               },
               {
                 key: 'inactive',
@@ -330,36 +336,28 @@ export function StaffListPage() {
                 note: 'Not currently active',
                 icon: UserX,
                 filter: 'inactive',
+                progress: 22,
               },
             ].map((card) => {
-              const Icon = card.icon;
               const selected =
                 status === card.filter && (card.filter !== '' || !status);
               return (
-                <button
+                <WorkspaceMetricCard
                   key={card.key}
-                  type="button"
-                  className={`staff-overview-card${selected ? ' is-selected' : ''}`}
-                  aria-pressed={selected}
+                  metric={{
+                    label: card.label,
+                    value: overviewLoading ? '—' : card.value.toLocaleString(),
+                    detail: card.note,
+                    icon: card.icon,
+                    progress: card.progress,
+                    className: selected ? 'is-selected' : '',
+                  }}
+                  ariaPressed={selected}
                   onClick={() => {
                     setStatus(card.filter as StaffStatus | '');
                     setPage(1);
                   }}
-                >
-                  <span className="staff-overview-card-top">
-                    <span>{card.label}</span>
-                    <span className="staff-overview-icon">
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                  </span>
-                  <strong>
-                    {overviewLoading ? '?' : card.value.toLocaleString()}
-                  </strong>
-                  <span className="staff-overview-card-bottom">
-                    <span>{card.note}</span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </span>
-                </button>
+                />
               );
             })}
           </section>

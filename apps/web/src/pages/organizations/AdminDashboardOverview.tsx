@@ -29,6 +29,7 @@ import { listExams } from '../../examinations/examinations-api.js';
 import { listStaff } from '../../staff/staff-api.js';
 import { listStudents } from '../../students/students-api.js';
 import { useOrganizationSummary } from '../../reporting/reporting-api.js';
+import { WorkspaceMetricCard } from '../../components/ui/WorkspacePrimitives.js';
 import './admin-dashboard-overview.css';
 
 type Props = { organizationId: string; permissions: string[] };
@@ -300,76 +301,103 @@ export function AdminDashboardOverview({ organizationId, permissions }: Props) {
       className="admin-dashboard-overview"
       aria-label="Institute dashboard overview"
     >
-      <div className="admin-dashboard-kpis">
-        <article className="admin-dashboard-kpi">
-          <div className="admin-dashboard-kpi-top">
-            <span className="admin-dashboard-icon">
-              <Users size={20} />
-            </span>
-            <span className="admin-dashboard-kpi-caption">Enrollment</span>
-          </div>
-          <p className="admin-dashboard-kpi-label">Total Students</p>
-          <strong>
-            {students.data ? students.data.total.toLocaleString('en-PK') : '—'}
-          </strong>
-          <span className="admin-dashboard-kpi-detail">
-            All student records
+      <section className="admin-dashboard-hero" aria-labelledby="admin-dashboard-hero-title">
+        <div className="admin-dashboard-hero-shine" aria-hidden="true" />
+        <div className="admin-dashboard-hero-copy">
+          <span className="admin-dashboard-hero-eyebrow">
+            <span className="admin-dashboard-live-dot" />
+            INSTITUTE OVERVIEW
           </span>
-        </article>
-        <article className="admin-dashboard-kpi">
-          <div className="admin-dashboard-kpi-top">
-            <span className="admin-dashboard-icon">
-              <Users size={20} />
-            </span>
-            <span className="admin-dashboard-kpi-caption">Organization</span>
+          <h2 id="admin-dashboard-hero-title">Your institute, at a glance.</h2>
+          <p>
+            Your daily view of attendance, admissions, and institute activity.
+          </p>
+          <div className="admin-dashboard-hero-actions">
+            {can('finance.read') && (
+              <Link
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/finance`}
+                className="admin-dashboard-hero-button admin-dashboard-hero-button-gold"
+              >
+                View Finance <ArrowUpRight size={15} />
+              </Link>
+            )}
+            {can('admission.read') && (
+              <Link
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions`}
+                className="admin-dashboard-hero-button"
+              >
+                Admissions <ArrowUpRight size={15} />
+              </Link>
+            )}
+            {can('attendance.read') && (
+              <Link
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/attendance`}
+                className="admin-dashboard-hero-button"
+              >
+                Attendance <ArrowUpRight size={15} />
+              </Link>
+            )}
           </div>
-          <p className="admin-dashboard-kpi-label">Active Staff</p>
-          <strong>
-            {can('staff.read') && totals
-              ? totals.activeStaffCount.toLocaleString('en-PK')
-              : '—'}
-          </strong>
-          <span className="admin-dashboard-kpi-detail">
-            Current staff records
-          </span>
-        </article>
-        <article className="admin-dashboard-kpi">
-          <div className="admin-dashboard-kpi-top">
-            <span className="admin-dashboard-icon">
-              <CalendarCheck size={20} />
-            </span>
-            <span className="admin-dashboard-kpi-caption">Today</span>
+        </div>
+        <div className="admin-dashboard-hero-stats" aria-label="Today's institute summary">
+          <div>
+            <strong>{can('attendance.read') && !attendance.isPending && !attendance.isError ? presentToday.toLocaleString('en-PK') : '—'}</strong>
+            <span>Present today</span>
           </div>
-          <p className="admin-dashboard-kpi-label">Attendance Rate</p>
-          <strong>
-            {can('attendance.read') && attendanceRate !== undefined
+          <div>
+            <strong>{can('admission.read') && !admissions.isPending && !admissions.isError ? pendingApplicationCount.toLocaleString('en-PK') : '—'}</strong>
+            <span>Pending admissions</span>
+          </div>
+          <div>
+            <strong>{can('staff.read') && !staffOnLeave.isPending && !staffOnLeave.isError ? (staffOnLeave.data?.total ?? staffOnLeave.data?.items.length ?? '—') : '—'}</strong>
+            <span>Staff on leave</span>
+          </div>
+          <p>{today.toLocaleDateString('en-PK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        </div>
+      </section>
+
+      <div className="workspace-metric-grid admin-dashboard-kpis" aria-label="Institute summary">
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Total students',
+            value: students.data ? students.data.total.toLocaleString('en-PK') : '—',
+            detail: 'All student records',
+            icon: Users,
+          }}
+        />
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Revenue Collected',
+            value: hasFinanceSummary ? formatPKR(collectedAmount) : '—',
+            detail: hasFinanceSummary
+              ? `${collectedShare}% of billed fees collected`
+              : 'Finance summary unavailable',
+            icon: ReceiptText,
+          }}
+        />
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Attendance rate',
+            value: can('attendance.read') && attendanceRate !== undefined
               ? `${attendanceRate}%`
-              : '—'}
-          </strong>
-          <span className="admin-dashboard-kpi-detail">
-            {todaysAttendance.length.toLocaleString('en-PK')} records marked
-            today
-          </span>
-        </article>
-        <article className="admin-dashboard-kpi admin-dashboard-kpi-alert">
-          <div className="admin-dashboard-kpi-top">
-            <span className="admin-dashboard-icon">
-              <AlertCircle size={20} />
-            </span>
-            <span className="admin-dashboard-kpi-caption">Outstanding</span>
-          </div>
-          <p className="admin-dashboard-kpi-label">Pending Dues</p>
-          <strong>
-            {can('finance.read') && totals && !summary.isError
+              : '—',
+            detail: `${todaysAttendance.length.toLocaleString('en-PK')} records marked today`,
+            icon: CalendarCheck,
+          }}
+        />
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Pending dues',
+            value: can('finance.read') && totals && !summary.isError
               ? formatPKR(duesAmount)
-              : '—'}
-          </strong>
-          <span className="admin-dashboard-kpi-detail">
-            {can('finance.read') && totals && !summary.isError
+              : '—',
+            detail: can('finance.read') && totals && !summary.isError
               ? `Overdue: ${formatPKR(totals.finance.totalOverdue)}`
-              : 'Finance information unavailable'}
-          </span>
-        </article>
+              : 'Finance information unavailable',
+            icon: AlertCircle,
+            className: 'admin-dashboard-kpi-alert',
+          }}
+        />
       </div>
 
       <div className="admin-dashboard-analytics">
@@ -590,10 +618,21 @@ export function AdminDashboardOverview({ organizationId, permissions }: Props) {
           ) : (
             <>
               <div className="admin-dashboard-attendance-visual">
+                {/*
+                  The centre rate excludes approved leave, while the ring shows
+                  the actual distribution of every marked status.
+                */}
                 <div
                   className="admin-dashboard-donut"
                   style={{
-                    background: `conic-gradient(var(--color-accent) 0 ${attendanceRate ?? 0}%, var(--color-border) ${attendanceRate ?? 0}% 100%)`,
+                    background: (() => {
+                      const statusTotal = presentToday + absentToday + leaveToday;
+                      if (!statusTotal) return 'var(--color-border)';
+                      const presentShare = (presentToday / statusTotal) * 100;
+                      const absentShare = (absentToday / statusTotal) * 100;
+                      const absentEnd = presentShare + absentShare;
+                      return `conic-gradient(var(--theme-accent) 0% ${presentShare}%, var(--theme-header) ${presentShare}% ${absentEnd}%, var(--theme-accent-strong) ${absentEnd}% 100%)`;
+                    })(),
                   }}
                 >
                   <div>
@@ -638,7 +677,7 @@ export function AdminDashboardOverview({ organizationId, permissions }: Props) {
             </div>
             {can('admission.read') && (
               <Link
-                to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/enroll`}
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions`}
                 className="admin-dashboard-text-link"
               >
                 View all <ArrowUpRight size={14} />
@@ -684,7 +723,7 @@ export function AdminDashboardOverview({ organizationId, permissions }: Props) {
             <div className="admin-dashboard-list">
               {filteredApplications.map((item) => (
                 <Link
-                  to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/enroll`}
+                  to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/${encodeURIComponent(item.id)}`}
                   className="admin-dashboard-list-row admin-dashboard-list-link"
                   key={item.id}
                 >
@@ -995,7 +1034,7 @@ export function AdminDashboardOverview({ organizationId, permissions }: Props) {
               </div>
               {can('admission.read') && (
                 <Link
-                  to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/enroll`}
+                  to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions`}
                 >
                   <span>Review pending admissions</span>
                   <b>{pendingApplicationCount}</b>

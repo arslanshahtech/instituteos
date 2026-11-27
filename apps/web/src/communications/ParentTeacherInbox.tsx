@@ -72,6 +72,11 @@ export const ParentTeacherInbox: React.FC<ParentTeacherInboxProps> = ({
   const threads = threadsData?.items ?? [];
   const messages = activeThreadData?.messages ?? [];
   const currentThread = activeThreadData?.thread;
+  const isAdminView = [
+    'admin',
+    'organization_owner',
+    'organization_admin',
+  ].includes(userRole);
 
   useEffect(() => {
     if (contacts.length === 0) return;
@@ -222,7 +227,7 @@ export const ParentTeacherInbox: React.FC<ParentTeacherInboxProps> = ({
   return (
     <>
       <div
-        className={`parent-teacher-inbox${selectedThreadId ? ' is-conversation-open' : ' is-list-only'}`}
+        className={`parent-teacher-inbox${isAdminView ? ' is-admin-view' : ''}${selectedThreadId ? ' is-conversation-open' : ' is-list-only'}`}
       >
         {/* Conversation list */}
         {showList && (
@@ -328,11 +333,30 @@ export const ParentTeacherInbox: React.FC<ParentTeacherInboxProps> = ({
                   ) : (
                     messages.map((msg) => {
                       const isSelf = msg.senderUserId === currentUserId;
+                      const senderLabel =
+                        msg.senderRole === 'teacher'
+                          ? 'Teacher'
+                          : msg.senderRole === 'parent_guardian'
+                            ? 'Parent'
+                            : 'Admin';
+                      const alignmentClass = isSelf
+                        ? 'is-self'
+                        : isAdminView && msg.senderRole === 'teacher'
+                          ? 'is-teacher'
+                          : isAdminView &&
+                              msg.senderRole === 'parent_guardian'
+                            ? 'is-parent'
+                            : 'is-received';
                       return (
                         <div
-                          className={`inbox-message-row${isSelf ? ' is-self' : ' is-received'}`}
+                          className={`inbox-message-row ${alignmentClass}`}
                           key={msg.id}
                         >
+                          {isAdminView && (
+                            <span className="inbox-message-sender">
+                              {isSelf ? 'You' : senderLabel}
+                            </span>
+                          )}
                           <article className="inbox-message-bubble">
                             <div className="inbox-message-content">
                               {msg.content}

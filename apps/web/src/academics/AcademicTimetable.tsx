@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiMessage } from '../staff/StaffPageShared.js';
 import {
   ArrowLeft,
+  CalendarDays,
   Coffee,
+  Layers3,
   Copy,
   Download,
   Eye,
@@ -30,6 +32,7 @@ import type {
   SectionTimetableEntry,
   TimetableEntryType,
 } from './academics-api.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import './academic-timetable.css';
 
 interface TeacherChoice {
@@ -978,7 +981,7 @@ export function AcademicTimetable({
       <header className="academic-timetable-heading">
         <div>
           <h2>Timetables</h2>
-          <p>Manage timetables for all sections</p>
+          <p>Plan and manage weekly schedules across your class sections.</p>
         </div>
         <div className="academic-timetable-header-actions">
           {canWrite && (
@@ -1010,32 +1013,36 @@ export function AcademicTimetable({
         </p>
       ) : (
         <>
-          <div className="academic-timetable-stats">
-            <article>
-              <span>Timetables</span>
-              <strong>{items.length}</strong>
-              <small>in selected academic year</small>
-            </article>
-            <article>
-              <span>Sections</span>
-              <strong>{sections.length}</strong>
-              <small>in this organization</small>
-            </article>
-            <article>
-              <span>Coverage</span>
-              <strong>
-                {sections.length
-                  ? Math.round((covered / sections.length) * 100)
-                  : 0}
-                %
-              </strong>
-              <small>sections with scheduled entries</small>
-            </article>
-            <article>
-              <span>Entries</span>
-              <strong>{entryCount}</strong>
-              <small>scheduled slots</small>
-            </article>
+          <div className="workspace-metric-grid academic-timetable-stats">
+            {[
+              {
+                label: 'Timetables',
+                value: String(items.length),
+                detail: 'in selected academic year',
+                icon: CalendarDays,
+              },
+              {
+                label: 'Sections',
+                value: String(sections.length),
+                detail: 'in this organization',
+                icon: Layers3,
+              },
+              {
+                label: 'Coverage',
+                value: `${sections.length ? Math.round((covered / sections.length) * 100) : 0}%`,
+                detail: 'sections with scheduled entries',
+                icon: Eye,
+                progress: sections.length ? Math.round((covered / sections.length) * 100) : 0,
+              },
+              {
+                label: 'Entries',
+                value: String(entryCount),
+                detail: 'scheduled slots',
+                icon: ListChecks,
+              },
+            ].map((metric) => (
+              <WorkspaceMetricCard key={metric.label} metric={metric} />
+            ))}
           </div>
           <div className="academic-timetable-filters">
             <div className="academic-timetable-search">

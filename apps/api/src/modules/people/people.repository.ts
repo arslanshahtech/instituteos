@@ -4,6 +4,7 @@ import {
   AdmissionApplicationModel,
   AdmissionInquiryModel,
   EnrollmentModel,
+  PeopleSequenceModel,
   GuardianModel,
   StaffMemberModel,
   StudentGuardianLinkModel,
@@ -30,6 +31,7 @@ import type {
   StudentRecord,
 } from './people.types.js';
 import { CampusModel } from '../tenancy/tenancy.model.js';
+import { AcademicClassModel, AcademicSectionModel, AcademicYearModel } from '../academics/academics.model.js';
 import { StudentSectionPlacementModel } from '../attendance/attendance.model.js';
 
 function idObject(id: string): Types.ObjectId {
@@ -1444,6 +1446,7 @@ export class MongoPeopleRepository {
             { lastName: { $regex: safeTerm, $options: 'i' } },
             { email: { $regex: safeTerm, $options: 'i' } },
             { program: { $regex: safeTerm, $options: 'i' } },
+            { applicationNumber: { $regex: safeTerm, $options: 'i' } },
           ],
         };
       });
@@ -1477,8 +1480,12 @@ export class MongoPeopleRepository {
       items: items.map((record) => ({
         id: String(record._id),
         organizationId: String(record.organizationId),
+        applicationNumber: record.applicationNumber ? String(record.applicationNumber) : undefined,
         campusId: record.campusId ? String(record.campusId) : undefined,
         inquiryId: record.inquiryId ? String(record.inquiryId) : undefined,
+        academicYearId: record.academicYearId ? String(record.academicYearId) : undefined,
+        classId: record.classId ? String(record.classId) : undefined,
+        sectionId: record.sectionId ? String(record.sectionId) : undefined,
         firstName: String(record.firstName),
         lastName: String(record.lastName),
         email: record.email ? String(record.email) : undefined,
@@ -1530,8 +1537,13 @@ export class MongoPeopleRepository {
     return {
       id: String(record._id),
       organizationId: String(record.organizationId),
+      applicationNumber: record.applicationNumber ? String(record.applicationNumber) : undefined,
       campusId: record.campusId ? String(record.campusId) : undefined,
       inquiryId: record.inquiryId ? String(record.inquiryId) : undefined,
+      academicYearId: record.academicYearId ? String(record.academicYearId) : undefined,
+      classId: record.classId ? String(record.classId) : undefined,
+      sectionId: record.sectionId ? String(record.sectionId) : undefined,
+      assignedReviewerId: record.assignedReviewerId ? String(record.assignedReviewerId) : undefined,
       firstName: String(record.firstName),
       lastName: String(record.lastName),
       email: record.email ? String(record.email) : undefined,
@@ -1545,6 +1557,38 @@ export class MongoPeopleRepository {
       guardianPhone: record.guardianPhone
         ? String(record.guardianPhone)
         : undefined,
+      guardianEmail: record.guardianEmail ? String(record.guardianEmail) : undefined,
+      guardianRelationship: record.guardianRelationship ? String(record.guardianRelationship) as ApplicationRecord['guardianRelationship'] : undefined,
+      guardianCnic: record.guardianCnic ? String(record.guardianCnic) : undefined,
+      fatherName: record.fatherName ? String(record.fatherName) : undefined,
+      motherName: record.motherName ? String(record.motherName) : undefined,
+      preferredName: record.preferredName ? String(record.preferredName) : undefined,
+      gender: record.gender ? String(record.gender) : undefined,
+      nationality: record.nationality ? String(record.nationality) : undefined,
+      previousSchool: record.previousSchool ? String(record.previousSchool) : undefined,
+      address: record.address ? record.address as ApplicationRecord['address'] : undefined,
+      documents: Array.isArray(record.documents) ? (record.documents as Array<Record<string, unknown>>).map((document) => ({
+        id: String(document._id), documentType: String(document.documentType), fileId: String(document.fileId),
+        originalName: String(document.originalName), contentType: String(document.contentType), size: Number(document.size),
+        verificationStatus: (document.verificationStatus as 'pending' | 'verified' | 'rejected') ?? 'pending',
+        reviewNote: document.reviewNote ? String(document.reviewNote) : undefined,
+        uploadedAt: new Date(String(document.uploadedAt ?? record.createdAt)).toISOString(),
+        verifiedAt: document.verifiedAt ? new Date(String(document.verifiedAt)).toISOString() : undefined,
+      })) : [],
+      documentChecklist: Array.isArray(record.documentChecklist) ? (record.documentChecklist as Array<Record<string, unknown>>).map((item) => ({
+        documentType: String(item.documentType), label: String(item.label), required: Boolean(item.required),
+        status: (item.status as 'missing' | 'uploaded' | 'verified' | 'rejected' | 'waived') ?? 'missing',
+        note: item.note ? String(item.note) : undefined,
+        updatedAt: new Date(String(item.updatedAt ?? record.createdAt)).toISOString(),
+      })) : [],
+      statusHistory: Array.isArray(record.statusHistory) ? (record.statusHistory as Array<Record<string, unknown>>).map((entry) => ({
+        status: entry.status as ApplicationRecord['status'], note: entry.note ? String(entry.note) : undefined,
+        changedAt: new Date(String(entry.changedAt ?? record.createdAt)).toISOString(),
+        changedByRole: entry.changedByRole ? String(entry.changedByRole) : undefined,
+      })) : [],
+      confirmationFeeStatus: (record.confirmationFeeStatus as ApplicationRecord['confirmationFeeStatus']) ?? 'not_required',
+      confirmationFeeReference: record.confirmationFeeReference ? String(record.confirmationFeeReference) : undefined,
+      confirmedAt: record.confirmedAt ? new Date(record.confirmedAt).toISOString() : undefined,
       feePlan: record.feePlan
         ? (record.feePlan as ApplicationRecord['feePlan'])
         : undefined,
@@ -1565,12 +1609,55 @@ export class MongoPeopleRepository {
     organizationId: string,
     input: ApplicationInput,
   ): Promise<ApplicationRecord> {
+    if (!input.academicYearId || !input.classId) {
+      throw new AppError(400, 'ACADEMIC_PREFERENCE_REQUIRED', 'Select an academic year and class or program for the application.');
+    }
+    const [academicYear, academicClass] = await Promise.all([
+      AcademicYearModel.findOne({ _id: idObject(input.academicYearId), organizationId: idObject(organizationId) }).select({ _id: 1 }).lean(),
+      AcademicClassModel.findOne({ _id: idObject(input.classId), organizationId: idObject(organizationId) }).select({ _id: 1, campusId: 1, name: 1 }).lean(),
+    ]);
+    if (!academicYear || !academicClass || (input.preferredCampusId && String(academicClass.campusId) !== input.preferredCampusId)) {
+      throw new AppError(400, 'INVALID_ACADEMIC_PREFERENCE', 'The selected academic year or class does not belong to this organization and campus.');
+    }
+    if (input.sectionId) {
+      const section = await AcademicSectionModel.findOne({ _id: idObject(input.sectionId), organizationId: idObject(organizationId), classId: idObject(input.classId) }).select({ _id: 1 }).lean();
+      if (!section) throw new AppError(400, 'INVALID_ACADEMIC_SECTION', 'The selected section does not belong to the selected class.');
+    }
+    if (input.dateOfBirth) {
+      const duplicate = await AdmissionApplicationModel.findOne({
+        organizationId: idObject(organizationId),
+        firstName: input.firstName,
+        lastName: input.lastName,
+        dateOfBirth: input.dateOfBirth,
+        academicYearId: idObject(input.academicYearId),
+        status: { $nin: ['rejected', 'withdrawn'] },
+      }).select({ applicationNumber: 1 }).lean();
+      if (duplicate) throw new AppError(409, 'DUPLICATE_APPLICATION', `A matching application already exists for this academic year (${duplicate.applicationNumber ?? 'existing application'}).`);
+    }
+    const preferredCampusId = input.preferredCampusId ?? String(academicClass.campusId);
+    const isCollegeProgram = /college|intermediate|hssc|fsc|ics|bachelor|degree|university/i.test(`${input.program ?? ''} ${academicClass.name}`);
+    const documentChecklist = [
+      { documentType: 'b_form', label: 'B-Form / birth certificate', required: true, status: 'missing', updatedAt: new Date() },
+      { documentType: 'parent_cnic', label: 'Parent / guardian CNIC', required: true, status: 'missing', updatedAt: new Date() },
+      { documentType: 'student_photo', label: 'Student photograph', required: true, status: 'missing', updatedAt: new Date() },
+      { documentType: 'previous_school_report', label: 'Previous school result', required: Boolean(input.previousSchool), status: 'missing', updatedAt: new Date() },
+      { documentType: 'school_leaving_certificate', label: 'School leaving certificate', required: Boolean(input.previousSchool), status: 'missing', updatedAt: new Date() },
+      { documentType: 'transcript', label: 'Previous qualification transcript', required: isCollegeProgram, status: 'missing', updatedAt: new Date() },
+    ];
+    const yearCode = String(new Date().getFullYear()).slice(-2);
+    const sequence = await PeopleSequenceModel.findOneAndUpdate(
+      { organizationId: idObject(organizationId), name: 'admission-application-' + yearCode },
+      { $inc: { value: 1 }, $setOnInsert: { organizationId: idObject(organizationId), name: 'admission-application-' + yearCode } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    ).lean();
+    if (!sequence)
+      throw new AppError(500, 'SEQUENCE_UNAVAILABLE', 'Could not reserve an application reference number.');
+    const applicationNumber = 'ADM-' + yearCode + '-' + String(sequence.value).padStart(5, '0');
     const record = await AdmissionApplicationModel.create({
       organizationId: idObject(organizationId),
+      applicationNumber,
       inquiryId: input.inquiryId ? idObject(input.inquiryId) : null,
-      campusId: input.preferredCampusId
-        ? idObject(input.preferredCampusId)
-        : null,
+      campusId: preferredCampusId ? idObject(preferredCampusId) : null,
       firstName: input.firstName,
       lastName: input.lastName,
       email: input.email,
@@ -1580,15 +1667,35 @@ export class MongoPeopleRepository {
       dateOfBirth: input.dateOfBirth,
       guardianName: input.guardianName,
       guardianPhone: input.guardianPhone,
+      guardianEmail: input.guardianEmail,
+      guardianRelationship: input.guardianRelationship,
+      guardianCnic: input.guardianCnic,
+      fatherName: input.fatherName,
+      motherName: input.motherName,
+      preferredName: input.preferredName,
+      gender: input.gender,
+      nationality: input.nationality,
+      previousSchool: input.previousSchool,
+      address: input.address,
+      academicYearId: input.academicYearId ? idObject(input.academicYearId) : null,
+      classId: input.classId ? idObject(input.classId) : null,
+      sectionId: input.sectionId ? idObject(input.sectionId) : null,
       feePlan: input.feePlan,
       status: input.status ?? 'draft',
+      statusHistory: [{ status: input.status ?? 'draft', note: 'Application created', changedAt: new Date() }],
+      documentChecklist,
       notes: input.notes,
     });
     return {
       id: String(record._id),
       organizationId: String(record.organizationId),
+      applicationNumber: record.applicationNumber ? String(record.applicationNumber) : undefined,
       campusId: record.campusId ? String(record.campusId) : undefined,
       inquiryId: record.inquiryId ? String(record.inquiryId) : undefined,
+      academicYearId: record.academicYearId ? String(record.academicYearId) : undefined,
+      classId: record.classId ? String(record.classId) : undefined,
+      sectionId: record.sectionId ? String(record.sectionId) : undefined,
+      assignedReviewerId: record.assignedReviewerId ? String(record.assignedReviewerId) : undefined,
       firstName: String(record.firstName),
       lastName: String(record.lastName),
       email: record.email ? String(record.email) : undefined,
@@ -1602,6 +1709,38 @@ export class MongoPeopleRepository {
       guardianPhone: record.guardianPhone
         ? String(record.guardianPhone)
         : undefined,
+      guardianEmail: record.guardianEmail ? String(record.guardianEmail) : undefined,
+      guardianRelationship: record.guardianRelationship ? String(record.guardianRelationship) as ApplicationRecord['guardianRelationship'] : undefined,
+      guardianCnic: record.guardianCnic ? String(record.guardianCnic) : undefined,
+      fatherName: record.fatherName ? String(record.fatherName) : undefined,
+      motherName: record.motherName ? String(record.motherName) : undefined,
+      preferredName: record.preferredName ? String(record.preferredName) : undefined,
+      gender: record.gender ? String(record.gender) : undefined,
+      nationality: record.nationality ? String(record.nationality) : undefined,
+      previousSchool: record.previousSchool ? String(record.previousSchool) : undefined,
+      address: record.address ? record.address as ApplicationRecord['address'] : undefined,
+      documents: Array.isArray(record.documents) ? (record.documents as Array<Record<string, unknown>>).map((document) => ({
+        id: String(document._id), documentType: String(document.documentType), fileId: String(document.fileId),
+        originalName: String(document.originalName), contentType: String(document.contentType), size: Number(document.size),
+        verificationStatus: (document.verificationStatus as 'pending' | 'verified' | 'rejected') ?? 'pending',
+        reviewNote: document.reviewNote ? String(document.reviewNote) : undefined,
+        uploadedAt: new Date(String(document.uploadedAt ?? record.createdAt)).toISOString(),
+        verifiedAt: document.verifiedAt ? new Date(String(document.verifiedAt)).toISOString() : undefined,
+      })) : [],
+      documentChecklist: Array.isArray(record.documentChecklist) ? (record.documentChecklist as Array<Record<string, unknown>>).map((item) => ({
+        documentType: String(item.documentType), label: String(item.label), required: Boolean(item.required),
+        status: (item.status as 'missing' | 'uploaded' | 'verified' | 'rejected' | 'waived') ?? 'missing',
+        note: item.note ? String(item.note) : undefined,
+        updatedAt: new Date(String(item.updatedAt ?? record.createdAt)).toISOString(),
+      })) : [],
+      statusHistory: Array.isArray(record.statusHistory) ? (record.statusHistory as Array<Record<string, unknown>>).map((entry) => ({
+        status: entry.status as ApplicationRecord['status'], note: entry.note ? String(entry.note) : undefined,
+        changedAt: new Date(String(entry.changedAt ?? record.createdAt)).toISOString(),
+        changedByRole: entry.changedByRole ? String(entry.changedByRole) : undefined,
+      })) : [],
+      confirmationFeeStatus: (record.confirmationFeeStatus as ApplicationRecord['confirmationFeeStatus']) ?? 'not_required',
+      confirmationFeeReference: record.confirmationFeeReference ? String(record.confirmationFeeReference) : undefined,
+      confirmedAt: record.confirmedAt ? new Date(record.confirmedAt).toISOString() : undefined,
       feePlan: record.feePlan
         ? (record.feePlan as ApplicationRecord['feePlan'])
         : undefined,
@@ -1621,26 +1760,51 @@ export class MongoPeopleRepository {
     changes: Partial<ApplicationInput>,
   ): Promise<ApplicationRecord | null> {
     const update: Record<string, unknown> = { ...changes };
+    delete update.preferredCampusId;
+    delete update.changedByRole;
     if (changes.preferredCampusId !== undefined)
       update.campusId = changes.preferredCampusId
         ? idObject(changes.preferredCampusId)
         : null;
     if (changes.inquiryId !== undefined)
       update.inquiryId = changes.inquiryId ? idObject(changes.inquiryId) : null;
+    if (changes.assignedReviewerId !== undefined)
+      update.assignedReviewerId = changes.assignedReviewerId ? idObject(changes.assignedReviewerId) : null;
+    for (const field of ['academicYearId', 'classId', 'sectionId'] as const) {
+      if (changes[field] !== undefined)
+        update[field] = changes[field] ? idObject(changes[field]!) : null;
+    }
+    const updateOperation: Record<string, unknown> = { $set: update };
+    if (changes.status) {
+      updateOperation.$push = {
+        statusHistory: {
+          status: changes.status,
+          note: changes.decisionReason ?? `Status changed to ${changes.status}`,
+          changedAt: new Date(),
+          changedByRole: changes.changedByRole,
+        },
+      };
+      if (changes.status === 'confirmed') update.confirmedAt = new Date();
+    }
     const record = await AdmissionApplicationModel.findOneAndUpdate(
       {
         _id: idObject(applicationId),
         organizationId: idObject(organizationId),
       },
-      { $set: update },
+      updateOperation,
       { new: true, runValidators: true },
     ).lean();
     if (!record) return null;
     return {
       id: String(record._id),
       organizationId: String(record.organizationId),
+      applicationNumber: record.applicationNumber ? String(record.applicationNumber) : undefined,
       campusId: record.campusId ? String(record.campusId) : undefined,
       inquiryId: record.inquiryId ? String(record.inquiryId) : undefined,
+      academicYearId: record.academicYearId ? String(record.academicYearId) : undefined,
+      classId: record.classId ? String(record.classId) : undefined,
+      sectionId: record.sectionId ? String(record.sectionId) : undefined,
+      assignedReviewerId: record.assignedReviewerId ? String(record.assignedReviewerId) : undefined,
       firstName: String(record.firstName),
       lastName: String(record.lastName),
       email: record.email ? String(record.email) : undefined,
@@ -1654,6 +1818,38 @@ export class MongoPeopleRepository {
       guardianPhone: record.guardianPhone
         ? String(record.guardianPhone)
         : undefined,
+      guardianEmail: record.guardianEmail ? String(record.guardianEmail) : undefined,
+      guardianRelationship: record.guardianRelationship ? String(record.guardianRelationship) as ApplicationRecord['guardianRelationship'] : undefined,
+      guardianCnic: record.guardianCnic ? String(record.guardianCnic) : undefined,
+      fatherName: record.fatherName ? String(record.fatherName) : undefined,
+      motherName: record.motherName ? String(record.motherName) : undefined,
+      preferredName: record.preferredName ? String(record.preferredName) : undefined,
+      gender: record.gender ? String(record.gender) : undefined,
+      nationality: record.nationality ? String(record.nationality) : undefined,
+      previousSchool: record.previousSchool ? String(record.previousSchool) : undefined,
+      address: record.address ? record.address as ApplicationRecord['address'] : undefined,
+      documents: Array.isArray(record.documents) ? (record.documents as Array<Record<string, unknown>>).map((document) => ({
+        id: String(document._id), documentType: String(document.documentType), fileId: String(document.fileId),
+        originalName: String(document.originalName), contentType: String(document.contentType), size: Number(document.size),
+        verificationStatus: (document.verificationStatus as 'pending' | 'verified' | 'rejected') ?? 'pending',
+        reviewNote: document.reviewNote ? String(document.reviewNote) : undefined,
+        uploadedAt: new Date(String(document.uploadedAt ?? record.createdAt)).toISOString(),
+        verifiedAt: document.verifiedAt ? new Date(String(document.verifiedAt)).toISOString() : undefined,
+      })) : [],
+      documentChecklist: Array.isArray(record.documentChecklist) ? (record.documentChecklist as Array<Record<string, unknown>>).map((item) => ({
+        documentType: String(item.documentType), label: String(item.label), required: Boolean(item.required),
+        status: (item.status as 'missing' | 'uploaded' | 'verified' | 'rejected' | 'waived') ?? 'missing',
+        note: item.note ? String(item.note) : undefined,
+        updatedAt: new Date(String(item.updatedAt ?? record.createdAt)).toISOString(),
+      })) : [],
+      statusHistory: Array.isArray(record.statusHistory) ? (record.statusHistory as Array<Record<string, unknown>>).map((entry) => ({
+        status: entry.status as ApplicationRecord['status'], note: entry.note ? String(entry.note) : undefined,
+        changedAt: new Date(String(entry.changedAt ?? record.createdAt)).toISOString(),
+        changedByRole: entry.changedByRole ? String(entry.changedByRole) : undefined,
+      })) : [],
+      confirmationFeeStatus: (record.confirmationFeeStatus as ApplicationRecord['confirmationFeeStatus']) ?? 'not_required',
+      confirmationFeeReference: record.confirmationFeeReference ? String(record.confirmationFeeReference) : undefined,
+      confirmedAt: record.confirmedAt ? new Date(record.confirmedAt).toISOString() : undefined,
       feePlan: record.feePlan
         ? (record.feePlan as ApplicationRecord['feePlan'])
         : undefined,
@@ -1714,6 +1910,23 @@ export class MongoPeopleRepository {
           );
         }
 
+        if (application.status !== 'confirmed') {
+          throw new AppError(409, 'APPLICATION_NOT_CONFIRMED', 'Only a confirmed admission can be converted into a student enrollment.');
+        }
+        const academicYearId = application.academicYearId ? String(application.academicYearId) : '';
+        const classId = application.classId ? String(application.classId) : '';
+        const sectionId = application.sectionId ? String(application.sectionId) : '';
+        if (!academicYearId || !classId || !sectionId) {
+          throw new AppError(400, 'ENROLLMENT_PLACEMENT_REQUIRED', 'Assign an academic year, class and section before enrollment.');
+        }
+        const [academicYear, academicClass, academicSection] = await Promise.all([
+          AcademicYearModel.findOne({ _id: idObject(academicYearId), organizationId: idObject(organizationId) }).session(session).lean(),
+          AcademicClassModel.findOne({ _id: idObject(classId), organizationId: idObject(organizationId), campusId: idObject(assignedCampusId) }).session(session).lean(),
+          AcademicSectionModel.findOne({ _id: idObject(sectionId), organizationId: idObject(organizationId), classId: idObject(classId) }).session(session).lean(),
+        ]);
+        if (!academicYear || !academicClass || !academicSection) {
+          throw new AppError(400, 'INVALID_ENROLLMENT_PLACEMENT', 'The selected academic year, class or section is not valid for this campus.');
+        }
         const existingStudent = await StudentModel.findOne({
           organizationId: idObject(organizationId),
           sourceApplicationId: idObject(applicationId),
@@ -1724,32 +1937,95 @@ export class MongoPeopleRepository {
         let studentDocument = existingStudent;
 
         if (!studentDocument) {
+          const yearCode = String(new Date().getFullYear()).slice(-2);
+          const registrationSequenceName = 'student-registration-' + yearCode;
+          const registrationPattern = new RegExp('^' + yearCode + '-[0-9]+$', 'i');
+          const existingNumbers = await EnrollmentModel.find({
+            organizationId: idObject(organizationId),
+            registrationNumber: { $regex: registrationPattern },
+          }).select({ registrationNumber: 1 }).session(session).lean();
+          const existingStudentNumbers = await StudentModel.find({
+            organizationId: idObject(organizationId),
+            registrationNumber: { $regex: registrationPattern },
+          }).select({ registrationNumber: 1 }).session(session).lean();
+          const latestRegistration = [...existingNumbers, ...existingStudentNumbers].reduce(
+            (max, item) => Math.max(max, Number(String(item.registrationNumber ?? '').split('-').at(-1) ?? 0)), 0,
+          );
+          await PeopleSequenceModel.updateOne(
+            { organizationId: idObject(organizationId), name: registrationSequenceName },
+            { $max: { value: latestRegistration }, $setOnInsert: { organizationId: idObject(organizationId), name: registrationSequenceName } },
+            { upsert: true, session },
+          );
+          let registrationNumber = '';
+          let allocated = false;
+          while (!allocated) {
+            const registrationSequence = await PeopleSequenceModel.findOneAndUpdate(
+              { organizationId: idObject(organizationId), name: registrationSequenceName },
+              { $inc: { value: 1 } }, { new: true, session },
+            ).lean();
+            if (!registrationSequence)
+              throw new AppError(500, 'SEQUENCE_UNAVAILABLE', 'Could not reserve a student registration number.');
+            registrationNumber = yearCode + '-' + String(registrationSequence.value).padStart(4, '0');
+            const [studentConflict, enrollmentConflict] = await Promise.all([
+              StudentModel.exists({ organizationId: idObject(organizationId), registrationNumber }).session(session),
+              EnrollmentModel.exists({ organizationId: idObject(organizationId), registrationNumber }).session(session),
+            ]);
+            allocated = !studentConflict && !enrollmentConflict;
+          }
+
+          let guardianId: Types.ObjectId | undefined;
+          const guardianFullName = String(application.guardianName ?? application.fatherName ?? '').trim();
+          if (guardianFullName) {
+            const guardianParts = guardianFullName.split(/\s+/);
+            const [guardian] = await GuardianModel.create([{
+              organizationId: idObject(organizationId),
+              firstName: guardianParts[0] || 'Parent',
+              lastName: guardianParts.slice(1).join(' ') || 'Guardian',
+              relationship: application.guardianRelationship ?? 'father',
+              phone: application.guardianPhone,
+              email: application.guardianEmail,
+              cnic: application.guardianCnic,
+              address: application.address,
+            }], { session });
+            guardianId = guardian._id as Types.ObjectId;
+          }
+
           const [createdStudent] = await StudentModel.create(
-            [
-              studentDocumentInput(
-                organizationId,
-                {
-                  firstName: String(application.firstName),
-                  lastName: String(application.lastName),
-                  dateOfBirth: application.dateOfBirth
-                    ? String(application.dateOfBirth)
-                    : undefined,
-                  status: 'active',
-                  contactEmail: application.email
-                    ? String(application.email)
-                    : undefined,
-                  phone: application.phone
-                    ? String(application.phone)
-                    : undefined,
-                  campusId: assignedCampusId,
-                },
-                applicationId,
-              ),
-            ],
+            [studentDocumentInput(
+              organizationId,
+              {
+                firstName: String(application.firstName),
+                lastName: String(application.lastName),
+                preferredName: application.preferredName ? String(application.preferredName) : undefined,
+                dateOfBirth: application.dateOfBirth ? String(application.dateOfBirth) : undefined,
+                gender: application.gender ? String(application.gender) : undefined,
+                nationality: application.nationality ? String(application.nationality) : undefined,
+                fatherName: application.fatherName ? String(application.fatherName) : undefined,
+                motherName: application.motherName ? String(application.motherName) : undefined,
+                parentMobile: application.guardianPhone ? String(application.guardianPhone) : undefined,
+                registrationNumber,
+                status: 'active',
+                contactEmail: application.email ? String(application.email) : undefined,
+                phone: application.phone ? String(application.phone) : undefined,
+                address: application.address as StudentInput['address'],
+                academicHistory: application.previousSchool ? [{ schoolName: String(application.previousSchool) }] : undefined,
+                campusId: assignedCampusId,
+                guardianIds: guardianId ? [String(guardianId)] : [],
+              },
+              applicationId,
+            )],
             { session },
           );
-
           studentDocument = createdStudent;
+          if (guardianId) {
+            await StudentGuardianLinkModel.create([{
+              organizationId: idObject(organizationId),
+              studentId: createdStudent._id,
+              guardianId,
+              relationship: application.guardianRelationship ?? 'father',
+              isPrimary: true,
+            }], { session });
+          }
         } else if (
           String(existingStudent.campusId ?? '') !== assignedCampusId
         ) {
@@ -1782,10 +2058,11 @@ export class MongoPeopleRepository {
                 studentId: studentDocument._id,
                 campusId: idObject(assignedCampusId),
                 sourceApplicationId: idObject(applicationId),
+                academicYearId: idObject(academicYearId),
+                registrationNumber: studentDocument.registrationNumber,
+                startDate: new Date(),
                 status: 'active',
-                gradeLevel: application.program
-                  ? String(application.program)
-                  : 'New admission',
+                gradeLevel: String(academicClass.name),
               },
             ],
             { session },
@@ -1810,6 +2087,41 @@ export class MongoPeopleRepository {
             .lean();
         }
 
+        const existingPlacement = await StudentSectionPlacementModel.findOne({
+          organizationId: idObject(organizationId),
+          studentId: studentDocument._id,
+          academicYearId: idObject(academicYearId),
+        }).session(session).lean();
+        if (existingPlacement) {
+          if (String(existingPlacement.classId) !== classId || String(existingPlacement.sectionId) !== sectionId) {
+            throw new AppError(409, 'STUDENT_ALREADY_PLACED', 'This student already has a different class or section placement for the selected academic year.');
+          }
+        } else {
+          const lockedSection = await AcademicSectionModel.findOneAndUpdate(
+            { _id: idObject(sectionId), organizationId: idObject(organizationId), classId: idObject(classId) },
+            { $inc: { placementRevision: 1 } },
+            { new: true, session },
+          ).select({ capacity: 1 }).lean();
+          if (!lockedSection) throw new AppError(404, 'SECTION_NOT_FOUND', 'The selected class section no longer exists.');
+          if (typeof lockedSection.capacity === 'number') {
+            const sectionOccupancy = await StudentSectionPlacementModel.countDocuments({
+              organizationId: idObject(organizationId), sectionId: idObject(sectionId),
+              academicYearId: idObject(academicYearId), status: 'active',
+            }).session(session);
+            if (sectionOccupancy >= lockedSection.capacity)
+              throw new AppError(409, 'SECTION_FULL', 'The selected section has reached its capacity. Choose another section.');
+          }
+          await StudentSectionPlacementModel.create([{
+            organizationId: idObject(organizationId),
+            studentId: studentDocument._id,
+            classId: idObject(classId),
+            sectionId: idObject(sectionId),
+            academicYearId: idObject(academicYearId),
+            campusId: idObject(assignedCampusId),
+            status: 'active',
+          }], { session });
+        }
+
         const approved = await AdmissionApplicationModel.findOneAndUpdate(
           {
             _id: idObject(applicationId),
@@ -1817,9 +2129,16 @@ export class MongoPeopleRepository {
           },
           {
             $set: {
-              status: 'approved',
+              status: 'enrolled',
               campusId: idObject(assignedCampusId),
-              decisionReason: decisionReason ?? 'Approved by admissions review',
+              decisionReason: decisionReason ?? 'Enrollment completed after admission confirmation',
+            },
+            $push: {
+              statusHistory: {
+                status: 'enrolled',
+                note: 'Student record and active enrollment created',
+                changedAt: new Date(),
+              },
             },
           },
           {
@@ -1841,10 +2160,12 @@ export class MongoPeopleRepository {
           application: {
             id: String(approved._id),
             organizationId: String(approved.organizationId),
+            applicationNumber: approved.applicationNumber ? String(approved.applicationNumber) : undefined,
             campusId: approved.campusId ? String(approved.campusId) : undefined,
-            inquiryId: approved.inquiryId
-              ? String(approved.inquiryId)
-              : undefined,
+            inquiryId: approved.inquiryId ? String(approved.inquiryId) : undefined,
+            academicYearId: approved.academicYearId ? String(approved.academicYearId) : undefined,
+            classId: approved.classId ? String(approved.classId) : undefined,
+            sectionId: approved.sectionId ? String(approved.sectionId) : undefined,
             firstName: String(approved.firstName),
             lastName: String(approved.lastName),
             email: approved.email ? String(approved.email) : undefined,
@@ -1857,14 +2178,22 @@ export class MongoPeopleRepository {
             guardianName: approved.guardianName
               ? String(approved.guardianName)
               : undefined,
-            guardianPhone: approved.guardianPhone
-              ? String(approved.guardianPhone)
-              : undefined,
+            guardianPhone: approved.guardianPhone ? String(approved.guardianPhone) : undefined,
+            guardianEmail: approved.guardianEmail ? String(approved.guardianEmail) : undefined,
+            guardianRelationship: approved.guardianRelationship ? String(approved.guardianRelationship) as ApplicationRecord['guardianRelationship'] : undefined,
+            fatherName: approved.fatherName ? String(approved.fatherName) : undefined,
+            motherName: approved.motherName ? String(approved.motherName) : undefined,
+            preferredName: approved.preferredName ? String(approved.preferredName) : undefined,
+            gender: approved.gender ? String(approved.gender) : undefined,
+            nationality: approved.nationality ? String(approved.nationality) : undefined,
+            previousSchool: approved.previousSchool ? String(approved.previousSchool) : undefined,
+            confirmationFeeStatus: (approved.confirmationFeeStatus as ApplicationRecord['confirmationFeeStatus']) ?? 'not_required',
+            confirmedAt: approved.confirmedAt ? new Date(approved.confirmedAt).toISOString() : undefined,
             feePlan: approved.feePlan
               ? (approved.feePlan as ApplicationRecord['feePlan'])
               : undefined,
-            status:
-              (approved.status as ApplicationRecord['status']) ?? 'approved',
+            status: (approved.status as ApplicationRecord['status']) ?? 'enrolled',
+            convertedStudentId: String(studentDocument._id),
             notes: approved.notes ? String(approved.notes) : undefined,
             decisionReason: approved.decisionReason
               ? String(approved.decisionReason)

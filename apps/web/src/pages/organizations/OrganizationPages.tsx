@@ -499,28 +499,26 @@ export function OrganizationAdminPage() {
 
   return (
     <main className="page-stack organization-admin-page">
-      <WorkspacePageHeading
-        className="organization-heading"
-        eyebrow=""
-        title={
-          tab === 'overview'
-            ? 'Institute Overview'
-            : tab === 'settings'
+      {tab !== 'overview' && (
+        <WorkspacePageHeading
+          className="organization-heading"
+          eyebrow=""
+          title={
+            tab === 'settings'
               ? 'Organization Profile'
               : tab[0]!.toUpperCase() + tab.slice(1)
-        }
-        description={
-          tab === 'overview'
-            ? 'Your organization at a glance.'
-            : tab === 'campuses'
+          }
+          description={
+            tab === 'campuses'
               ? 'Create and manage your organization’s campus locations.'
               : tab === 'members'
                 ? 'Invite people, assign roles, and manage organization access.'
                 : tab === 'invitations'
                   ? 'Review pending invitations and their status.'
                   : 'Manage your organization profile and settings.'
-        }
-      />
+          }
+        />
+      )}
       {notice && (
         <p role="status" className="success-note">
           {notice}

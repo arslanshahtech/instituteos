@@ -647,6 +647,14 @@ class MemoryPeopleRepository implements PeopleRepository {
       id: `application-${this.applications.length + 1}`,
       organizationId,
       campusId: input.preferredCampusId,
+      academicYearId: input.academicYearId,
+      classId: input.classId,
+      sectionId: input.sectionId,
+      documentChecklist: [
+        { documentType: 'b_form', label: 'B-Form / birth certificate', required: true, status: 'missing', updatedAt: new Date().toISOString() },
+        { documentType: 'parent_cnic', label: 'Parent / guardian CNIC', required: true, status: 'missing', updatedAt: new Date().toISOString() },
+        { documentType: 'student_photo', label: 'Student photograph', required: true, status: 'missing', updatedAt: new Date().toISOString() },
+      ],
       inquiryId: input.inquiryId,
       firstName: input.firstName,
       lastName: input.lastName,
@@ -720,9 +728,9 @@ class MemoryPeopleRepository implements PeopleRepository {
     };
     const approved = {
       ...application,
-      status: 'approved',
+      status: 'enrolled',
       campusId: campusId ?? application.campusId,
-      decisionReason: decisionReason ?? 'Approved by admissions review',
+      decisionReason: decisionReason ?? 'Enrollment completed after admission confirmation',
       updatedAt: new Date().toISOString(),
     } as ApplicationRecord;
     this.applications = this.applications.map((item) =>
@@ -1174,7 +1182,7 @@ describe('people domain services', () => {
     ).rejects.toMatchObject({ code: 'CAMPUS_FORBIDDEN' });
   });
 
-  it('approves an application into a student plus enrollment record', async () => {
+  it('keeps an accepted application separate until confirmation, then creates one student enrollment', async () => {
     const repository = new MemoryPeopleRepository();
     const service = new PeopleService(repository);
 
@@ -1183,27 +1191,42 @@ describe('people domain services', () => {
       lastName: 'Khan',
       email: 'aisha@example.test',
       program: 'Grade 6',
+      preferredCampusId: 'campus-1',
+      academicYearId: 'year-1',
+      classId: 'class-1',
+      sectionId: 'section-1',
       status: 'submitted',
     });
 
+    expect(application.status).toBe('submitted');
+    expect(repository.students).toHaveLength(0);
+    await service.reviewApplication('org-1', application.id, { status: 'in_review' });
+    await service.reviewApplication('org-1', application.id, { status: 'accepted', decisionReason: 'Qualified' });
+    expect(repository.students).toHaveLength(0);
+    await service.reviewApplication('org-1', application.id, { status: 'confirmation_pending' });
+    await expect(service.reviewApplication('org-1', application.id, { status: 'confirmed' }))
+      .rejects.toMatchObject({ code: 'REQUIRED_DOCUMENTS_INCOMPLETE' });
+    await repository.updateApplication('org-1', application.id, {
+      documentChecklist: (application.documentChecklist ?? []).map((item) => ({ ...item, status: 'waived' as const })),
+    });
+    await expect(service.reviewApplication('org-1', application.id, { status: 'confirmed', confirmationFeeStatus: 'pending' }))
+      .rejects.toMatchObject({ code: 'CONFIRMATION_FEE_PENDING' });
+    await service.reviewApplication('org-1', application.id, { status: 'confirmed', confirmationFeeStatus: 'waived' });
+    expect(repository.students).toHaveLength(0);
+
     const result = await service.reviewApplication('org-1', application.id, {
-      status: 'approved',
-      decisionReason: 'Qualified',
+      status: 'enrolled',
+      decisionReason: 'Confirmation completed',
       campusId: 'campus-1',
     });
-
-    expect(result.student).toMatchObject({
-      firstName: 'Aisha',
-      lastName: 'Khan',
-    });
-    expect(result.enrollment).toMatchObject({
-      studentId: result.student?.id,
-      status: 'active',
-    });
-    expect(result.application.status).toBe('approved');
+    expect(result.student).toMatchObject({ firstName: 'Aisha', lastName: 'Khan' });
+    expect(result.enrollment).toMatchObject({ studentId: result.student?.id, status: 'active' });
+    expect(result.application.status).toBe('enrolled');
+    await expect(service.reviewApplication('org-1', application.id, { status: 'admitted' }))
+      .rejects.toMatchObject({ code: 'INVALID_TRANSITION' });
   });
 
-  it('repairs a legacy approved application that has no converted student record', async () => {
+  it('keeps legacy approved applications readable without re-running enrollment', async () => {
     const repository = new MemoryPeopleRepository();
     const service = new PeopleService(repository);
     const application = await service.createApplication('org-1', {
@@ -1211,27 +1234,11 @@ describe('people domain services', () => {
       lastName: 'Ali',
       status: 'submitted',
     });
-
-    // Simulate records approved by an older workflow that only changed status.
-    await repository.updateApplication('org-1', application.id, {
-      status: 'approved',
-    });
-
-    const result = await service.reviewApplication('org-1', application.id, {
-      status: 'approved',
-      campusId: 'campus-1',
-    });
-
-    expect(result.application.status).toBe('approved');
-    expect(result.student).toMatchObject({
-      firstName: 'Nora',
-      lastName: 'Ali',
-      status: 'active',
-    });
-    expect(result.enrollment).toMatchObject({
-      studentId: result.student?.id,
-      status: 'active',
-    });
+    await repository.updateApplication('org-1', application.id, { status: 'approved' });
+    await expect(service.reviewApplication('org-1', application.id, { status: 'enrolled', campusId: 'campus-1' }))
+      .rejects.toMatchObject({ code: 'INVALID_TRANSITION' });
+    expect(repository.students).toHaveLength(0);
+    expect((await repository.getApplication('org-1', application.id))?.status).toBe('approved');
   });
 
   it('supports inquiry search filters, closed status, linked applications, and campus isolation', async () => {

@@ -191,6 +191,8 @@ const rolePermissions: Record<
     'guardian.read',
     'staff.read',
     'admission.read',
+    'admission.create',
+    'admission.review',
     'academics.read',
     'academics.write',
     'attendance.read',
@@ -223,7 +225,9 @@ const rolePermissions: Record<
 
   admissions_reception: [
     'organization.read',
+    'academics.read',
     'student.read',
+    'student.create',
     'guardian.read',
     'admission.read',
     'admission.create',

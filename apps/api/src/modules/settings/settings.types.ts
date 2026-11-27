@@ -46,6 +46,24 @@ export interface StaffSetupRecord {
   documentTypes: StaffSetupItem[];
 }
 
+export type OrganizationTheme =
+  | 'obsidian-gold'
+  | 'midnight-sapphire'
+  | 'emerald-luxe'
+  | 'royal-amethyst'
+  | 'arctic-platinum'
+  | 'champagne-ivory'
+  | 'graphite-silver'
+  | 'teal-ocean'
+  | 'navy-elite'
+  | 'sage-forest'
+  | 'violet-mist'
+  | 'jade-luxe'
+  | 'coastal-blue'
+  | 'plum-silk'
+  | 'olive-stone'
+  | 'iceberg';
+
 export interface OrganizationSettingsInput {
   branding?: Partial<OrganizationSettingsBranding>;
   contact?: Partial<OrganizationSettingsContact>;
@@ -53,6 +71,8 @@ export interface OrganizationSettingsInput {
   notifications?: Partial<OrganizationSettingsNotifications>;
   teacherSelfAttendance?: Partial<TeacherSelfAttendancePolicy>;
   staffSetup?: Partial<StaffSetupRecord>;
+  navigation?: { layout?: 'top' | 'sidebar' };
+  appearance?: { theme?: OrganizationTheme };
 }
 
 export interface OrganizationSettingsRecord {
@@ -63,6 +83,8 @@ export interface OrganizationSettingsRecord {
   notifications: OrganizationSettingsNotifications;
   teacherSelfAttendance: TeacherSelfAttendancePolicy;
   staffSetup: StaffSetupRecord;
+  navigation: { layout: 'top' | 'sidebar' };
+  appearance: { theme: OrganizationTheme };
   createdAt: string;
   updatedAt: string;
 }

@@ -26,6 +26,7 @@ import {
 import { getOrganizationAccessContext } from '../tenancy/tenancy-api.js';
 import { getPortalMe, type StudentPortalRecord } from './portal-api.js';
 import { ParentDashboard } from './ParentDashboard.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 
 type PortalSection =
   'home' | 'fees' | 'attendance' | 'results' | 'homework' | 'messages';
@@ -394,7 +395,7 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
 
   return (
     <div
-      className={`page-stack parent-portal${activeSection === 'home' ? ' reference-dashboard-preview live-role-dashboard' : ''}`}
+      className={`page-stack parent-portal${activeSection === 'home' ? ' reference-dashboard-preview live-role-dashboard parent-dashboard-home' : ''}`}
     >
       <section
         className={`parent-portal-heading${activeSection === 'home' ? ' reference-dashboard-heading' : ''}${mode === 'parent_guardian' ? ' parent-portal-heading-with-picker' : ''}${activeSection === 'messages' ? ' parent-portal-messages-heading' : ''}`}
@@ -410,7 +411,11 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                   ? "View your child's homework, class tests and teacher instructions."
                   : activeSection === 'results'
                     ? 'Published exam marks and grades.'
-                    : 'Attendance, fees and college updates.'}
+                    : activeSection === 'attendance'
+                      ? 'Review attendance totals, daily records and remarks for your child.'
+                      : activeSection === 'fees'
+                        ? 'View fee balances, invoices and verified payment receipts.'
+                        : 'Attendance, fees and college updates.'}
             </p>
           )}
         </div>
@@ -548,6 +553,9 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
               <ParentDashboard
                 student={selectedStudent}
                 organizationId={organizationId}
+                guardianName={portal.data.guardian?.displayName ?? user?.displayName ?? 'Parent'}
+                students={students}
+                onSelectStudent={setSelectedStudentId}
               />
             )}
 
@@ -697,7 +705,7 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                   </section>
                   <section className="reference-dashboard-panel">
                     <div className="reference-panel-heading">
-                      <h2>Attendance · This week</h2>
+                      <h2>Weekly attendance</h2>
                       <span>
                         {weeklyAttendance.reduce(
                           (total, day) => total + day.count,
@@ -713,14 +721,25 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                       </p>
                     ) : (
                       <>
-                        <div className="reference-chart-bars">
+                        <div className="parent-weekly-chart-caption">
+                          <strong>Daily present rate</strong>
+                          <span>0–100% of recorded attendance</span>
+                        </div>
+                        <div className="reference-chart-bars parent-weekly-chart">
                           {weeklyAttendance.map((day) => (
                             <div
                               className="reference-chart-day"
                               key={day.date}
                               title={`${day.date}: ${day.count} records, ${day.percentage}% present`}
                             >
-                              <div className="reference-chart-track">
+                              <strong className="parent-weekly-chart-value">
+                                {day.count ? `${day.percentage}%` : '—'}
+                              </strong>
+                              <div
+                                className="reference-chart-track"
+                                role="img"
+                                aria-label={`${day.label}: ${day.count ? day.percentage + '% present' : 'No attendance recorded'}`}
+                              >
                                 <span
                                   className="reference-chart-fill"
                                   style={{
@@ -729,6 +748,9 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                                 />
                               </div>
                               <small>{day.label}</small>
+                              <span className="parent-weekly-chart-count">
+                                {day.count ? `${day.count} ${day.count === 1 ? 'record' : 'records'}` : 'No record'}
+                              </span>
                             </div>
                           ))}
                         </div>
@@ -737,8 +759,8 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                             className="reference-chart-status-dot"
                             aria-hidden="true"
                           />
-                          Actual attendance records linked to this student; no
-                          demo values included.
+                          Each bar shows the share marked present or late for
+                          that day. Empty days have no bar.
                         </div>
                       </>
                     )}
@@ -754,9 +776,9 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
             >
               <div className="parent-fees-heading">
                 <div>
-                  <h2>Fee overview</h2>
+                  <h2>Fee summary</h2>
                   <p>
-                    Track invoices, payments and receipts for{' '}
+                    A clear view of invoices, payments and receipts for{' '}
                     {selectedStudent.displayName}.
                   </p>
                 </div>
@@ -766,23 +788,37 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
               </div>
 
               <div className="parent-fees-summary">
-                <article className="parent-fees-summary-card is-balance">
-                  <span>Outstanding balance</span>
-                  <strong>
-                    {money(selectedStudent.fees.totalOutstanding)}
-                  </strong>
-                  <small>Remaining across all invoices</small>
-                </article>
-                <article className="parent-fees-summary-card">
-                  <span>Total paid</span>
-                  <strong>{money(selectedStudent.fees.totalPaid)}</strong>
-                  <small>Payments recorded by the college</small>
-                </article>
-                <article className="parent-fees-summary-card">
-                  <span>Total invoiced</span>
-                  <strong>{money(selectedStudent.fees.totalInvoiced)}</strong>
-                  <small>Including previous arrears</small>
-                </article>
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Outstanding balance',
+                    value: money(selectedStudent.fees.totalOutstanding),
+                    detail: 'Remaining across all invoices',
+                    icon: WalletCards,
+                    progress: selectedStudent.fees.totalInvoiced > 0
+                      ? (selectedStudent.fees.totalOutstanding / selectedStudent.fees.totalInvoiced) * 100
+                      : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Total paid',
+                    value: money(selectedStudent.fees.totalPaid),
+                    detail: 'Payments recorded by the college',
+                    icon: CreditCard,
+                    progress: selectedStudent.fees.totalInvoiced > 0
+                      ? (selectedStudent.fees.totalPaid / selectedStudent.fees.totalInvoiced) * 100
+                      : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Total invoiced',
+                    value: money(selectedStudent.fees.totalInvoiced),
+                    detail: 'Including previous arrears',
+                    icon: ReceiptText,
+                    progress: selectedStudent.fees.totalInvoiced > 0 ? 100 : 0,
+                  }}
+                />
               </div>
 
               <section className="parent-fees-section">
@@ -951,10 +987,10 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
             <section className="parent-attendance-page">
               <div className="parent-attendance-toolbar">
                 <div>
-                  <h2>Attendance overview</h2>
+                  <h2>Attendance summary</h2>
                   <p>
-                    Review attendance status and your child&apos;s recorded
-                    days.
+                    Present, absent, late and leave totals for the selected
+                    period.
                   </p>
                 </div>
                 <label className="parent-attendance-period">
@@ -975,11 +1011,15 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                 </label>
               </div>
               <div className="parent-attendance-rate-row">
+                <div className="parent-attendance-rate-context">
+                  <strong>Attendance performance · {attendancePeriodLabel}</strong>
+                  <span>Present and late days as a share of all recorded days</span>
+                </div>
                 <div className="parent-attendance-rate-copy">
                   <span>Attendance rate</span>
                   <strong>
                     {selectedAttendanceSummary.percentage === null
-                      ? '�'
+                      ? '—'
                       : selectedAttendanceSummary.percentage + '%'}
                   </strong>
                 </div>
@@ -1008,7 +1048,6 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                 }
               >
                 {attendanceStats.map((item) => {
-                  const Icon = item.icon;
                   const count = selectedAttendanceSummary[item.key];
                   const percentage = selectedAttendanceSummary.total
                     ? Math.round(
@@ -1016,20 +1055,16 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                       )
                     : 0;
                   return (
-                    <article
-                      className={'parent-attendance-stat is-' + item.key}
+                    <WorkspaceMetricCard
                       key={item.key}
-                    >
-                      <div className="parent-attendance-stat-heading">
-                        <span>{item.label}</span>
-                        <Icon size={18} aria-hidden="true" />
-                      </div>
-                      <strong>{count}</strong>
-                      <p>{item.description}</p>
-                      <span className="parent-attendance-stat-share">
-                        {percentage}% of recorded days
-                      </span>
-                    </article>
+                      metric={{
+                        label: item.label,
+                        value: String(count),
+                        detail: item.description,
+                        icon: item.icon,
+                        progress: percentage,
+                      }}
+                    />
                   );
                 })}
               </div>
@@ -1089,40 +1124,48 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                 className="parent-diary-summary"
                 aria-label="Published work summary"
               >
-                <article>
-                  <span>Total published</span>
-                  <strong>{selectedStudent.homework.length}</strong>
-                </article>
-                <article>
-                  <span>Homework</span>
-                  <strong>
-                    {
-                      selectedStudent.homework.filter(
-                        (item) => item.type === 'homework',
-                      ).length
-                    }
-                  </strong>
-                </article>
-                <article>
-                  <span>Class tests</span>
-                  <strong>
-                    {
-                      selectedStudent.homework.filter(
-                        (item) => item.type === 'class_test',
-                      ).length
-                    }
-                  </strong>
-                </article>
-                <article>
-                  <span>Formal tests</span>
-                  <strong>
-                    {
-                      selectedStudent.homework.filter(
-                        (item) => item.type === 'test',
-                      ).length
-                    }
-                  </strong>
-                </article>
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Total published',
+                    value: String(selectedStudent.homework.length),
+                    detail: 'Published diary entries',
+                    icon: BookOpenText,
+                    progress: selectedStudent.homework.length ? 100 : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Homework',
+                    value: String(selectedStudent.homework.filter((item) => item.type === 'homework').length),
+                    detail: 'Assigned homework',
+                    icon: BookOpenText,
+                    progress: selectedStudent.homework.length
+                      ? (selectedStudent.homework.filter((item) => item.type === 'homework').length / selectedStudent.homework.length) * 100
+                      : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Class tests',
+                    value: String(selectedStudent.homework.filter((item) => item.type === 'class_test').length),
+                    detail: 'Published class tests',
+                    icon: CalendarCheck,
+                    progress: selectedStudent.homework.length
+                      ? (selectedStudent.homework.filter((item) => item.type === 'class_test').length / selectedStudent.homework.length) * 100
+                      : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Formal tests',
+                    value: String(selectedStudent.homework.filter((item) => item.type === 'test').length),
+                    detail: 'Published formal tests',
+                    icon: GraduationCap,
+                    progress: selectedStudent.homework.length
+                      ? (selectedStudent.homework.filter((item) => item.type === 'test').length / selectedStudent.homework.length) * 100
+                      : 0,
+                  }}
+                />
               </div>
               <div className="parent-diary-toolbar">
                 <label className="parent-diary-search">
@@ -1235,20 +1278,33 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
               {selectedStudent.resultsAvailable && resultRecords.length > 0 ? (
                 <>
                   <div className="parent-results-summary">
-                    <article className="parent-results-stat">
-                      <span>Published results</span>
-                      <strong>{resultRecords.length}</strong>
-                    </article>
-                    <article className="parent-results-stat">
-                      <span>Subjects assessed</span>
-                      <strong>{resultSubjects.size}</strong>
-                    </article>
-                    <article className="parent-results-stat">
-                      <span>Average score</span>
-                      <strong>
-                        {resultAverage === null ? '?' : `${resultAverage}%`}
-                      </strong>
-                    </article>
+                    <WorkspaceMetricCard
+                      metric={{
+                        label: 'Published results',
+                        value: String(resultRecords.length),
+                        detail: 'Results released by the college',
+                        icon: GraduationCap,
+                        progress: resultRecords.length ? 100 : 0,
+                      }}
+                    />
+                    <WorkspaceMetricCard
+                      metric={{
+                        label: 'Subjects assessed',
+                        value: String(resultSubjects.size),
+                        detail: 'Subjects with published marks',
+                        icon: BookOpenText,
+                        progress: resultSubjects.size ? 100 : 0,
+                      }}
+                    />
+                    <WorkspaceMetricCard
+                      metric={{
+                        label: 'Average score',
+                        value: resultAverage === null ? '—' : `${resultAverage}%`,
+                        detail: 'Average across scored subjects',
+                        icon: CheckCircle2,
+                        progress: resultAverage ?? 0,
+                      }}
+                    />
                   </div>
 
                   <div className="parent-results-section-heading">

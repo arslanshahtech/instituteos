@@ -1,9 +1,21 @@
-import { apiRequest } from '../api/client.js';
+import { API_BASE_URL, apiRequest } from '../api/client.js';
 
 export type InquiryStatus =
   'new' | 'contacted' | 'qualified' | 'converted' | 'closed';
 export type ApplicationStatus =
-  'draft' | 'submitted' | 'in_review' | 'approved' | 'rejected' | 'admitted';
+  | 'draft'
+  | 'submitted'
+  | 'in_review'
+  | 'information_requested'
+  | 'waitlisted'
+  | 'accepted'
+  | 'confirmation_pending'
+  | 'confirmed'
+  | 'enrolled'
+  | 'rejected'
+  | 'withdrawn'
+  | 'approved'
+  | 'admitted';
 
 export interface InquiryRecord {
   id: string;
@@ -20,8 +32,31 @@ export interface InquiryRecord {
   updatedAt: string;
 }
 
+export interface ApplicationDocumentRecord {
+  id: string;
+  documentType: string;
+  fileId: string;
+  originalName: string;
+  contentType: string;
+  size: number;
+  verificationStatus: 'pending' | 'verified' | 'rejected';
+  reviewNote?: string;
+  uploadedAt: string;
+  verifiedAt?: string;
+}
+
+export interface ApplicationDocumentChecklistItem {
+  documentType: string;
+  label: string;
+  required: boolean;
+  status: 'missing' | 'uploaded' | 'verified' | 'rejected' | 'waived';
+  note?: string;
+  updatedAt: string;
+}
+
 export interface ApplicationRecord {
   id: string;
+  applicationNumber?: string;
   campusId?: string;
   inquiryId?: string;
   convertedStudentId?: string;
@@ -34,6 +69,26 @@ export interface ApplicationRecord {
   dateOfBirth?: string;
   guardianName?: string;
   guardianPhone?: string;
+  guardianEmail?: string;
+  guardianRelationship?: 'father' | 'mother' | 'guardian' | 'other';
+  guardianCnic?: string;
+  fatherName?: string;
+  motherName?: string;
+  preferredName?: string;
+  gender?: string;
+  nationality?: string;
+  previousSchool?: string;
+  address?: { line1?: string; line2?: string; city?: string; region?: string; postalCode?: string; country?: string };
+  academicYearId?: string;
+  classId?: string;
+  sectionId?: string;
+  assignedReviewerId?: string;
+  documents?: ApplicationDocumentRecord[];
+  documentChecklist?: ApplicationDocumentChecklistItem[];
+  statusHistory?: Array<{ status: ApplicationStatus; note?: string; changedAt: string; changedByRole?: string }>;
+  confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+  confirmationFeeReference?: string;
+  confirmedAt?: string;
   feePlan?: 'Standard' | 'Scholarship' | 'Sibling plan';
   status: ApplicationStatus;
   notes?: string;
@@ -72,6 +127,21 @@ export interface ApplicationInput {
   dateOfBirth?: string;
   guardianName?: string;
   guardianPhone?: string;
+  guardianEmail?: string;
+  guardianRelationship?: 'father' | 'mother' | 'guardian' | 'other';
+  guardianCnic?: string;
+  fatherName?: string;
+  motherName?: string;
+  preferredName?: string;
+  gender?: string;
+  nationality?: string;
+  previousSchool?: string;
+  address?: { line1?: string; line2?: string; city?: string; region?: string; postalCode?: string; country?: string };
+  academicYearId?: string;
+  classId?: string;
+  sectionId?: string;
+  confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+  confirmationFeeReference?: string;
   feePlan?: 'Standard' | 'Scholarship' | 'Sibling plan';
   status?: ApplicationStatus;
   notes?: string;
@@ -174,6 +244,11 @@ export function reviewApplication(
     status: ApplicationStatus;
     decisionReason?: string;
     campusId?: string;
+    confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+    confirmationFeeReference?: string;
+    academicYearId?: string;
+    classId?: string;
+    sectionId?: string;
   },
 ): Promise<{
   application: ApplicationRecord;
@@ -182,5 +257,61 @@ export function reviewApplication(
   return apiRequest(
     `${admissionsPath(organizationId)}/applications/${encodeURIComponent(applicationId)}`,
     { method: 'PATCH', body: JSON.stringify(input) },
+  );
+}
+
+export function uploadApplicationDocument(
+  organizationId: string,
+  applicationId: string,
+  documentType: string,
+  file: File,
+): Promise<{ document: ApplicationDocumentRecord }> {
+  const filename = encodeURIComponent(file.name);
+  return apiRequest(
+    `${admissionsPath(organizationId)}/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(documentType)}?filename=${filename}`,
+    { method: 'POST', body: file, headers: { 'Content-Type': file.type } },
+  );
+}
+
+export function applicationDocumentUrl(
+  organizationId: string,
+  applicationId: string,
+  fileId: string,
+): string {
+  return `${API_BASE_URL}${admissionsPath(organizationId)}/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(fileId)}`;
+}
+
+export function updateApplicationDocumentChecklist(
+  organizationId: string,
+  applicationId: string,
+  documentType: string,
+  input: { action: 'waive' | 'require'; note?: string },
+): Promise<{ application: ApplicationRecord }> {
+  return apiRequest(
+    `${admissionsPath(organizationId)}/applications/${encodeURIComponent(applicationId)}/checklist/${encodeURIComponent(documentType)}`,
+    { method: 'PATCH', body: JSON.stringify(input) },
+  );
+}
+
+export function verifyApplicationDocument(
+  organizationId: string,
+  applicationId: string,
+  documentId: string,
+  input: { status: 'pending' | 'verified' | 'rejected'; reviewNote?: string },
+): Promise<{ application: ApplicationRecord }> {
+  return apiRequest(
+    `${admissionsPath(organizationId)}/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(documentId)}`,
+    { method: 'PATCH', body: JSON.stringify(input) },
+  );
+}
+
+export function deleteApplicationDocument(
+  organizationId: string,
+  applicationId: string,
+  documentId: string,
+): Promise<void> {
+  return apiRequest(
+    `${admissionsPath(organizationId)}/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(documentId)}`,
+    { method: 'DELETE' },
   );
 }

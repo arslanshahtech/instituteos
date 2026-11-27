@@ -28,6 +28,7 @@ import {
   PermissionDeniedState,
 } from '../components/ui/States.js';
 import { Pagination } from '../components/ui/Pagination.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { useToast } from '../components/ui/ToastProvider.js';
 import { getOrganizationAccessContext } from '../tenancy/tenancy-api.js';
 import { getFamilyContact, listFamilyContacts } from './family-contacts-api.js';
@@ -224,35 +225,38 @@ export function FamiliesListPage() {
           </button>
         )}
       </header>
-      <section className="families-stats">
-        <article>
-          <span>FAMILIES</span>
-          <strong>{families.data?.total ?? '—'}</strong>
-          <small>Family groups in this school</small>
-          <UsersRound />
-        </article>
-        <article>
-          <span>STUDENTS</span>
-          <strong>
-            {families.data?.items.reduce(
-              (sum, item) => sum + item.studentCount,
-              0,
-            ) ?? '—'}
-          </strong>
-          <small>Students on this page</small>
-          <GraduationCap />
-        </article>
-        <article>
-          <span>PARENTS</span>
-          <strong>
-            {families.data?.items.reduce(
-              (sum, item) => sum + item.parentCount,
-              0,
-            ) ?? '—'}
-          </strong>
-          <small>Parent links on this page</small>
-          <UserRound />
-        </article>
+      <section className="workspace-metric-grid families-stats">
+        {[
+          {
+            label: 'Families',
+            value: families.data?.total.toLocaleString('en-PK') ?? '—',
+            detail: 'Family groups in this school',
+            icon: UsersRound,
+            progress: 82,
+          },
+          {
+            label: 'Students',
+            value:
+              families.data?.items
+                .reduce((sum, item) => sum + item.studentCount, 0)
+                .toLocaleString('en-PK') ?? '—',
+            detail: 'Students on this page',
+            icon: GraduationCap,
+            progress: 64,
+          },
+          {
+            label: 'Parents',
+            value:
+              families.data?.items
+                .reduce((sum, item) => sum + item.parentCount, 0)
+                .toLocaleString('en-PK') ?? '—',
+            detail: 'Parent links on this page',
+            icon: UserRound,
+            progress: 48,
+          },
+        ].map((metric) => (
+          <WorkspaceMetricCard key={metric.label} metric={metric} />
+        ))}
       </section>
       <section className="families-list-panel panel">
         <div className="families-toolbar">
@@ -798,25 +802,32 @@ export function FamilyDetailPage() {
           {record.family.name && <p>{record.family.name}</p>}
         </div>
       </div>
-      <section className="families-stats">
-        <article>
-          <span>STUDENTS</span>
-          <strong>{record.students.length}</strong>
-          <small>Enrolled in this family</small>
-          <GraduationCap />
-        </article>
-        <article>
-          <span>PARENTS</span>
-          <strong>{record.parents.length}</strong>
-          <small>Accounts linked</small>
-          <UserRound />
-        </article>
-        <article>
-          <span>INVOICES</span>
-          <strong>{record.family.invoiceCount}</strong>
-          <small>Invoices linked to family students</small>
-          <FileText />
-        </article>
+      <section className="workspace-metric-grid families-stats">
+        {[
+          {
+            label: 'Students',
+            value: record.students.length.toLocaleString('en-PK'),
+            detail: 'Enrolled in this family',
+            icon: GraduationCap,
+            progress: 72,
+          },
+          {
+            label: 'Parents',
+            value: record.parents.length.toLocaleString('en-PK'),
+            detail: 'Accounts linked',
+            icon: UserRound,
+            progress: 48,
+          },
+          {
+            label: 'Invoices',
+            value: record.family.invoiceCount.toLocaleString('en-PK'),
+            detail: 'Invoices linked to family students',
+            icon: FileText,
+            progress: 36,
+          },
+        ].map((metric) => (
+          <WorkspaceMetricCard key={metric.label} metric={metric} />
+        ))}
       </section>
       <section className="families-detail-panel panel">
         <h2>Students ({record.students.length})</h2>

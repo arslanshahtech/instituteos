@@ -37,12 +37,12 @@ import { WorkspacePageHeading } from '../components/ui/WorkspacePrimitives.js';
 import { ClassEnrollmentPanel } from './ClassEnrollmentPanel.js';
 import { ClassesSectionsReferenceView } from './ClassesSectionsReferenceView.js';
 import { AcademicOverview } from './AcademicOverview.js';
+import { AcademicPremiumHero } from './AcademicPremiumHero.js';
 import { AcademicTimetable } from './AcademicTimetable.js';
 import { getAcademicsRosterPermissions } from './academics-permissions.js';
 import { AcademicSessionsReferenceView } from './AcademicSessionsReferenceView.js';
 import { AcademicSectionsReferenceView } from './AcademicSectionsReferenceView.js';
 import { AcademicSubjectsReferenceView } from './AcademicSubjectsReferenceView.js';
-import { useOrganizationSummary } from '../reporting/reporting-api.js';
 
 const managerRoles = [
   'organization_owner',
@@ -127,11 +127,6 @@ export function AcademicsDashboard() {
     enabled: Boolean(access.data && canManage),
     retry: false,
   });
-  const organizationSummary = useOrganizationSummary(
-    organizationId,
-    undefined,
-    Boolean(access.data && canManage),
-  );
   const staff = useQuery({
     queryKey: ['academics', organizationId, 'staff'],
     queryFn: () =>
@@ -212,12 +207,8 @@ export function AcademicsDashboard() {
   const [enrollmentFocusRequest] = useState(0);
   const [subjectDialogOpen, setSubjectDialogOpen] = useState(false);
   const [subjectFormOpen, setSubjectFormOpen] = useState(false);
-  const [enrollmentSectionId, setEnrollmentSectionId] = useState<
-    string | undefined
-  >();
-  const [enrollmentClassId, setEnrollmentClassId] = useState<
-    string | undefined
-  >();
+  const [enrollmentSectionId] = useState<string | undefined>();
+  const [enrollmentClassId] = useState<string | undefined>();
   const activeAcademicYear =
     (workspace.years.data?.items ?? []).find(
       (item) => item.status === 'active',
@@ -401,69 +392,51 @@ export function AcademicsDashboard() {
   }
   if (!canManage) return <PermissionDeniedState />;
 
-  const areaNavigation = (
-    <>
-      <nav aria-label="Academic centre navigation" className="academics-tabs">
-        {(
-          [
-            ['overview', 'Overview'],
-            ['academic-years', 'Sessions'],
-            ['terms', 'Terms'],
-            ['classes', 'Classes & Sections'],
-            ['subjects', 'Subjects'],
-            ['timetable', 'Timetable'],
-          ] as const
-        ).map(([area, label]) => (
-          <button
-            aria-current={activeArea === area ? 'page' : undefined}
-            className={`academics-tab${activeArea === area ? ' academics-tab-active' : ''}`}
-            key={area}
-            onClick={() => {
-              save.reset();
-              remove.reset();
-              setSubjectFormOpen(false);
-              setSessionCreatePageOpen(false);
-              setEditing(undefined);
-              setActiveArea(area);
-              setResourceSearch('');
-              // Returning to Classes & Sections must always open its overview,
-              // never a previously opened student panel.
-              setShowEnrollment(false);
-              setEnrollmentSectionId(undefined);
-              setEnrollmentClassId(undefined);
-              setEnrollmentView('students');
-              if (area === 'classes') setResource('classes');
-              else if (
-                area === 'academic-years' ||
-                area === 'terms' ||
-                area === 'subjects'
-              )
-                setResource(area);
-            }}
-            type="button"
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      {!canWriteAcademics && (
-        <p className="academics-readonly-note" role="status">
-          You have read-only access to academic setup. Ask the Owner to grant
-          academics.write if you need to make changes.
-        </p>
-      )}
-    </>
-  );
+  // The Admin sidebar is the single navigation source for Curriculum.
+  // Keep the access notice here, but do not duplicate module navigation inside the page.
+  const academicAccessNotice = !canWriteAcademics ? (
+    <p className="academics-readonly-note" role="status">
+      You have read-only access to academic setup. Ask the Owner to grant
+      academics.write if you need to make changes.
+    </p>
+  ) : null;
 
   if (activeArea === 'overview') {
+    const overviewQueries = [
+      workspace.years,
+      workspace.terms,
+      workspace.classes,
+      workspace.sections,
+      workspace.subjects,
+      workspace.campuses,
+      sessionSummary,
+    ];
+    if (overviewQueries.some((query) => query.isPending)) {
+      return <LoadingState message="Loading curriculum overview..." />;
+    }
+    const failedOverviewQuery = overviewQueries.find(
+      (query) => query.isError,
+    );
+    if (failedOverviewQuery) {
+      return (
+        <ErrorState
+          title="Curriculum overview unavailable"
+          description={apiMessage(failedOverviewQuery.error)}
+          onRetry={() => {
+            void workspace.years.refetch();
+            void workspace.terms.refetch();
+            void workspace.classes.refetch();
+            void workspace.sections.refetch();
+            void workspace.subjects.refetch();
+            void workspace.campuses.refetch();
+            void sessionSummary.refetch();
+          }}
+        />
+      );
+    }
     return (
       <main className="page-stack academics-page">
-        <WorkspacePageHeading
-          eyebrow="Organization workspace"
-          title="Academics"
-          description="Institute ke academic centre ki overall situation aur setup."
-        />
-        {areaNavigation}
+        {academicAccessNotice}
         <AcademicOverview
           years={workspace.years.data?.items ?? []}
           terms={workspace.terms.data?.items ?? []}
@@ -471,15 +444,7 @@ export function AcademicsDashboard() {
           sections={workspace.sections.data?.items ?? []}
           subjects={workspace.subjects.data?.items ?? []}
           campuses={workspace.campuses.data?.campuses ?? []}
-          onOpen={(area) => {
-            setShowEnrollment(false);
-            setEnrollmentSectionId(undefined);
-            setEnrollmentClassId(undefined);
-            setEnrollmentView('students');
-            setActiveArea(area);
-            setResource(area);
-            setResourceSearch('');
-          }}
+          studentsCount={sessionSummary.data?.summary.totals.students}
         />
       </main>
     );
@@ -564,6 +529,11 @@ export function AcademicsDashboard() {
     };
     return (
       <>
+        <AcademicPremiumHero
+          section="Sections"
+          canCreate={canWriteAcademics}
+          onCreate={openSectionCreate}
+        />
         <AcademicSectionsReferenceView
           sections={workspace.sections.data?.items ?? []}
           classes={workspace.classes.data?.items ?? []}
@@ -576,7 +546,6 @@ export function AcademicsDashboard() {
             }
           }
           canWrite={canWriteAcademics}
-          onCreate={openSectionCreate}
           onEdit={openSectionEdit}
           onDelete={deleteSection}
         />
@@ -678,13 +647,32 @@ export function AcademicsDashboard() {
 
     return (
       <div className="page-stack academics-page">
+        <AcademicPremiumHero
+          section="Classes"
+          canCreate={
+            canWriteAcademics &&
+            ((workspace.campuses.data?.campuses.length ?? 0) > 0 ||
+              canCreateCampuses)
+          }
+          onCreate={() => {
+            if ((workspace.campuses.data?.campuses.length ?? 0) > 0) {
+              openCreate('classes');
+            } else if (canCreateCampuses) {
+              navigate(
+                '/admin/organizations/' +
+                  encodeURIComponent(organizationId) +
+                  '?tab=campuses',
+              );
+            }
+          }}
+        />
         <ClassesSectionsReferenceView
           classes={workspace.classes.data?.items ?? []}
           sections={workspace.sections.data?.items ?? []}
           years={workspace.years.data?.items ?? []}
           campuses={workspace.campuses.data?.campuses ?? []}
           subjects={workspace.subjects.data?.items ?? []}
-          studentsCount={organizationSummary.data?.summary.activeStudentCount}
+          studentsCount={sessionSummary.data?.summary.totals.students}
           summary={sessionSummary.data?.summary}
           onCreate={openCreate}
           onEdit={openEdit}
@@ -877,12 +865,16 @@ export function AcademicsDashboard() {
       </main>
     ) : (
       <>
+        <AcademicPremiumHero
+          section="Subjects"
+          canCreate={canWriteAcademics}
+          onCreate={openSubjectCreate}
+        />
         <AcademicSubjectsReferenceView
           subjects={workspace.subjects.data?.items ?? []}
           classes={workspace.classes.data?.items ?? []}
           schedules={subjectAssessments.data ?? []}
           canWrite={canWriteAcademics}
-          onCreate={openSubjectCreate}
           onEdit={openSubjectEdit}
           onDelete={deleteSubject}
         />
@@ -965,6 +957,11 @@ export function AcademicsDashboard() {
     }
     return (
       <>
+        <AcademicPremiumHero
+          section="Sessions"
+          canCreate={canWriteResource}
+          onCreate={openSessionCreate}
+        />
         <AcademicSessionsReferenceView
           sessions={workspace.years.data?.items ?? []}
           classes={workspace.classes.data?.items ?? []}
@@ -977,7 +974,6 @@ export function AcademicsDashboard() {
             }
           }
           canWrite={canWriteResource}
-          onCreate={openSessionCreate}
           onEdit={(session) =>
             beginEdit(
               row(
@@ -1074,7 +1070,7 @@ export function AcademicsDashboard() {
         }
       />
 
-      {areaNavigation}
+      {academicAccessNotice}
 
       <section className="panel student-list-panel academics-panel">
         <div className="academics-panel-heading">

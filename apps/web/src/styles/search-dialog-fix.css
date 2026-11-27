@@ -1,0 +1,68 @@
+
+/* Search dialog hard-targeted correction: stable IDs avoid the legacy header-scoped selectors. */
+#workspace-global-search-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 24px 24px 24px !important;
+}
+#workspace-global-search-backdrop > .global-search-popover {
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  width: min(520px, calc(100vw - 48px)) !important;
+  max-height: calc(100dvh - 48px) !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  gap: 10px !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+#workspace-global-search-backdrop #workspace-global-search-input,
+#workspace-global-search-backdrop #workspace-global-search-input:focus,
+#workspace-global-search-backdrop #workspace-global-search-input:focus-visible {
+  all: unset !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 none transparent !important;
+  border-radius: 0 !important;
+  outline: 0 none transparent !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--theme-text) !important;
+  -webkit-text-fill-color: var(--theme-text) !important;
+  caret-color: var(--theme-accent) !important;
+  font: inherit !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+#workspace-global-search-backdrop #workspace-global-search-input::placeholder {
+  color: var(--theme-muted) !important;
+  -webkit-text-fill-color: var(--theme-muted) !important;
+  opacity: 1 !important;
+}
+@media (max-width: 760px) {
+  #workspace-global-search-backdrop {
+    padding: 20px 12px !important;
+  }
+  #workspace-global-search-backdrop > .global-search-popover {
+    width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 40px) !important;
+    padding: 12px !important;
+  }
+}

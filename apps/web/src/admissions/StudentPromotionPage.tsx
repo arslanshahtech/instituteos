@@ -416,7 +416,7 @@ export function StudentPromotionPage() {
   }
 
   return (
-    <main className="page-stack">
+    <main className="page-stack reference-live-module promotion-workspace">
       <header className="page-heading promotion-page-heading">
         <div>
           <h1>Promote students</h1>

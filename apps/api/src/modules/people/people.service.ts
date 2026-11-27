@@ -27,11 +27,19 @@ import type {
 } from './people.types.js';
 
 const TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> = {
-  draft: ['submitted', 'rejected'],
-  submitted: ['in_review', 'approved', 'rejected'],
-  in_review: ['approved', 'rejected'],
-  approved: ['admitted'],
+  draft: ['submitted', 'withdrawn'],
+  submitted: ['in_review', 'information_requested', 'accepted', 'waitlisted', 'rejected', 'withdrawn'],
+  in_review: ['information_requested', 'accepted', 'waitlisted', 'rejected', 'withdrawn'],
+  information_requested: ['submitted', 'in_review', 'withdrawn'],
+  waitlisted: ['in_review', 'accepted', 'rejected', 'withdrawn'],
+  accepted: ['confirmation_pending', 'withdrawn'],
+  confirmation_pending: ['confirmed', 'withdrawn'],
+  confirmed: ['enrolled'],
+  enrolled: [],
   rejected: [],
+  withdrawn: [],
+  // Legacy states are readable but cannot be newly assigned.
+  approved: [],
   admitted: [],
 };
 
@@ -1277,9 +1285,15 @@ export class PeopleService {
         'application status',
       ) as ApplicationRecord['status'],
       email: normalizeOptionalEmail(input.email),
+      guardianEmail: normalizeOptionalEmail(input.guardianEmail),
       dateOfBirth: normalizeOptionalDateOnly(input.dateOfBirth),
       guardianName: input.guardianName?.trim() || undefined,
       guardianPhone: input.guardianPhone?.trim() || undefined,
+      guardianCnic: input.guardianCnic?.trim() || undefined,
+      fatherName: input.fatherName?.trim() || undefined,
+      motherName: input.motherName?.trim() || undefined,
+      preferredName: input.preferredName?.trim() || undefined,
+      previousSchool: input.previousSchool?.trim() || undefined,
     });
   }
 
@@ -1290,6 +1304,12 @@ export class PeopleService {
       status: ApplicationStatus;
       decisionReason?: string;
       campusId?: string;
+      confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+      confirmationFeeReference?: string;
+      academicYearId?: string;
+      classId?: string;
+      sectionId?: string;
+      reviewerId?: string;
     },
     context?: { organizationId: string; campusIds?: string[]; role?: string },
   ): Promise<{
@@ -1308,30 +1328,56 @@ export class PeopleService {
       context,
     );
     const allowed = TRANSITIONS[existing.status] ?? [];
-    // Approval is intentionally idempotent when an older application was
-    // marked approved before its student record was created. The repository
-    // repairs missing student/enrollment records without creating duplicates.
-    const repairingApprovedApplication =
-      existing.status === 'approved' &&
-      input.status === 'approved' &&
-      !existing.convertedStudentId;
-    if (!allowed.includes(input.status) && !repairingApprovedApplication) {
+    if (!allowed.includes(input.status)) {
       throw new AppError(
         400,
         'INVALID_TRANSITION',
         'This application status change is not allowed.',
       );
     }
-    if (input.status === 'approved') {
-      const campusId = input.campusId ?? existing.campusId;
-      if (!campusId) {
+    if (['information_requested', 'waitlisted', 'rejected'].includes(input.status) && !input.decisionReason?.trim()) {
+      throw new AppError(400, 'DECISION_REASON_REQUIRED', 'Add a clear reason or the specific information required before changing this application status.');
+    }
+
+    if (input.status === 'confirmed') {
+      const checklist = existing.documentChecklist ?? [];
+      const missingRequirements = checklist.filter((item) => item.required && item.status !== 'verified' && item.status !== 'waived');
+      if (missingRequirements.length) {
         throw new AppError(
-          400,
-          'CAMPUS_REQUIRED',
-          'Assign a campus before approving this application so the student is placed in the correct campus roster.',
+          409,
+          'REQUIRED_DOCUMENTS_INCOMPLETE',
+          `Complete or waive the required documents before confirmation: ${missingRequirements.map((item) => item.label).join(', ')}.`,
         );
       }
+      const documents = existing.documents ?? [];
+      if (documents.some((document) => document.verificationStatus !== 'verified')) {
+        throw new AppError(
+          409,
+          'DOCUMENTS_NOT_VERIFIED',
+          'Verify or remove every uploaded application document before confirming admission.',
+        );
+      }
+      const feeStatus = input.confirmationFeeStatus ?? existing.confirmationFeeStatus ?? 'not_required';
+      if (feeStatus === 'pending') {
+        throw new AppError(
+          409,
+          'CONFIRMATION_FEE_PENDING',
+          'Confirm, waive, or mark the admission fee as not required before confirming admission.',
+        );
+      }
+    }
+
+    if (input.status === 'enrolled') {
+      const campusId = input.campusId ?? existing.campusId;
+      if (!campusId)
+        throw new AppError(400, 'CAMPUS_REQUIRED', 'Assign a campus before enrollment.');
+      const academicYearId = input.academicYearId ?? existing.academicYearId;
+      const classId = input.classId ?? existing.classId;
+      const sectionId = input.sectionId ?? existing.sectionId;
+      if (!academicYearId || !classId || !sectionId)
+        throw new AppError(400, 'ENROLLMENT_PLACEMENT_REQUIRED', 'Assign an academic year, class and section before enrollment.');
       assertCampusScope(context ?? { organizationId }, campusId);
+      await this.repository.updateApplication(organizationId, applicationId, { academicYearId, classId, sectionId });
       const result = await this.repository.approveApplication(
         organizationId,
         applicationId,
@@ -1344,12 +1390,18 @@ export class PeopleService {
         enrollment: result.enrollment,
       };
     }
+
     const updated = await this.repository.updateApplication(
       organizationId,
       applicationId,
       {
         status: input.status,
+        changedByRole: context?.role,
         notes: existing.notes,
+        ...(input.campusId ? { preferredCampusId: input.campusId } : {}),
+        ...(input.confirmationFeeStatus ? { confirmationFeeStatus: input.confirmationFeeStatus } : {}),
+        ...(input.confirmationFeeReference !== undefined ? { confirmationFeeReference: input.confirmationFeeReference } : {}),
+        ...(input.status === 'in_review' && input.reviewerId && !existing.assignedReviewerId ? { assignedReviewerId: input.reviewerId } : {}),
         ...(input.decisionReason
           ? { decisionReason: input.decisionReason }
           : {}),

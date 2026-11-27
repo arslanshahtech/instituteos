@@ -3,12 +3,12 @@ import {
   BookOpen,
   ChevronDown,
   Pencil,
-  Plus,
   Search,
   Trash2,
   Users,
 } from 'lucide-react';
 import { Dialog } from '../components/ui/Dialog.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import type {
   AcademicClass,
   AcademicSection,
@@ -42,7 +42,6 @@ export function ClassesSectionsReferenceView({
   subjects,
   studentsCount,
   summary,
-  onCreate,
   onEdit,
   onDelete,
   onOpenCampusSetup,
@@ -160,31 +159,35 @@ export function ClassesSectionsReferenceView({
           : (detailsClass.programName ?? 'General')
     : '';
 
-  const openCreate = () => {
-    if (!canWriteAcademics) return;
-    if (campuses.length) onCreate('classes');
-    else if (canCreateCampuses) onOpenCampusSetup();
-  };
+  const metrics = [
+    {
+      label: 'Classes',
+      value: String(classes.length),
+      detail: 'In this institute',
+      icon: BookOpen,
+    },
+    {
+      label: 'Sections',
+      value: String(sections.length),
+      detail: 'Across all classes',
+      icon: Users,
+    },
+    {
+      label: 'Subjects',
+      value: String(subjects.length),
+      detail: 'Available in this institute',
+      icon: BookOpen,
+    },
+    {
+      label: 'Students',
+      value: studentsCount === undefined ? '-' : studentsCount.toLocaleString(),
+      detail: 'Active student records',
+      icon: Users,
+    },
+  ];
 
   return (
     <main className="page-stack classes-reference-page">
-      <header className="classes-page-heading">
-        <div>
-          <h1>Classes</h1>
-          <p>Manage All Classes in Your Institute.</p>
-        </div>
-        {canWriteAcademics && (
-          <div className="classes-page-heading-action">
-            <button
-              className="cr-primary-button"
-              type="button"
-              onClick={openCreate}
-            >
-              <Plus size={16} /> Add Class
-            </button>
-          </div>
-        )}
-      </header>
 
       {campuses.length === 0 && (
         <section className="cr-campus-setup-alert" role="status">
@@ -204,41 +207,14 @@ export function ClassesSectionsReferenceView({
         </section>
       )}
 
-      <section className="cr-stat-grid" aria-label="Academic summary">
-        <article className="cr-stat-card">
-          <span className="cr-stat-icon">
-            <BookOpen size={17} />
-          </span>
-          <p>Classes</p>
-          <strong>{classes.length.toLocaleString()}</strong>
-          <small>In this institute</small>
-        </article>
-        <article className="cr-stat-card">
-          <span className="cr-stat-icon">
-            <Users size={17} />
-          </span>
-          <p>Sections</p>
-          <strong>{sections.length.toLocaleString()}</strong>
-          <small>Across all classes</small>
-        </article>
-        <article className="cr-stat-card">
-          <span className="cr-stat-icon">
-            <BookOpen size={17} />
-          </span>
-          <p>Subjects</p>
-          <strong>{subjects.length.toLocaleString()}</strong>
-          <small>Available in this institute</small>
-        </article>
-        <article className="cr-stat-card">
-          <span className="cr-stat-icon">
-            <Users size={17} />
-          </span>
-          <p>Students</p>
-          <strong>
-            {studentsCount === undefined ? '—' : studentsCount.toLocaleString()}
-          </strong>
-          <small>Active student records</small>
-        </article>
+
+      <section
+        aria-label="Academic summary"
+        className="workspace-metric-grid academic-module-metrics"
+      >
+        {metrics.map((metric) => (
+          <WorkspaceMetricCard key={metric.label} metric={metric} />
+        ))}
       </section>
 
       <section className="cr-class-list-card">

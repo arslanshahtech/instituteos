@@ -170,19 +170,21 @@ export function AttendanceDashboard() {
   });
   const attendancePolicy = attendancePolicyQuery.data?.policy;
   const [view, setView] = useState<
-    'classes' | 'students' | 'staff' | 'settings'
-  >(isTeacher ? 'students' : 'classes');
+    'overview' | 'classes' | 'students' | 'staff' | 'settings'
+  >(isTeacher ? 'students' : 'overview');
   useEffect(() => {
     const requestedView = searchParams.get('tab');
-    if (
+    if (requestedView === 'overview' && !isTeacher) {
+      setView('overview');
+    } else if (
       requestedView === 'classes' ||
       requestedView === 'students' ||
       requestedView === 'staff' ||
       requestedView === 'settings'
     ) {
-      setView(requestedView);
+      setView(requestedView === 'classes' ? 'overview' : requestedView);
     } else if (!requestedView) {
-      setView(isTeacher ? 'students' : 'classes');
+      setView(isTeacher ? 'students' : 'overview');
     }
     if (requestedView !== 'students' && searchParams.get('register') === '1') {
       const next = new URLSearchParams(searchParams);
@@ -758,7 +760,7 @@ export function AttendanceDashboard() {
 
   return (
     <main className="page-stack attendance-page reference-attendance-page reference-live-module">
-      {view !== 'staff' && view !== 'settings' && (
+      {view !== 'overview' && view !== 'staff' && view !== 'settings' && (
         <WorkspacePageHeading
           className="attendance-page-heading"
           eyebrow={view === 'classes' ? '' : 'Organization workspace'}
@@ -796,7 +798,7 @@ export function AttendanceDashboard() {
 
       <section
         className={
-          view === 'classes'
+          view === 'overview' || view === 'classes'
             ? 'attendance-classes-shell'
             : view === 'staff'
               ? 'attendance-staff-panel-contents'
@@ -805,7 +807,7 @@ export function AttendanceDashboard() {
                 : 'panel attendance-panel reference-module-section'
         }
       >
-        {view !== 'staff' && view !== 'settings' && view !== 'classes' && (
+        {view !== 'overview' && view !== 'staff' && view !== 'settings' && view !== 'classes' && (
           <div className="attendance-filter-toolbar">{filters}</div>
         )}
 
@@ -815,11 +817,14 @@ export function AttendanceDashboard() {
           ) : (
             <PermissionDeniedState />
           )
-        ) : view === 'classes' ? (
+        ) : view === 'overview' || view === 'classes' ? (
           <AttendanceClassesOverview
+            mode={view}
             organizationId={organizationId}
             campusId={campusId}
             academicYearId={academicYearId}
+            academicYearLabel={years.find((year) => year.id === academicYearId)?.name ?? 'Current session'}
+            campusLabel={campuses.find((campus) => campus.id === campusId)?.name ?? 'Campus'}
             date={attendanceDate}
             onDateChange={setAttendanceDate}
             classes={classes}

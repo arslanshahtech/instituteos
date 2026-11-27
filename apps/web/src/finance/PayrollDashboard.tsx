@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { ArrowUpRight, Banknote, Clock3, WalletCards } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../components/ui/Button.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import {
   ErrorState,
   LoadingState,
@@ -239,59 +241,30 @@ export function PayrollDashboard() {
       )}
       {section === 'payroll' && (
         <>
-          <section
-            className="payroll-summary-grid"
-            aria-label="Monthly payroll summary"
-          >
-            <article className="payroll-summary-card is-payable">
-              <span>Monthly payable</span>
-              <strong>{currency(totalSalary)}</strong>
-              <small>{payrollItems.length} staff records</small>
-            </article>
-            <article className="payroll-summary-card is-paid">
-              <span>Paid</span>
-              <strong>{currency(totalPaid)}</strong>
-              <small>Actual salary payments</small>
-            </article>
-            <article className="payroll-summary-card is-pending">
-              <span>Pending</span>
-              <strong>{currency(totalPending)}</strong>
-              <small>Remaining salary balance</small>
-            </article>
-            <article className="payroll-summary-card is-advance">
-              <span>Advance balance</span>
-              <strong>{currency(outstandingAdvances)}</strong>
-              <small>Not yet adjusted</small>
-            </article>
+          <section className="workspace-metric-grid reference-metrics-grid finance-overview-metrics payroll-summary-grid" aria-label="Monthly payroll summary">
+            <WorkspaceMetricCard metric={{ label: 'Monthly payable', value: currency(totalSalary), detail: `${payrollItems.length} staff records`, icon: WalletCards, progress: totalSalary > 0 ? 100 : 0, className: 'payroll-metric' }} />
+            <WorkspaceMetricCard metric={{ label: 'Paid', value: currency(totalPaid), detail: 'Actual salary payments', icon: Banknote, progress: totalSalary > 0 ? (totalPaid / totalSalary) * 100 : 0, className: 'payroll-metric' }} />
+            <WorkspaceMetricCard metric={{ label: 'Pending', value: currency(totalPending), detail: 'Remaining salary balance', icon: Clock3, progress: totalSalary > 0 ? (totalPending / totalSalary) * 100 : 0, className: 'payroll-metric' }} />
+            <WorkspaceMetricCard metric={{ label: 'Advance balance', value: currency(outstandingAdvances), detail: 'Not yet adjusted', icon: ArrowUpRight, progress: outstandingAdvances > 0 ? 100 : 0, className: 'payroll-metric' }} />
           </section>
-          <section
-            className="payroll-quick-links"
-            aria-label="Payroll management shortcuts"
-          >
-            <button
-              type="button"
-              className="payroll-quick-link"
-              onClick={() => setSection('salaries')}
-            >
-              <span>Salary setup</span>
-              <strong>{salaryItems.length} staff profiles configured</strong>
-              <small>
-                {activeStaff.length} active staff in directory · Manage monthly
-                salaries
-              </small>
-            </button>
-            <button
-              type="button"
-              className="payroll-quick-link"
-              onClick={() => setSection('advances')}
-            >
-              <span>Salary advances</span>
-              <strong>{currency(outstandingAdvances)} remaining</strong>
-              <small>
-                {advanceItems.length} advance records · Review and record
-                advances
-              </small>
-            </button>
+          <section className="finance-section finance-operations-hub payroll-quick-actions-panel" aria-label="Payroll management shortcuts">
+            <div className="finance-section-heading">
+              <div><h2>Quick Actions</h2><p>Manage monthly salary setup and staff advances.</p></div>
+            </div>
+            <div className="finance-operations-grid">
+              <button type="button" className="finance-operation-card" onClick={() => setSection('salaries')}>
+                <span className="finance-operation-icon"><WalletCards size={18} aria-hidden="true" /></span>
+                <strong>Salary Setup</strong>
+                <span>{salaryItems.length} staff profiles configured. Manage fixed monthly salaries for {activeStaff.length} active staff.</span>
+                <span className="finance-operation-link">Manage salaries <span aria-hidden="true">?</span></span>
+              </button>
+              <button type="button" className="finance-operation-card" onClick={() => setSection('advances')}>
+                <span className="finance-operation-icon"><Banknote size={18} aria-hidden="true" /></span>
+                <strong>Salary Advances</strong>
+                <span>{advanceItems.length} advance records with {currency(outstandingAdvances)} remaining to adjust.</span>
+                <span className="finance-operation-link">Manage advances <span aria-hidden="true">?</span></span>
+              </button>
+            </div>
           </section>
           <section className="panel payroll-content-panel">
             <div className="finance-section-heading">
@@ -348,7 +321,6 @@ export function PayrollDashboard() {
                       <th>Paid</th>
                       <th>Pending</th>
                       <th>Status</th>
-                      <th>Payment history</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -374,45 +346,15 @@ export function PayrollDashboard() {
                           </span>
                         </td>
                         <td>
-                          {item.payments.length ? (
-                            <details className="payroll-payment-history">
-                              <summary>
-                                {item.payments.length} payment(s)
-                              </summary>
-                              <ul>
-                                {item.payments.map((payment, index) => (
-                                  <li key={index}>
-                                    <strong>{currency(payment.amount)}</strong>
-                                    <span>
-                                      {payment.paymentDate} /{' '}
-                                      {payment.paymentMethod.replace('_', ' ')}
-                                    </span>
-                                    {payment.reference && (
-                                      <small>{payment.reference}</small>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                            </details>
-                          ) : (
-                            'No payments'
-                          )}
-                        </td>
-                        <td>
-                          {canWrite && item.pendingAmount > 0 ? (
-                            <Button
-                              variant="primary"
-                              onClick={() => {
-                                setPaymentTarget(item);
-                                setPaymentAmount(String(item.pendingAmount));
-                                setError('');
-                              }}
-                            >
-                              Record payment
-                            </Button>
-                          ) : (
-                            '—'
-                          )}
+                          {item.pendingAmount <= 0 ? (
+                            <span className="payroll-recorded-label">Recorded</span>
+                          ) : canWrite ? (
+                            <Button variant="primary" onClick={() => {
+                              setPaymentTarget(item);
+                              setPaymentAmount(String(item.pendingAmount));
+                              setError('');
+                            }}>Record payment</Button>
+                          ) : '?'}
                         </td>
                       </tr>
                     ))}
@@ -471,41 +413,15 @@ export function PayrollDashboard() {
                           <strong>{currency(item.pendingAmount)}</strong>
                         </div>
                       </div>
-                      <details className="payroll-payment-history payroll-mobile-payment-history">
-                        <summary>
-                          {item.payments.length
-                            ? `${item.payments.length} payment(s) recorded`
-                            : 'Payment history — no payments yet'}
-                        </summary>
-                        {item.payments.length > 0 && (
-                          <ul>
-                            {item.payments.map((payment, index) => (
-                              <li key={`${item.id}-payment-${index}`}>
-                                <strong>{currency(payment.amount)}</strong>
-                                <span>
-                                  {payment.paymentDate} /{' '}
-                                  {payment.paymentMethod.replace('_', ' ')}
-                                </span>
-                                {payment.reference && (
-                                  <small>{payment.reference}</small>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </details>
-                      {canWrite && item.pendingAmount > 0 && (
-                        <Button
-                          variant="primary"
-                          onClick={() => {
-                            setPaymentTarget(item);
-                            setPaymentAmount(String(item.pendingAmount));
-                            setError('');
-                          }}
-                        >
-                          Record payment
-                        </Button>
-                      )}
+                      {item.pendingAmount <= 0 ? (
+                        <span className="payroll-recorded-label">Recorded</span>
+                      ) : canWrite ? (
+                        <Button variant="primary" onClick={() => {
+                          setPaymentTarget(item);
+                          setPaymentAmount(String(item.pendingAmount));
+                          setError('');
+                        }}>Record payment</Button>
+                      ) : null}
                     </article>
                   ))
                 )}

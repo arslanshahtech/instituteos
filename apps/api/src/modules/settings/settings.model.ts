@@ -58,6 +58,14 @@ const staffSetupSchema = new Schema(
   { _id: false },
 );
 
+const navigationSchema = new Schema({
+  layout: { type: String, enum: ['top', 'sidebar'], default: 'top' },
+}, { _id: false });
+
+const appearanceSchema = new Schema({
+  theme: { type: String, enum: ['obsidian-gold', 'midnight-sapphire', 'emerald-luxe', 'royal-amethyst', 'arctic-platinum', 'champagne-ivory', 'graphite-silver', 'teal-ocean', 'navy-elite', 'sage-forest', 'violet-mist', 'jade-luxe', 'coastal-blue', 'plum-silk', 'olive-stone', 'iceberg'], default: 'obsidian-gold' },
+}, { _id: false });
+
 const teacherSelfAttendanceSchema = new Schema(
   {
     viewOwnAttendance: { type: Boolean, default: true },
@@ -89,6 +97,8 @@ export const organizationSettingsSchema = new Schema(
       default: () => ({}),
     },
     staffSetup: { type: staffSetupSchema, default: () => ({}) },
+    navigation: { type: navigationSchema, default: () => ({}) },
+    appearance: { type: appearanceSchema, default: () => ({}) },
   },
   { timestamps: true, versionKey: false },
 );

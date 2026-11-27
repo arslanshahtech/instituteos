@@ -5,7 +5,6 @@ import {
   Eye,
   Layers3,
   Pencil,
-  Plus,
   Search,
   Trash2,
   Users,
@@ -19,10 +18,7 @@ import type {
 } from './academics-api.js';
 import { Button } from '../components/ui/Button.js';
 import { Dialog } from '../components/ui/Dialog.js';
-import {
-  WorkspaceMetricCard,
-  WorkspacePageHeading,
-} from '../components/ui/WorkspacePrimitives.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import './academic-sessions.css';
 
 function formatDate(value: string) {
@@ -87,7 +83,6 @@ export function AcademicSessionsReferenceView({
   sections = [],
   summary,
   canWrite,
-  onCreate,
   onEdit,
   onDelete,
 }: {
@@ -96,7 +91,6 @@ export function AcademicSessionsReferenceView({
   sections?: AcademicSection[];
   summary: AcademicYearSummary;
   canWrite: boolean;
-  onCreate: () => void;
   onEdit: (session: AcademicYear) => void;
   onDelete: (session: AcademicYear) => void;
 }) {
@@ -183,24 +177,12 @@ export function AcademicSessionsReferenceView({
     },
   ];
 
+
   return (
     <main className="page-stack academic-sessions-page">
-      <WorkspacePageHeading
-        eyebrow=""
-        title="Academy Session"
-        description="Manage your institute's academic sessions."
-        aside={
-          canWrite ? (
-            <Button onClick={onCreate} type="button" variant="primary">
-              <Plus size={16} aria-hidden="true" />
-              Add Session
-            </Button>
-          ) : undefined
-        }
-      />
       <section
         aria-label="Session summary"
-        className="academic-sessions-metrics"
+        className="workspace-metric-grid academic-module-metrics"
       >
         {metrics.map((metric) => (
           <WorkspaceMetricCard key={metric.label} metric={metric} />
@@ -332,16 +314,7 @@ export function AcademicSessionsReferenceView({
                         ? 'Try another session name.'
                         : 'Create your first session to get started.'}
                     </p>
-                    {!search.trim() && canWrite && (
-                      <Button
-                        onClick={onCreate}
-                        type="button"
-                        variant="secondary"
-                      >
-                        <Plus size={15} aria-hidden="true" />
-                        Add Session
-                      </Button>
-                    )}
+
                   </td>
                 </tr>
               )}
@@ -390,12 +363,7 @@ export function AcademicSessionsReferenceView({
                   ? 'Try another session name.'
                   : 'Create your first session to get started.'}
               </p>
-              {!search.trim() && canWrite && (
-                <Button onClick={onCreate} type="button" variant="secondary">
-                  <Plus size={15} aria-hidden="true" />
-                  Add Session
-                </Button>
-              )}
+
             </div>
           )}
         </div>

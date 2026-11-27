@@ -5,9 +5,8 @@ import {
   FileSpreadsheet,
   UploadCloud,
 } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { WorkspacePageHeading } from '../components/ui/WorkspacePrimitives.js';
 import { getOrganizationAccessContext } from '../tenancy/tenancy-api.js';
 import { parseStudentImportFile } from '../students/student-import-parser.js';
 import type { ParsedStudentSheet } from '../students/student-import-parser.js';
@@ -101,6 +100,7 @@ function downloadImportIssues(fileName: string, issues: string[]) {
 
 export function AcademicImportPage() {
   const { organizationId = '' } = useParams();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const access = useQuery({
     queryKey: ['organization-context', organizationId],
@@ -638,20 +638,25 @@ export function AcademicImportPage() {
 
   return (
     <main className="page-stack student-import-page">
-      <WorkspacePageHeading
-        className="student-import-heading"
-        eyebrow="Academic setup"
-        title="Import academic records"
-        description="Import classes, sections and subjects using InstituteOS templates. Existing records are skipped; imports never overwrite setup data."
-        aside={
-          <Link
-            className="button button-secondary"
-            to={`/admin/organizations/${encodeURIComponent(organizationId)}/reports`}
-          >
-            <ArrowLeft size={15} /> Back to Import & Export
-          </Link>
-        }
-      />
+      <header className="student-import-page-header">
+        <Link
+          className="student-import-back"
+          to={
+            (location.state as { fromImportExport?: boolean } | null)?.fromImportExport
+              ? `/admin/organizations/${encodeURIComponent(organizationId)}/reports`
+              : `/admin/organizations/${encodeURIComponent(organizationId)}/academics`
+          }
+          state={{ activeTab: 'imports' }}
+          aria-label="Back"
+          title="Back"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+        </Link>
+        <div className="student-import-heading-copy">
+          <h1>Import academic records</h1>
+          <p>Import classes, sections and subjects from a spreadsheet.</p>
+        </div>
+      </header>
       <section className="panel page-stack student-import-panel">
         <div className="staff-import-topline">
           <div>

@@ -293,9 +293,9 @@ describe('parent workspace', () => {
     renderParentPortal(`/parent/organizations/${organizationId}`);
 
     expect(
-      await screen.findByRole('heading', { name: "Your Child's Progress" }),
+      await screen.findByRole('heading', { name: 'Assalam-o-Alaikum, Nadia' }),
     ).toBeVisible();
-    expect(screen.getByText('Mina Rao')).toBeVisible();
+    expect(screen.getAllByText('Mina Rao').length).toBeGreaterThan(1);
     expect(screen.queryByText(/Welcome back,/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole('navigation', { name: 'Student information' }),
@@ -326,13 +326,12 @@ describe('parent workspace', () => {
     expect(
       screen.queryByRole('heading', { name: 'Notices' }),
     ).not.toBeInTheDocument();
-    const picker = await screen.findByRole('combobox', {
-      name: 'Select linked student',
-    });
-    await user.selectOptions(picker, 'student-2');
+    const studentPicker = document.querySelector<HTMLSelectElement>('.parent-dashboard-child-select select');
+    expect(studentPicker).not.toBeNull();
+    await user.selectOptions(studentPicker!, 'student-2');
 
-    expect(picker).toHaveValue('student-2');
-    expect(screen.getByText('Arman Rao')).toBeVisible();
+    expect(studentPicker).toHaveValue('student-2');
+    expect(screen.getAllByText('Arman Rao').length).toBeGreaterThan(1);
     expect(mocks.getPortalMe).toHaveBeenCalledWith(organizationId);
   });
 

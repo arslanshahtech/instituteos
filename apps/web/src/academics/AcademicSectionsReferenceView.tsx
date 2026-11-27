@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   Layers3,
   Pencil,
-  Plus,
   Search,
   Trash2,
   Users,
@@ -18,10 +17,7 @@ import type {
   AcademicYearSummary,
 } from './academics-api.js';
 import { Button } from '../components/ui/Button.js';
-import {
-  WorkspaceMetricCard,
-  WorkspacePageHeading,
-} from '../components/ui/WorkspacePrimitives.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import './academic-sections.css';
 
 export function AcademicSectionsReferenceView({
@@ -30,7 +26,6 @@ export function AcademicSectionsReferenceView({
   sessions,
   summary,
   canWrite,
-  onCreate,
   onEdit,
   onDelete,
 }: {
@@ -39,7 +34,6 @@ export function AcademicSectionsReferenceView({
   sessions: AcademicYear[];
   summary: AcademicYearSummary;
   canWrite: boolean;
-  onCreate: () => void;
   onEdit: (section: AcademicSection) => void;
   onDelete: (section: AcademicSection) => void;
 }) {
@@ -95,6 +89,7 @@ export function AcademicSectionsReferenceView({
     (total, section) => total + (section.capacity ?? 0),
     0,
   );
+
   const metrics = [
     {
       label: 'Sections',
@@ -128,22 +123,9 @@ export function AcademicSectionsReferenceView({
 
   return (
     <main className="page-stack academic-sections-page">
-      <WorkspacePageHeading
-        eyebrow=""
-        title="Sections"
-        description="Manage all sections in your school."
-        aside={
-          canWrite ? (
-            <Button onClick={onCreate} type="button" variant="primary">
-              <Plus size={16} aria-hidden="true" />
-              Add Section
-            </Button>
-          ) : undefined
-        }
-      />
       <section
         aria-label="Section summary"
-        className="academic-sessions-metrics academic-sections-metrics"
+        className="workspace-metric-grid academic-module-metrics"
       >
         {metrics.map((metric) => (
           <WorkspaceMetricCard key={metric.label} metric={metric} />
@@ -233,12 +215,7 @@ export function AcademicSectionsReferenceView({
                   ? 'Change the search or class filter.'
                   : 'Add a section to start organizing students.'}
               </p>
-              {!search.trim() && classId === 'all' && canWrite && (
-                <Button onClick={onCreate} type="button" variant="secondary">
-                  <Plus size={15} aria-hidden="true" />
-                  Add Section
-                </Button>
-              )}
+
             </div>
           )}
         </div>
@@ -316,16 +293,7 @@ export function AcademicSectionsReferenceView({
                         ? 'Change the search or class filter.'
                         : 'Add a section to start organizing students.'}
                     </p>
-                    {!search.trim() && classId === 'all' && canWrite && (
-                      <Button
-                        onClick={onCreate}
-                        type="button"
-                        variant="secondary"
-                      >
-                        <Plus size={15} aria-hidden="true" />
-                        Add Section
-                      </Button>
-                    )}
+
                   </td>
                 </tr>
               )}

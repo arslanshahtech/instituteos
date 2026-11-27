@@ -36,6 +36,10 @@ v1Router.use('/auth', authRouter);
 v1Router.use('/public/demo-requests', publicDemoRequestRouter);
 v1Router.use('/platform/demo-requests', platformDemoRequestRouter);
 v1Router.use('/organizations', tenancyRouter);
+// Register the more specific organization-settings endpoints before the
+// organization profile router, whose /:organizationId/settings route would
+// otherwise consume PATCH requests and reject the settings payload.
+v1Router.use('/organizations', settingsRouter);
 v1Router.use('/organizations', organizationRouter);
 v1Router.use('/organizations', peopleRouter);
 v1Router.use('/organizations', academicsRouter);
@@ -48,7 +52,6 @@ v1Router.use('/organizations', financeOperationsRouter);
 v1Router.use('/organizations', payrollRouter);
 v1Router.use('/organizations', communicationsRouter);
 v1Router.use('/organizations', reportingRouter);
-v1Router.use('/organizations', settingsRouter);
 v1Router.use('/organizations', pickupRouter);
 v1Router.use('/organizations', portalRouter);
 v1Router.use('/platform/organizations', platformOrganizationRouter);

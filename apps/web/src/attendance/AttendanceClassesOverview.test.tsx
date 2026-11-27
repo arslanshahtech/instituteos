@@ -25,6 +25,7 @@ function renderOverview(
     { id: 'section-a', name: 'A', classId: 'class-1' },
     { id: 'section-b', name: 'B', classId: 'class-1' },
   ],
+  mode: 'overview' | 'classes' = 'classes',
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -37,11 +38,14 @@ function renderOverview(
         organizationId="org-1"
         campusId="campus-1"
         academicYearId="year-1"
+        academicYearLabel="2026-27"
+        campusLabel="Main Campus"
         date="2026-11-09"
         onDateChange={onDateChange}
         classes={[{ id: 'class-1', name: 'Grade 8' }]}
         sections={sections}
         canWrite={canWrite}
+        mode={mode}
         onOpenRegister={onOpenRegister}
       />
     </QueryClientProvider>,
@@ -93,10 +97,8 @@ describe('AttendanceClassesOverview', () => {
 
   it('searches class and section names and clears the search', async () => {
     renderOverview();
-    expect(await screen.findAllByText('Grade 8')).toHaveLength(2);
-    const search = screen.getByRole('searchbox', {
-      name: 'Search classes and sections',
-    });
+    expect(await screen.findAllByRole('heading', { name: /Grade 8.*Sec/ })).toHaveLength(2);
+    const search = screen.getByLabelText('Search classes and sections');
     fireEvent.change(search, { target: { value: 'grade 8 b' } });
     expect(
       screen.getByText('Showing 1 to 1 of 1 class sections'),
@@ -113,13 +115,36 @@ describe('AttendanceClassesOverview', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows class search in the landing overview and filters the visible class cards', async () => {
+    renderOverview(true, undefined, 'overview');
+    expect(await screen.findByRole('heading', { name: 'Attendance Overview' })).toBeInTheDocument();
+    const search = screen.getByLabelText('Search classes and sections');
+    expect(screen.getByText('Search')).toBeInTheDocument();
+    const classFilter = screen.getByRole('combobox', { name: 'Filter by class' });
+    expect(classFilter).toBeInTheDocument();
+    const sectionFilter = screen.getByRole('combobox', { name: 'Filter by section' });
+    expect(sectionFilter).toBeDisabled();
+    fireEvent.change(classFilter, { target: { value: 'class-1' } });
+    expect(sectionFilter).toBeEnabled();
+    fireEvent.change(sectionFilter, { target: { value: 'section-b' } });
+    expect(screen.getByRole('heading', { name: /Grade 8.*Sec B/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Grade 8.*Sec A/ })).not.toBeInTheDocument();
+    fireEvent.change(sectionFilter, { target: { value: '' } });
+    fireEvent.change(search, { target: { value: 'grade 8 b' } });
+    expect(screen.getByText('Showing 1 of 2 class sections')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Grade 8.*Sec B/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Grade 8.*Sec A/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear class search' }));
+    expect(screen.getByRole('heading', { name: /Grade 8.*Sec A/ })).toBeInTheDocument();
+  });
+
   it('shows exactly four separate status summary cards for the selected period', async () => {
     renderOverview();
     expect(
-      await screen.findByRole('heading', { name: 'Attendance summary' }),
+      await screen.findByRole('heading', { name: 'Attendance Overview' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('This month · 1 recorded entries'),
+      screen.getByText('Nov 9, 2026 · Monthly summary'),
     ).toBeInTheDocument();
     const cards = document.querySelectorAll('.attendance-classes-stat');
     expect(cards).toHaveLength(4);
@@ -136,7 +161,7 @@ describe('AttendanceClassesOverview', () => {
   });
   it('requests the selected week or month range with campus and academic year filters', async () => {
     renderOverview();
-    await screen.findByRole('heading', { name: 'Attendance summary' });
+    await screen.findByRole('heading', { name: 'Attendance Overview' });
 
     expect(mocks.listStudentAttendance).toHaveBeenCalledWith(
       'org-1',
@@ -148,10 +173,9 @@ describe('AttendanceClassesOverview', () => {
       }),
     );
 
-    fireEvent.change(
-      screen.getByRole('combobox', { name: 'Attendance summary period' }),
-      { target: { value: 'week' } },
-    );
+    expect(screen.getByRole('button', { name: 'This week' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'This month' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'This week' }));
 
     await waitFor(() => {
       expect(mocks.listStudentAttendance).toHaveBeenCalledWith(
@@ -169,8 +193,8 @@ describe('AttendanceClassesOverview', () => {
     renderOverview();
     await screen.findByText('Showing 1 to 2 of 2 class sections');
     expect(
-      document.querySelector('.attendance-classes-summary-heading > span'),
-    ).toHaveTextContent(/1\s+class.*2\s+sections.*3\s+students/);
+      document.querySelector('.attendance-classes-summary-context'),
+    ).toHaveTextContent(/2026-27.*Main Campus.*1.*3/);
     fireEvent.change(
       screen.getByRole('combobox', { name: 'Attendance status' }),
       { target: { value: 'Not marked' } },
@@ -214,9 +238,9 @@ describe('AttendanceClassesOverview', () => {
 
   it('opens the selected class register from its action', async () => {
     const { onOpenRegister } = renderOverview();
-    fireEvent.click(
-      (await screen.findAllByRole('button', { name: 'Mark Attendance' }))[0]!,
-    );
+    const viewClass = await screen.findAllByRole('button', { name: 'View Class' });
+    expect(viewClass).toHaveLength(2);
+    fireEvent.click(viewClass[0]!);
     expect(onOpenRegister).toHaveBeenCalledWith('class-1', 'section-a');
   });
 
@@ -255,9 +279,40 @@ describe('AttendanceClassesOverview', () => {
 
   it('does not expose write actions to read-only users', async () => {
     renderOverview(false);
-    expect(await screen.findAllByText('Grade 8')).toHaveLength(2);
+    expect(await screen.findAllByRole('heading', { name: /Grade 8.*Sec/ })).toHaveLength(2);
     expect(
       screen.queryByRole('button', { name: 'Mark All Present' }),
+    ).not.toBeInTheDocument();
+  });
+  it('shows all sections on the landing overview and places shared KPI cards below the black board', async () => {
+    const sections = 'ABCDEFGH'.split('').map((name) => ({
+      id: 'section-' + name.toLowerCase(),
+      name,
+      classId: 'class-1',
+    }));
+    renderOverview(true, sections, 'overview');
+
+    await screen.findByRole('heading', { name: 'Attendance Overview' });
+    expect(
+      screen.getAllByRole('heading', { name: /Grade 8.*Sec/ }),
+    ).toHaveLength(8);
+    expect(screen.queryByText('Page 1 of 2')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('combobox', { name: 'Attendance status' }),
+    ).not.toBeInTheDocument();
+
+    const summary = document.querySelector('.attendance-classes-summary');
+    const stats = document.querySelector('.attendance-classes-stats');
+    expect(summary).not.toBeNull();
+    expect(stats).not.toBeNull();
+    expect(summary!.contains(stats)).toBe(false);
+    expect(
+      summary!.compareDocumentPosition(stats!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    expect(
+      screen.queryByRole('button', { name: 'View all classes' }),
     ).not.toBeInTheDocument();
   });
 });

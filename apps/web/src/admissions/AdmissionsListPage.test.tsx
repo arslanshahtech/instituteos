@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '../components/ui/ToastProvider.js';
-import { AdmissionsListPage } from './AdmissionsListPage.js';
+import { AdmissionsListPage, NewApplicationPage } from './AdmissionsListPage.js';
 import type { ApplicationRecord, InquiryRecord } from './admissions-api.js';
 
 const apiMocks = vi.hoisted(() => ({
@@ -15,14 +15,23 @@ const apiMocks = vi.hoisted(() => ({
   updateInquiryStatus: vi.fn(),
   getApplication: vi.fn(),
   reviewApplication: vi.fn(),
+  uploadApplicationDocument: vi.fn(),
+  applicationDocumentUrl: vi.fn(),
+  verifyApplicationDocument: vi.fn(),
+  deleteApplicationDocument: vi.fn(),
 }));
 const accessMocks = vi.hoisted(() => ({
   getOrganizationAccessContext: vi.fn(),
 }));
 const campusMocks = vi.hoisted(() => ({ getCampuses: vi.fn() }));
+const academicMocks = vi.hoisted(() => ({ listAcademicYears: vi.fn(), listAcademicClasses: vi.fn(), listAcademicSections: vi.fn() }));
 
 vi.mock('./admissions-api.js', () => apiMocks);
 vi.mock('../tenancy/tenancy-api.js', () => accessMocks);
+vi.mock('../academics/academics-api.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../academics/academics-api.js')>();
+  return { ...actual, ...academicMocks };
+});
 vi.mock('../organizations/organizations-api.js', async (importOriginal) => {
   const actual =
     await importOriginal<
@@ -46,6 +55,8 @@ const application: ApplicationRecord = {
   id: '650000000000000000000003',
   firstName: 'Nora',
   lastName: 'Ali',
+  fatherName: 'Imran Ali',
+  applicationNumber: 'ADM-26-00001',
   status: 'submitted',
   createdAt: '2026-01-02T00:00:00.000Z',
   updatedAt: '2026-01-02T00:00:00.000Z',
@@ -69,6 +80,10 @@ function renderAdmissionsPage() {
               path="/admin/organizations/:organizationId/admissions"
               element={<AdmissionsListPage />}
             />
+            <Route
+              path="/admin/organizations/:organizationId/admissions/applications/new"
+              element={<NewApplicationPage />}
+            />
           </Routes>
         </MemoryRouter>
       </ToastProvider>
@@ -82,10 +97,13 @@ describe('Admissions list page', () => {
     accessMocks.getOrganizationAccessContext.mockResolvedValue({
       organizationId,
       role: 'organization_admin',
-      permissions: ['admission.read', 'admission.create', 'admission.review'],
+      permissions: ['admission.read', 'admission.create', 'admission.review', 'academics.read'],
       campusIds: [],
     });
     campusMocks.getCampuses.mockResolvedValue({ campuses: [] });
+    academicMocks.listAcademicYears.mockResolvedValue({ items: [{ id: 'year-1', name: '2026-2027', status: 'active' }] });
+    academicMocks.listAcademicClasses.mockResolvedValue({ items: [{ id: 'class-1', campusId: 'campus-1', name: 'Year 5', programName: 'Year 5' }] });
+    academicMocks.listAcademicSections.mockResolvedValue({ items: [{ id: 'section-1', classId: 'class-1', name: 'A' }] });
     apiMocks.listInquiries.mockResolvedValue({
       items: [inquiry],
       total: 1,
@@ -103,21 +121,35 @@ describe('Admissions list page', () => {
     apiMocks.updateInquiryStatus.mockResolvedValue({ inquiry });
   });
 
-  it('shows the simple admission form and recent server-backed applications without inquiry UI', async () => {
+  it('shows a compact application register and opens a dedicated application form', async () => {
     renderAdmissionsPage();
     expect(await screen.findByText('Nora Ali')).toBeVisible();
     expect(
-      screen.getByRole('heading', { name: 'New Admission Form' }),
-    ).toBeVisible();
-    expect(
-      screen.getByRole('heading', { name: 'Recent Applications' }),
-    ).toBeVisible();
-    expect(
-      screen.getByText('Pending', { selector: '.reference-status' }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: 'Inquiries' }),
+      screen.queryByRole('heading', { name: 'New Admission Form' }),
     ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'New application' })).toHaveAttribute(
+      'href',
+      `/admin/organizations/${organizationId}/admissions/applications/new`,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Application Register' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText('Pending review', { selector: '.status-badge' }),
+    ).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Applicant' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Class' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Application ID' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Applied' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Action' })).toBeVisible();
+    expect(screen.getByText('ADM-26-00001')).toBeVisible();
+    expect(screen.getByText('Father: Imran Ali')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open Nora Ali application' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'View application' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Inquiries' }),
+    ).toBeVisible();
     expect(apiMocks.listApplications).toHaveBeenCalledWith(
       organizationId,
       expect.objectContaining({ page: 1, pageSize: 20 }),
@@ -125,40 +157,26 @@ describe('Admissions list page', () => {
     expect(apiMocks.listInquiries).not.toHaveBeenCalled();
   });
 
-  it('submits the simplified admission form for approval', async () => {
+  it('submits an application with only student and father names required', async () => {
     const user = userEvent.setup();
     renderAdmissionsPage();
     await screen.findByText('Nora Ali');
-    await user.type(screen.getByLabelText('Student name'), 'Rina Patel');
-    await user.type(screen.getByLabelText('Date of birth'), '2012-05-15');
-    await user.clear(screen.getByLabelText('Class / grade'));
-    await user.type(screen.getByLabelText('Class / grade'), 'Year 5');
-    await user.type(screen.getByLabelText('Family contact name'), 'Raj Patel');
-    await user.type(
-      screen.getByLabelText('Family contact phone'),
-      '03001234567',
-    );
-    await user.click(
-      screen.getByRole('button', { name: 'Submit for approval' }),
-    );
+    await user.click(screen.getByRole('link', { name: 'New application' }));
+    await screen.findByRole('heading', { name: 'New application' });
+    await user.type(screen.getByLabelText('Student full name *'), 'Rina Patel');
+    await user.type(screen.getByLabelText('Father name *'), 'Raj Patel');
+    await user.click(screen.getByRole('button', { name: 'Submit application' }));
 
-    await waitFor(() =>
-      expect(apiMocks.createApplication).toHaveBeenCalledWith(
-        organizationId,
-        expect.objectContaining({
-          firstName: 'Rina',
-          lastName: 'Patel',
-          status: 'submitted',
-          phone: '03001234567',
-          program: 'Year 5',
-          dateOfBirth: '2012-05-15',
-          guardianName: 'Raj Patel',
-          guardianPhone: '03001234567',
-          feePlan: 'Standard',
-        }),
-      ),
-    );
-    expect(await screen.findByText('Application submitted.')).toBeVisible();
+    await waitFor(() => expect(apiMocks.createApplication).toHaveBeenCalledWith(
+      organizationId,
+      expect.objectContaining({
+        firstName: 'Rina',
+        lastName: 'Patel',
+        status: 'submitted',
+        fatherName: 'Raj Patel',
+      }),
+    ));
+    expect(await screen.findByText('Application ADM-26-00001 submitted for review.')).toBeVisible();
     expect(apiMocks.createInquiry).not.toHaveBeenCalled();
   });
 
@@ -166,22 +184,24 @@ describe('Admissions list page', () => {
     const user = userEvent.setup();
     renderAdmissionsPage();
     await screen.findByText('Nora Ali');
+    await user.click(screen.getByRole('link', { name: 'New application' }));
     await user.click(
-      screen.getByRole('button', { name: 'Submit for approval' }),
+      screen.getByRole('button', { name: 'Submit application' }),
     );
 
     expect(
       await screen.findByText('Enter the student’s full name.'),
     ).toBeVisible();
-    expect(screen.getByText('Select the date of birth.')).toBeVisible();
-    expect(screen.getByText('Select a class or grade.')).toBeVisible();
+    expect(screen.getByText('Enter the father’s name.')).toBeVisible();
+    expect(screen.queryByText('Select the date of birth.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Select a class or grade.')).not.toBeInTheDocument();
     expect(apiMocks.createApplication).not.toHaveBeenCalled();
   });
 
   it('opens application review records without rendering their internal ids', async () => {
     renderAdmissionsPage();
     expect(
-      await screen.findByRole('link', { name: 'Review Nora Ali application' }),
+      await screen.findByRole('link', { name: 'Open Nora Ali application' }),
     ).toHaveAttribute(
       'href',
       `/admin/organizations/${organizationId}/admissions/applications/${application.id}`,

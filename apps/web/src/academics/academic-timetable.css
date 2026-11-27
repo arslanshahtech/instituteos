@@ -1492,3 +1492,44 @@
     justify-content: center;
   }
 }
+
+/* Final compact overview spacing and consistent premium actions. */
+.academic-section-timetable.page-stack {
+  gap: 18px;
+}
+.academic-timetable-heading {
+  margin-bottom: 0;
+  gap: 16px;
+}
+.academic-timetable-heading h2 {
+  margin: 0;
+}
+.academic-timetable-header-actions .academic-timetable-create-button,
+.academic-timetable-header-actions .academic-timetable-break-button {
+  min-height: 40px;
+  border: 1px solid var(--admin-gold, var(--theme-accent, #b8944d));
+  border-radius: 999px;
+  background: var(--admin-gold, var(--theme-accent, #b8944d));
+  color: #0a0a0a;
+  padding-inline: 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(10 10 10 / 8%);
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.academic-timetable-header-actions .academic-timetable-create-button:hover,
+.academic-timetable-header-actions .academic-timetable-break-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--theme-accent-strong, #947238);
+  background: var(--theme-accent-strong, #947238);
+  color: #0a0a0a;
+  box-shadow: 0 7px 16px rgb(10 10 10 / 12%);
+}
+@media (max-width: 760px) {
+  .academic-section-timetable.page-stack { gap: 14px; }
+  .academic-timetable-heading { gap: 12px; }
+  .academic-timetable-header-actions { gap: 8px; }
+  .academic-timetable-header-actions .button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .academic-timetable-header-actions .button { transition: none; }
+}

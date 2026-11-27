@@ -1,0 +1,2787 @@
+/* InstituteOS Admin — centralized Premium theme tokens.
+   Scoped to the Admin workspace so Teacher, Parent and Accountant stay unchanged. */
+.app-frame-admin {
+  color-scheme: light;
+  --color-ink: #0a0a0a;
+  --color-muted: #737373;
+  --color-subtle: #8a8580;
+  --color-border: #e7e5e4;
+  --color-border-strong: var(--theme-accent, #b8944d);
+  --color-canvas: #fafaf9;
+  --color-surface: #ffffff;
+  --color-sidebar: #ffffff;
+  --color-sidebar-muted: #737373;
+  --color-accent: #0a0a0a;
+  --color-accent-dark: #000000;
+  --color-accent-soft: #f5f5f4;
+  --color-positive: #166534;
+  --color-positive-soft: #dcfce7;
+  --color-negative: #dc2626;
+  --color-negative-soft: #fee2e2;
+  --color-warning: #92400e;
+  --color-warning-soft: #fef3c7;
+  --color-info: #0a0a0a;
+  --color-info-soft: #f5f5f4;
+  --shadow-panel: 0 6px 22px rgb(10 10 10 / 4.5%);
+  --shadow-popover: 0 16px 42px rgb(10 10 10 / 12%);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --admin-gold: var(--theme-accent, #b8944d);
+  --admin-gold-hover: #d5b978;
+  --admin-gold-soft: var(--theme-accent-soft, #f4eddf);
+  --admin-font:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--admin-font);
+}
+
+/* Workspace canvas, sticky glass header and consistent typography. */
+.app-frame-admin .main-column,
+.app-frame-admin .main-content {
+  background: var(--color-canvas);
+}
+.app-frame-admin .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom-color: var(--color-border);
+  background: rgb(255 255 255 / 88%);
+  backdrop-filter: blur(18px);
+}
+.app-frame-admin .page-heading h1,
+.app-frame-admin .organization-heading h1,
+.app-frame-admin .settings-page-heading h1,
+.app-frame-admin .cr-header h1 {
+  color: var(--color-ink);
+  font-family: var(--admin-font);
+  font-size: clamp(28px, 2.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.app-frame-admin .page-description,
+.app-frame-admin .organization-heading .page-description {
+  color: var(--color-muted);
+}
+.app-frame-admin .eyebrow,
+.app-frame-admin .section-kicker {
+  color: var(--color-muted);
+}
+
+/* Sidebar: neutral active pill with the reference's restrained gold marker. */
+.app-frame-admin .sidebar {
+  border-right-color: var(--color-border);
+  background: var(--color-sidebar);
+  color: var(--color-ink);
+}
+.app-frame-admin .brand-mark {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: #ffffff;
+}
+.app-frame-admin .brand-name strong,
+.app-frame-admin .navigation-link {
+  color: var(--color-ink);
+}
+.app-frame-admin .brand-name small,
+.app-frame-admin .sidebar-label,
+.app-frame-admin .sidebar-bottom {
+  color: var(--color-muted);
+}
+.app-frame-admin .navigation-link svg {
+  color: var(--color-muted);
+}
+.app-frame-admin .navigation-link:hover,
+.app-frame-admin .navigation-parent-link:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+.app-frame-admin .navigation-link:hover svg {
+  color: var(--color-ink);
+}
+.app-frame-admin .navigation-link-active,
+.app-frame-admin .navigation-link-active:hover,
+.app-frame-admin .navigation-parent-link.navigation-link-active {
+  position: relative;
+  border-color: transparent;
+  background: #f5f5f4;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.app-frame-admin .navigation-link-active svg {
+  color: var(--color-ink);
+}
+.app-frame-admin .navigation-link-active::before {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  width: 6px;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--admin-gold);
+  content: '';
+}
+.app-frame-admin .navigation-link-active {
+  padding-left: 25px;
+}
+.app-frame-admin .navigation-sublink-active,
+.app-frame-admin .navigation-sublink-active:hover {
+  background: var(--admin-gold-soft);
+  color: var(--color-ink);
+}
+.app-frame-admin .navigation-sublink-active::before {
+  background: var(--admin-gold);
+}
+.app-frame-admin .sidebar-bottom {
+  border-top-color: var(--color-border);
+}
+
+/* Shared cards and panels used by Admin modules. */
+.app-frame-admin .panel,
+.app-frame-admin .system-panel,
+.app-frame-admin .reference-module-section,
+.app-frame-admin .reference-dashboard-panel,
+.app-frame-admin .finance-section,
+.app-frame-admin .settings-card,
+.app-frame-admin .reference-live-module .panel,
+.app-frame-admin .reference-live-module .reference-module-section {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .reference-metric-card,
+.app-frame-admin .reference-student-card,
+.app-frame-admin .reference-family-contact-card,
+.app-frame-admin .reference-staff-card {
+  border-color: var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+.app-frame-admin .reference-metric-icon,
+.app-frame-admin .admin-dashboard-icon,
+.app-frame-admin .admin-dashboard-avatar,
+.app-frame-admin .admin-dashboard-notice-icon,
+.app-frame-admin .admin-dashboard-feature-icon {
+  border-color: var(--color-border);
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+.app-frame-admin .panel-heading h2,
+.app-frame-admin .section-heading h2,
+.app-frame-admin .reference-metric-card strong {
+  color: var(--color-ink);
+}
+.app-frame-admin .panel-heading p,
+.app-frame-admin .section-heading > p,
+.app-frame-admin .reference-metric-label,
+.app-frame-admin .reference-metric-card small {
+  color: var(--color-muted);
+}
+
+/* Buttons: one predictable hierarchy across every Admin module. */
+.app-frame-admin .button,
+.app-frame-admin button.button,
+.app-frame-admin a.button,
+.app-frame-admin .organization-dashboard-action,
+.app-frame-admin .topbar-add-button,
+.app-frame-admin .reference-quick-action {
+  min-height: 40px;
+  border-radius: 999px;
+  font-family: var(--admin-font);
+  font-weight: 650;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.app-frame-admin .button-primary,
+.app-frame-admin .button.button-primary,
+.app-frame-admin .organization-dashboard-action,
+.app-frame-admin .topbar-add-button,
+.app-frame-admin .reference-quick-action {
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: #ffffff;
+}
+.app-frame-admin .button-primary:hover:not(:disabled),
+.app-frame-admin .button.button-primary:hover:not(:disabled),
+.app-frame-admin .organization-dashboard-action:hover,
+.app-frame-admin .topbar-add-button:hover,
+.app-frame-admin .reference-quick-action:hover {
+  border-color: #292929;
+  background: #292929;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgb(10 10 10 / 12%);
+  transform: translateY(-1px);
+}
+.app-frame-admin .button-secondary,
+.app-frame-admin .button.button-secondary {
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  color: var(--color-ink);
+}
+.app-frame-admin .button-secondary:hover:not(:disabled),
+.app-frame-admin .button.button-secondary:hover:not(:disabled) {
+  border-color: var(--admin-gold);
+  background: #fafaf9;
+  color: var(--color-ink);
+}
+.app-frame-admin .button-quiet,
+.app-frame-admin .button.button-quiet,
+.app-frame-admin .button-icon,
+.app-frame-admin .sidebar-collapse-button,
+.app-frame-admin .topbar-icon-link,
+.app-frame-admin .mobile-menu-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-muted);
+}
+.app-frame-admin .button-quiet:hover:not(:disabled),
+.app-frame-admin .button.button-quiet:hover:not(:disabled),
+.app-frame-admin .button-icon:hover:not(:disabled),
+.app-frame-admin .sidebar-collapse-button:hover,
+.app-frame-admin .topbar-icon-link:hover,
+.app-frame-admin .mobile-menu-button:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+.app-frame-admin .button-danger,
+.app-frame-admin .button.button-danger {
+  border-color: var(--color-negative);
+  background: var(--color-negative);
+  color: #ffffff;
+}
+.app-frame-admin .button:disabled,
+.app-frame-admin button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Inputs, selects, checkboxes, tables and filter controls. */
+.app-frame-admin
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.app-frame-admin textarea,
+.app-frame-admin select,
+.app-frame-admin .form-field input,
+.app-frame-admin .form-field textarea {
+  border-color: var(--color-border);
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: var(--color-ink);
+}
+.app-frame-admin input::placeholder,
+.app-frame-admin textarea::placeholder {
+  color: #a3a3a3;
+}
+.app-frame-admin input:focus,
+.app-frame-admin textarea:focus,
+.app-frame-admin select:focus,
+.app-frame-admin input:focus-visible,
+.app-frame-admin textarea:focus-visible,
+.app-frame-admin select:focus-visible {
+  border-color: var(--admin-gold);
+  outline: 2px solid color-mix(in srgb, var(--theme-accent) 22%, transparent);
+  outline-offset: 1px;
+}
+.app-frame-admin input[type='checkbox'],
+.app-frame-admin input[type='radio'] {
+  accent-color: var(--admin-gold);
+}
+.app-frame-admin .data-table th,
+.app-frame-admin table thead th {
+  background: #f5f5f4;
+  color: var(--color-muted);
+}
+.app-frame-admin .data-table td,
+.app-frame-admin table td,
+.app-frame-admin table th {
+  border-color: var(--color-border);
+}
+.app-frame-admin .data-table tbody tr:hover,
+.app-frame-admin table tbody tr:hover {
+  background: #fafaf9;
+}
+.app-frame-admin .settings-tabs {
+  border-color: var(--color-border);
+  background: var(--color-accent-soft);
+}
+.app-frame-admin .settings-tab {
+  border-radius: 999px;
+  color: var(--color-muted);
+}
+.app-frame-admin .settings-tab.is-active {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: #ffffff;
+}
+
+/* Status colors remain semantic, with the premium neutral palette around them. */
+.app-frame-admin .status-positive,
+.app-frame-admin .status-badge.status-positive,
+.app-frame-admin .status-approved,
+.app-frame-admin .status-admitted,
+.app-frame-admin .status-paid,
+.app-frame-admin .status-done {
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+.app-frame-admin .status-negative,
+.app-frame-admin .status-badge.status-negative,
+.app-frame-admin .status-rejected,
+.app-frame-admin .status-overdue {
+  background: var(--color-negative-soft);
+  color: var(--color-negative);
+}
+.app-frame-admin .status-warning,
+.app-frame-admin .status-pending,
+.app-frame-admin .status-on_leave {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.app-frame-admin .status-info,
+.app-frame-admin .status-neutral {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+.app-frame-admin :focus-visible {
+  outline-color: var(--admin-gold);
+}
+.app-frame-admin ::selection {
+  background: var(--color-ink);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin *,
+  .app-frame-admin *::before,
+  .app-frame-admin *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep the compact sidebar's centered icon layout intact. */
+@media (min-width: 821px) {
+  .app-frame-admin .sidebar.sidebar-collapsed .navigation-link-active {
+    justify-content: center;
+    padding-left: 0;
+  }
+  .app-frame-admin .sidebar.sidebar-collapsed .navigation-link-active::before {
+    display: none;
+  }
+}
+
+/* Curriculum Premium reference — Admin only. The global sidebar remains the
+   only module navigation; these rules unify the existing live API views. */
+.app-frame-admin .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 68px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(255 255 255 / 90%);
+  box-shadow: 0 1px 0 rgb(10 10 10 / 2%);
+  backdrop-filter: blur(18px);
+}
+
+.app-frame-admin .academic-overview {
+  gap: 22px;
+}
+.app-frame-admin .academic-overview-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  position: relative;
+  min-height: 174px;
+  overflow: hidden;
+  gap: 20px;
+  border: 1px solid #0a0a0a;
+  border-radius: 20px;
+  background: #0a0a0a;
+  padding: 30px 32px;
+  box-shadow: 0 12px 32px rgb(10 10 10 / 10%);
+}
+.app-frame-admin .academic-overview-header::after {
+  position: absolute;
+  top: -110px;
+  right: -35px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+  content: '';
+  filter: blur(52px);
+  pointer-events: none;
+}
+.app-frame-admin .academic-overview-header > div {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  max-width: 720px;
+}
+.app-frame-admin .academic-overview-header > .academic-year-status,
+.app-frame-admin .academic-overview-header > .button {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+}
+.app-frame-admin .academic-premium-page-hero .academic-premium-breadcrumb {
+  margin: 0 0 8px;
+  color: rgb(255 255 255 / 58%);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.app-frame-admin .academic-premium-page-hero .academic-premium-breadcrumb strong {
+  color: rgb(255 255 255 / 88%);
+  font-weight: 700;
+}
+.app-frame-admin .academic-premium-page-hero > .button {
+  min-height: 40px;
+  border-color: var(--admin-gold);
+  background: var(--admin-gold);
+  color: #0a0a0a;
+  padding-inline: 16px;
+  white-space: nowrap;
+}
+.app-frame-admin .academic-premium-page-hero > .button:hover {
+  border-color: var(--theme-accent-strong, #947238);
+  background: var(--theme-accent-strong, #947238);
+  color: #0a0a0a;
+}
+.app-frame-admin .academic-overview-eyebrow {
+  color: rgb(255 255 255 / 62%);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+.app-frame-admin .academic-overview-header h2 {
+  margin: 10px 0 8px;
+  color: #ffffff;
+  font-family: var(--admin-font);
+  font-size: clamp(30px, 3.4vw, 40px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+.app-frame-admin .academic-overview-header p {
+  max-width: 620px;
+  color: rgb(255 255 255 / 72%);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.app-frame-admin .academic-year-status,
+.app-frame-admin .academic-year-status.is-active {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 9%);
+  padding: 8px 13px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 650;
+}
+.app-frame-admin .academic-year-status.is-active {
+  border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+  background: var(--admin-gold);
+  color: #0a0a0a;
+}
+.app-frame-admin .academic-overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+ .app-frame-admin .academic-overview-grid .reference-metric-card {
+  min-height: 142px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 17px 18px;
+  box-shadow: var(--shadow-panel);
+  animation: academic-shared-card-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.app-frame-admin .academic-overview-grid .reference-metric-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+.app-frame-admin .academic-overview-grid .reference-metric-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+.app-frame-admin .academic-overview-grid .reference-metric-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+.app-frame-admin .academic-overview-grid .reference-metric-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--theme-accent-strong, #947238);
+  box-shadow: 0 12px 26px rgb(15 23 42 / 8%);
+}
+@keyframes academic-shared-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .academic-overview-grid .reference-metric-card {
+    animation: none;
+    transition: none;
+  }
+}
+.app-frame-admin .academic-overview-metric {
+  min-height: 132px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 21px 22px;
+  box-shadow: var(--shadow-panel);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.app-frame-admin .academic-overview-metric:hover {
+  transform: translateY(-2px);
+  border-color: var(--admin-gold);
+  box-shadow: 0 12px 26px rgb(10 10 10 / 6%);
+}
+.app-frame-admin .academic-overview-metric span {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.app-frame-admin .academic-overview-metric strong {
+  margin: 10px 0 4px;
+  color: var(--color-ink);
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.app-frame-admin .academic-overview-metric small {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.app-frame-admin .academic-overview-lower {
+  gap: 16px;
+}
+.app-frame-admin .academic-overview-card {
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 23px;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .academic-overview-card h3 {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.app-frame-admin .academic-overview-card > strong {
+  color: var(--color-ink);
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.app-frame-admin .academic-overview-card p,
+.app-frame-admin .academic-overview-card small {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.app-frame-admin .academic-overview-actions button {
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 650;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
+}
+.app-frame-admin .academic-overview-actions button:hover {
+  transform: translateY(-1px);
+  border-color: var(--admin-gold);
+  background: #fafaf9;
+  color: var(--color-ink);
+}
+.app-frame-admin .academic-overview-card button {
+  min-height: 40px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.app-frame-admin .academic-overview-card button:hover {
+  border-color: #292929;
+  background: #292929;
+  color: #ffffff;
+}
+
+.app-frame-admin .academic-sessions-page .page-heading .button,
+.app-frame-admin .academic-sections-page .page-heading .button,
+.app-frame-admin .academic-subjects-page .page-heading .button,
+.app-frame-admin .academic-session-create-page .page-heading .button,
+.app-frame-admin .classes-reference-page .cr-primary-button,
+.app-frame-admin .classes-reference-page .cr-secondary-button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-family: var(--admin-font);
+  font-weight: 650;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card,
+.app-frame-admin .academic-sections-metrics .reference-metric-card,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card {
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card:hover,
+.app-frame-admin .academic-sections-metrics .reference-metric-card:hover,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card:hover {
+  border-color: var(--admin-gold);
+  box-shadow: 0 12px 26px rgb(10 10 10 / 6%);
+}
+.app-frame-admin .academic-sessions-search-panel,
+.app-frame-admin .academic-sessions-table-panel,
+.app-frame-admin .academic-sections-toolbar-panel,
+.app-frame-admin .academic-sections-table-panel,
+.app-frame-admin .academic-subjects-toolbar-panel,
+.app-frame-admin .academic-subjects-table-panel,
+.app-frame-admin .academic-session-create-card,
+.app-frame-admin .academic-subject-form-card,
+.app-frame-admin .classes-reference-page .cr-class-list-card {
+  border-color: var(--color-border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .academic-sessions-search,
+.app-frame-admin .academic-sections-toolbar-panel .academic-sessions-search,
+.app-frame-admin .academic-subjects-toolbar-panel .academic-sessions-search,
+.app-frame-admin .classes-reference-page .cr-search-panel .cr-search {
+  min-height: 42px;
+  border-color: var(--color-border);
+  border-radius: 999px;
+  background: #fafaf9;
+  color: var(--color-muted);
+}
+.app-frame-admin .academic-sessions-search:focus-within,
+.app-frame-admin
+  .classes-reference-page
+  .cr-search-panel
+  .cr-search:focus-within {
+  border-color: var(--admin-gold);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 16%, transparent);
+}
+.app-frame-admin .academic-sessions-search input,
+.app-frame-admin
+  .academic-sections-toolbar-panel
+  .academic-sessions-search
+  input,
+.app-frame-admin
+  .academic-subjects-toolbar-panel
+  .academic-sessions-search
+  input {
+  color: var(--color-ink);
+}
+.app-frame-admin .academic-sessions-search input::placeholder,
+.app-frame-admin
+  .academic-sections-toolbar-panel
+  .academic-sessions-search
+  input::placeholder,
+.app-frame-admin
+  .academic-subjects-toolbar-panel
+  .academic-sessions-search
+  input::placeholder {
+  color: #a3a3a3;
+}
+.app-frame-admin .academic-sessions-table-heading h2,
+.app-frame-admin .academic-sections-table-heading h2,
+.app-frame-admin .academic-subjects-table-heading h2 {
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.app-frame-admin .academic-sessions-table thead th,
+.app-frame-admin .academic-sections-table thead th,
+.app-frame-admin .academic-subjects-table thead th,
+.app-frame-admin .classes-reference-page .cr-class-table th {
+  background: #f5f5f4;
+  color: var(--color-muted);
+}
+.app-frame-admin .academic-sessions-table tbody tr:hover,
+.app-frame-admin .academic-sections-table tbody tr:hover,
+.app-frame-admin .academic-subjects-table tbody tr:hover {
+  background: #fafaf9;
+}
+.app-frame-admin .academic-session-actions .button,
+.app-frame-admin .academic-section-actions .button,
+.app-frame-admin .academic-subject-actions .button,
+.app-frame-admin .academic-sessions-table .academic-session-actions .button {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-muted);
+}
+.app-frame-admin .academic-session-actions .button:hover,
+.app-frame-admin .academic-section-actions .button:hover,
+.app-frame-admin .academic-subject-actions .button:hover,
+.app-frame-admin
+  .academic-sessions-table
+  .academic-session-actions
+  .button:hover {
+  border-color: var(--admin-gold);
+  background: #fafaf9;
+  color: var(--color-ink);
+}
+.app-frame-admin .classes-reference-page .classes-page-heading h1 {
+  color: var(--color-ink);
+  font-family: var(--admin-font);
+}
+.app-frame-admin .classes-reference-page .classes-page-heading p {
+  color: var(--color-muted);
+}
+.app-frame-admin .classes-reference-page .cr-stat-card {
+  border-color: var(--color-border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .classes-reference-page .cr-stat-icon {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f5f5f4;
+  color: var(--color-ink);
+}
+.app-frame-admin .classes-reference-page .cr-stat-card p,
+.app-frame-admin .classes-reference-page .cr-stat-card small {
+  color: var(--color-muted);
+}
+.app-frame-admin .classes-reference-page .cr-stat-card strong {
+  color: var(--color-ink);
+}
+.app-frame-admin .classes-reference-page .cr-search-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #ffffff;
+  animation: none;
+}
+.app-frame-admin .classes-reference-page .cr-secondary-button {
+  border-color: var(--color-border);
+  background: #ffffff;
+  color: var(--color-ink);
+}
+.app-frame-admin .classes-reference-page .cr-secondary-button:hover {
+  border-color: var(--admin-gold);
+  background: #fafaf9;
+}
+.app-frame-admin .classes-reference-page .cr-education-levels button.is-active {
+  border-color: var(--admin-gold);
+  background: var(--admin-gold-soft);
+  color: var(--color-ink);
+}
+.app-frame-admin
+  .academic-subject-form-card
+  .academics-class-choice:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
+}
+.app-frame-admin .academic-subject-form-card .academics-class-choice input {
+  accent-color: var(--admin-gold);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .academic-overview-metric {
+    transition: none;
+  }
+  .app-frame-admin .academic-overview-metric:hover {
+    transform: none;
+  }
+}
+
+/* Every expandable Admin sidebar group uses the same restrained entrance. */
+@keyframes admin-submenu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.app-frame-admin .navigation-sublink {
+  animation: admin-submenu-enter 180ms ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .navigation-sublink {
+    animation: none;
+  }
+}
+
+/* Curriculum landing: reference-aligned summary, with navigation kept in sidebar. */
+.app-frame-admin .academic-overview-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+.app-frame-admin .academic-overview-header > div:first-child {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: end;
+  max-width: 720px;
+}
+.app-frame-admin .academic-overview-header .academic-year-status {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+}
+.app-frame-admin .academic-overview-summary {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: none !important;
+  margin-top: 4px;
+}
+.app-frame-admin .academic-overview-summary > span {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 9%);
+  padding: 7px 13px;
+}
+.app-frame-admin .academic-overview-summary small {
+  color: rgb(255 255 255 / 72%);
+  font-size: 11px;
+  font-weight: 550;
+}
+.app-frame-admin .academic-overview-summary strong {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.app-frame-admin .academic-overview-configuration {
+  display: grid;
+  gap: 0;
+  margin-top: 12px;
+}
+.app-frame-admin .academic-overview-configuration > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--color-border);
+  padding: 11px 0;
+}
+.app-frame-admin .academic-overview-configuration span {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.app-frame-admin .academic-overview-configuration strong {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.app-frame-admin .navigation-count-badge {
+  display: inline-flex;
+  min-width: 23px;
+  height: 20px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 0 6px;
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.app-frame-admin .navigation-sublink-active .navigation-count-badge {
+  border-color: rgb(255 255 255 / 15%);
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
+}
+
+
+/* Shared Curriculum hero for every live reference page. */
+.app-frame-admin .academic-premium-page-hero {
+  margin-bottom: 22px;
+}
+.app-frame-admin .academic-premium-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0 !important;
+  color: rgb(255 255 255 / 60%) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em;
+}
+.app-frame-admin .academic-premium-breadcrumb span {
+  color: var(--admin-gold);
+  font-size: 16px;
+}
+.app-frame-admin .academic-premium-breadcrumb strong {
+  color: var(--admin-gold);
+  font-weight: 700;
+}
+
+/* Premium navigation finish: keep expanded groups clean, without a guide rail. */
+.app-frame-admin .navigation-item-group:has(.navigation-sublink) {
+  background: transparent;
+  padding-bottom: 3px;
+}
+.app-frame-admin .navigation-sublink {
+  position: relative;
+  min-height: 36px !important;
+  margin: 2px 0 2px 12px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 10px 0 34px !important;
+  color: #686868;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+.app-frame-admin .navigation-sublink::before {
+  display: none !important;
+}
+.app-frame-admin .navigation-sublink:hover {
+  transform: translateX(2px);
+  background: #f5f5f4;
+  color: var(--color-ink);
+}
+.app-frame-admin .navigation-sublink-active,
+.app-frame-admin .navigation-sublink-active:hover {
+  transform: none;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, transparent);
+  background: var(--admin-gold-soft);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.app-frame-admin .navigation-sublink-active svg {
+  color: var(--admin-gold-dark);
+}
+.app-frame-admin .navigation-parent-toggle.navigation-parent-current {
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  background: #f7f5ef;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.app-frame-admin .navigation-parent-toggle.navigation-parent-current svg {
+  color: var(--admin-gold-dark, #9b7a37);
+}
+
+/* Timetable: preserve the existing live editor and data flow, polish its surfaces. */
+.app-frame-admin .academic-section-timetable {
+  gap: 16px;
+}
+.app-frame-admin .academic-timetable-heading {
+  position: relative;
+  overflow: hidden;
+  min-height: 174px;
+  align-items: flex-start;
+  gap: 22px;
+  border: 1px solid #242424;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent) 17%, transparent), transparent 38%),
+    #0a0a0a;
+  padding: 27px 30px;
+  color: #fff;
+  box-shadow: 0 16px 38px rgb(10 10 10 / 10%);
+  animation: admin-module-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-frame-admin .academic-timetable-heading h2 {
+  color: #fff;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.app-frame-admin .academic-timetable-heading p {
+  max-width: 620px;
+  color: rgb(255 255 255 / 68%);
+  font-size: 13px;
+}
+.app-frame-admin .academic-timetable-header-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+  align-self: flex-start;
+}
+.app-frame-admin .academic-timetable-header-actions .button-secondary {
+  border-color: rgb(255 255 255 / 26%);
+  background: rgb(255 255 255 / 7%);
+  color: #fff;
+}
+.app-frame-admin .academic-timetable-header-actions .button-secondary:hover {
+  border-color: var(--admin-gold);
+  background: rgb(255 255 255 / 12%);
+}
+.app-frame-admin .academic-timetable-header-actions .button-primary {
+  border-color: #fff;
+  background: #fff;
+  color: #111;
+}
+.app-frame-admin .academic-timetable-stats article {
+  min-width: 0;
+  border-color: var(--color-border);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: var(--shadow-panel);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.app-frame-admin .academic-timetable-stats article:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+  box-shadow: 0 12px 28px rgb(15 23 42 / 7%);
+}
+.app-frame-admin .academic-timetable-stats strong {
+  color: var(--color-ink);
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.app-frame-admin .academic-timetable-filters {
+  grid-template-columns: minmax(220px, 1fr) minmax(160px, 190px) minmax(
+      160px,
+      190px
+    );
+  gap: 10px;
+  border-color: var(--color-border);
+  border-radius: 16px;
+  background: #fff;
+  padding: 13px;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .academic-timetable-search input,
+.app-frame-admin .academic-timetable-filter-control select {
+  min-height: 42px;
+  border-color: var(--color-border);
+  border-radius: 11px;
+  background: #fafaf9;
+  color: var(--color-ink);
+  font-size: 12px;
+}
+.app-frame-admin .academic-timetable-table-wrap {
+  border-color: var(--color-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .academic-timetable-table-title {
+  padding: 17px 20px;
+  border-bottom-color: var(--color-border);
+}
+.app-frame-admin .academic-timetable-table-title h3 {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 750;
+}
+.app-frame-admin .academic-timetable-download,
+.app-frame-admin .academic-timetable-row-actions button,
+.app-frame-admin .academic-timetable-mobile-view {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
+}
+.app-frame-admin .academic-timetable-download {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.app-frame-admin .academic-timetable-download:hover,
+.app-frame-admin .academic-timetable-row-actions button:hover,
+.app-frame-admin .academic-timetable-mobile-view:hover {
+  transform: translateY(-1px);
+  border-color: var(--admin-gold);
+  background: #faf8f2;
+}
+.app-frame-admin .academic-timetable-table th {
+  background: #fafaf9;
+  color: var(--color-muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.app-frame-admin .academic-timetable-table td {
+  border-bottom-color: #f0efed;
+  color: var(--color-ink);
+  font-size: 13px;
+}
+.app-frame-admin .academic-timetable-table tbody tr:hover {
+  background: #fffdf8;
+}
+.app-frame-admin .academic-timetable-entry-count {
+  min-width: 30px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  border-radius: 999px;
+  background: var(--admin-gold-soft);
+  color: #80652f;
+  font-weight: 750;
+}
+.app-frame-admin .academic-timetable-row-actions button {
+  width: 34px;
+  height: 34px;
+}
+.app-frame-admin .academic-timetable-row-actions button.is-danger {
+  color: #b42318;
+}
+.app-frame-admin .academic-timetable-editor-card {
+  border-color: var(--color-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-panel);
+}
+
+/* Tests: the same premium visual language, with live records and permission rules intact. */
+.app-frame-admin .homework-tests-page {
+  gap: 16px;
+}
+.app-frame-admin .homework-tests-page .homework-page-heading {
+  position: relative;
+  overflow: hidden;
+  min-height: 154px;
+  align-items: flex-end;
+  border: 1px solid #242424;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent) 17%, transparent), transparent 38%),
+    #0a0a0a;
+  padding: 26px 30px;
+  color: #fff;
+  box-shadow: 0 16px 38px rgb(10 10 10 / 10%);
+  animation: admin-module-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-frame-admin .homework-tests-page .homework-page-heading h1 {
+  color: #fff;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.app-frame-admin .homework-tests-page .homework-page-heading .page-description {
+  color: rgb(255 255 255 / 70%);
+  font-size: 13px;
+}
+.app-frame-admin .homework-tests-page .homework-page-heading .eyebrow {
+  color: var(--admin-gold);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+.app-frame-admin .homework-tests-page .homework-page-heading > button,
+.app-frame-admin .homework-tests-page .homework-page-heading .button {
+  border: 1px solid #fff;
+  background: #fff;
+  color: #111;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-stat {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #fff;
+  padding: 15px 17px;
+  box-shadow: var(--shadow-panel);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat
+  > span,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat
+  > small {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat
+  > strong {
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(130px, 0.8fr) minmax(190px, 1.5fr) repeat(3, minmax(125px, 1fr))
+    auto;
+  align-items: end;
+  gap: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #fff;
+  padding: 13px;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-filters
+  > label,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-search {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-filters
+  input,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-filters
+  select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fafaf9;
+  padding: 7px 10px;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 12px;
+}
+.app-frame-admin .homework-tests-page .homework-records-panel {
+  overflow: hidden;
+  border-color: var(--color-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-panel);
+}
+.app-frame-admin .homework-tests-page .homework-records-panel > .panel-heading {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+.app-frame-admin .homework-tests-page .homework-record-card {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: none;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.app-frame-admin .homework-tests-page .homework-record-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--theme-accent) 48%, transparent);
+  box-shadow: 0 12px 28px rgb(15 23 42 / 6%);
+}
+.app-frame-admin .homework-tests-page .homework-status-published {
+  border: 1px solid #b7e4cd;
+  background: #effaf3;
+  color: #16734a;
+}
+.app-frame-admin .homework-tests-page .homework-status-draft {
+  border: 1px solid #f0dfb2;
+  background: #fff9e9;
+  color: #946b1c;
+}
+@keyframes admin-module-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1100px) {
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .app-frame-admin .academic-timetable-heading,
+  .app-frame-admin .homework-tests-page .homework-page-heading {
+    min-height: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 22px 20px;
+  }
+  .app-frame-admin .academic-timetable-header-actions {
+    width: 100%;
+  }
+  .app-frame-admin .academic-timetable-header-actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .app-frame-admin .academic-timetable-filters,
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-frame-admin .academic-timetable-search {
+    grid-column: 1 / -1;
+  }
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-search {
+    grid-column: 1 / -1;
+  }
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-clear {
+    grid-column: 1 / -1;
+  }
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .academic-timetable-heading,
+  .app-frame-admin .homework-tests-page .homework-page-heading,
+  .app-frame-admin .navigation-sublink,
+  .app-frame-admin .academic-timetable-stats article,
+  .app-frame-admin .homework-tests-page .homework-record-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+.app-frame-admin .academic-timetable-breadcrumb {
+  margin: 0 0 10px !important;
+  color: rgb(255 255 255 / 58%) !important;
+  font-size: 10px !important;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.app-frame-admin .academic-timetable-breadcrumb span {
+  padding: 0 5px;
+  color: var(--admin-gold);
+}
+.app-frame-admin .academic-timetable-breadcrumb strong {
+  color: var(--admin-gold);
+  font-weight: 750;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-search-control {
+  display: flex;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fafaf9;
+  padding: 0 9px;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-search-control:focus-within {
+  border-color: var(--admin-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 14%, transparent);
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-search-control
+  input {
+  width: 0;
+  min-width: 0;
+  height: 36px;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-search-icon {
+  flex: 0 0 auto;
+  color: var(--color-muted);
+}
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-search-control
+  button {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: #f0efed;
+  color: var(--color-muted);
+}
+
+/* Refined metric-card accent: a visual gold baseline, not a fabricated KPI. */
+.app-frame-admin .academic-sessions-metrics .reference-metric-card,
+.app-frame-admin .academic-sections-metrics .reference-metric-card,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-stat {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card::before,
+.app-frame-admin .academic-sections-metrics .reference-metric-card::before,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card::before,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #f1eee7;
+  content: '';
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card::after,
+.app-frame-admin .academic-sections-metrics .reference-metric-card::after,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  height: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, #a98543, #d6bd83);
+  content: '';
+  transition: width 220ms ease;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-sections-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card:hover::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat:hover::after {
+  width: 68%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .academic-sessions-metrics .reference-metric-card::after,
+  .app-frame-admin .academic-sections-metrics .reference-metric-card::after,
+  .app-frame-admin .academic-subjects-metrics .reference-metric-card::after,
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-stat::after {
+    transition: none;
+  }
+}
+
+/* Reference-matched final polish: one navigation active language and a fine gold KPI accent. */
+.app-frame-admin .navigation-link-active::before {
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  height: auto;
+  transform: none;
+  border-radius: 0 3px 3px 0;
+  background: var(--admin-gold);
+}
+.app-frame-admin .navigation-link-active {
+  padding-left: 25px;
+}
+.app-frame-admin .navigation-parent-toggle.navigation-parent-current {
+  position: relative;
+  border-color: transparent;
+  background: #f7f5ef;
+  color: var(--color-ink);
+}
+.app-frame-admin .navigation-parent-toggle.navigation-parent-current::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--admin-gold);
+  content: '';
+}
+.app-frame-admin .navigation-parent-toggle.navigation-parent-current svg {
+  color: var(--admin-gold-dark, #9b7a37);
+}
+.app-frame-admin .navigation-sublink-active,
+.app-frame-admin .navigation-sublink-active:hover {
+  transform: none;
+  border-color: transparent;
+  background: #0a0a0a;
+  color: #fff;
+  font-weight: 650;
+  box-shadow: 0 4px 10px rgb(10 10 10 / 9%);
+}
+.app-frame-admin .navigation-sublink-active svg {
+  color: var(--admin-gold);
+}
+.app-frame-admin .navigation-sublink-active .navigation-count-badge {
+  border-color: rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+
+/* Match the reference's thin gold progress-like underline (decorative only). */
+.app-frame-admin .academic-sessions-metrics .reference-metric-card::before,
+.app-frame-admin .academic-sections-metrics .reference-metric-card::before,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card::before,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::before {
+  height: 4px;
+  background: #f1eee7;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card::after,
+.app-frame-admin .academic-sections-metrics .reference-metric-card::after,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::after {
+  width: 72%;
+  height: 4px;
+  border-radius: 0 4px 4px 0;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-sections-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card:hover::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat:hover::after {
+  width: 84%;
+}
+@media (min-width: 821px) {
+  .app-frame-admin
+    .sidebar.sidebar-collapsed
+    .navigation-parent-current::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .academic-sessions-metrics .reference-metric-card::after,
+  .app-frame-admin .academic-sections-metrics .reference-metric-card::after,
+  .app-frame-admin .academic-subjects-metrics .reference-metric-card::after,
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-stat::after {
+    transition: none;
+  }
+}
+
+/* Final shared reference treatment: consistent active navigation and metric accents. */
+.app-frame-admin .navigation-link-active:not(.navigation-parent-toggle),
+.app-frame-admin .navigation-link-active:not(.navigation-parent-toggle):hover,
+.app-frame-admin .navigation-sublink-active,
+.app-frame-admin .navigation-sublink-active:hover {
+  position: relative;
+  border-color: transparent;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-weight: 650;
+  box-shadow: 0 4px 10px rgb(10 10 10 / 8%);
+}
+.app-frame-admin .navigation-link-active:not(.navigation-parent-toggle) svg,
+.app-frame-admin .navigation-sublink-active svg {
+  color: var(--admin-gold);
+}
+.app-frame-admin .navigation-link-active:not(.navigation-parent-toggle)::before,
+.app-frame-admin .navigation-sublink-active::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  height: auto;
+  transform: none;
+  border-radius: 0 3px 3px 0;
+  background: var(--admin-gold);
+  content: '';
+}
+.app-frame-admin .navigation-link-active:not(.navigation-parent-toggle) {
+  padding-left: 25px;
+}
+.app-frame-admin .navigation-sublink-active .navigation-count-badge,
+.app-frame-admin
+  .navigation-link-active:not(.navigation-parent-toggle)
+  .navigation-count-badge {
+  border-color: rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
+}
+
+/* Apply the same fine gold baseline to metric cards throughout the Admin workspace. */
+.app-frame-admin .reference-metric-card,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-stat {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.app-frame-admin .reference-metric-card::before,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #f1eee7;
+  content: '';
+}
+.app-frame-admin .reference-metric-card::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 72%;
+  height: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d) 0%, var(--theme-accent-strong, #947238) 100%);
+  content: '';
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .reference-metric-card::after,
+  .app-frame-admin
+    .homework-tests-page:not(.daily-diary-page)
+    .daily-diary-stat::after {
+    transition: none;
+  }
+}
+
+/* Source-of-truth KPI finish: compact supporting line + restrained gold baseline. */
+.app-frame-admin .academic-sessions-metrics .reference-metric-card,
+.app-frame-admin .academic-sections-metrics .reference-metric-card,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card,
+.app-frame-admin .academic-timetable-stats article,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-stat {
+  padding-bottom: 22px;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card small,
+.app-frame-admin .academic-sections-metrics .reference-metric-card small,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card small,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat
+  > small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 16px;
+  margin-top: 7px;
+  line-height: 1.45;
+}
+.app-frame-admin
+  .academic-sessions-metrics
+  .reference-metric-card
+  small::before,
+.app-frame-admin
+  .academic-sections-metrics
+  .reference-metric-card
+  small::before,
+.app-frame-admin
+  .academic-subjects-metrics
+  .reference-metric-card
+  small::before,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat
+  > small::before {
+  flex: 0 0 auto;
+  color: var(--admin-gold);
+  content: '↗';
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card::after,
+.app-frame-admin .academic-sections-metrics .reference-metric-card::after,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card::after,
+.app-frame-admin .academic-timetable-stats article::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::after {
+  width: 38%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d) 0%, var(--theme-accent-strong, #947238) 100%);
+  transition: none;
+}
+.app-frame-admin .academic-sessions-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-sections-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-subjects-metrics .reference-metric-card:hover::after,
+.app-frame-admin .academic-timetable-stats article:hover::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat:hover::after {
+  width: 38%;
+}
+
+/* Timetable KPI cards use the same reference rhythm as Curriculum and Tests. */
+.app-frame-admin .academic-timetable-stats article {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 16px 18px 22px;
+  border-color: var(--color-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-panel);
+  gap: 6px;
+}
+.app-frame-admin .academic-timetable-stats article > span,
+.app-frame-admin .academic-timetable-stats article > small {
+  color: var(--color-muted);
+}
+.app-frame-admin .academic-timetable-stats article > strong {
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.app-frame-admin .academic-timetable-stats article > small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 16px;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.app-frame-admin .academic-timetable-stats article > small::before {
+  flex: 0 0 auto;
+  color: var(--admin-gold);
+  content: '↗';
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-frame-admin .academic-timetable-stats article::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #f1eee7;
+  content: '';
+}
+.app-frame-admin .academic-timetable-stats article::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  height: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d) 0%, var(--theme-accent-strong, #947238) 100%);
+  content: '';
+}
+.app-frame-admin .academic-timetable-stats article:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+  box-shadow: 0 10px 24px rgb(10 10 10 / 5%);
+}
+
+/* KPI accent belongs in the content flow, below the supporting copy — never on the card edge. */
+.app-frame-admin .reference-metric-card::before,
+.app-frame-admin .reference-metric-card::after,
+.app-frame-admin .academic-timetable-stats article::before,
+.app-frame-admin .academic-timetable-stats article::after,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::before,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat::after {
+  content: none;
+  display: none;
+}
+.app-frame-admin .reference-metric-card,
+.app-frame-admin .academic-timetable-stats article,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-stat {
+  padding-bottom: 18px;
+}
+.app-frame-admin .reference-metric-accent {
+  display: block;
+  width: 42%;
+  height: 3px;
+  margin-top: 9px;
+  margin-bottom: 2px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d) 0%, var(--theme-accent-strong, #947238) 100%);
+}
+
+/* Shared premium KPI card system: consistent rhythm and subtle motion. */
+.app-frame-admin .reference-metric-card,
+.app-frame-admin .academic-overview-metric,
+.app-frame-admin .examinations-stat-card,
+.app-frame-admin .events-holidays-stat,
+.app-frame-admin .academic-timetable-stats article,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-stat,
+.app-frame-admin .admin-dashboard-stat,
+.app-frame-admin .organization-dashboard-stat {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 17px 18px 19px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.app-frame-admin .reference-metric-card:hover,
+.app-frame-admin .academic-overview-metric:hover,
+.app-frame-admin .examinations-stat-card:hover,
+.app-frame-admin .events-holidays-stat:hover,
+.app-frame-admin .academic-timetable-stats article:hover,
+.app-frame-admin
+  .homework-tests-page:not(.daily-diary-page)
+  .daily-diary-stat:hover,
+.app-frame-admin .admin-dashboard-stat:hover,
+.app-frame-admin .organization-dashboard-stat:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent-strong, #947238);
+  box-shadow: 0 9px 22px rgb(15 23 42 / 7%);
+}
+.app-frame-admin .reference-metric-progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  margin-top: auto;
+  border-radius: 999px;
+  background: #eeeae1;
+}
+.app-frame-admin .reference-metric-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
+  transform-origin: left center;
+  animation: metric-progress-in 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes metric-progress-in {
+  from {
+    transform: scaleX(0.08);
+    opacity: 0.55;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.app-frame-admin .reference-metric-card > small::before,
+.app-frame-admin .academic-overview-metric > small::before,
+.app-frame-admin .events-holidays-stat > small::before,
+.app-frame-admin .academic-timetable-stats article > small::before,
+.app-frame-admin .daily-diary-stat > small::before {
+  content: '↗';
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--admin-gold);
+  font-weight: 800;
+}
+.app-frame-admin .examinations-overview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.app-frame-admin .events-holidays-stats,
+.app-frame-admin .examinations-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .app-frame-admin .events-holidays-stats,
+  .app-frame-admin .examinations-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .app-frame-admin .events-holidays-stats,
+  .app-frame-admin .examinations-stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-frame-admin .examinations-overview-actions {
+    width: 100%;
+  }
+  .app-frame-admin .examinations-overview-actions .button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-frame-admin .academic-overview-header {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 18px;
+  }
+  .app-frame-admin .academic-overview-header > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .app-frame-admin .academic-overview-header .academic-year-status,
+  .app-frame-admin .academic-overview-header > .button {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .app-frame-admin .academic-overview-header p {
+    font-size: 13px;
+  }
+  .app-frame-admin .academic-overview-header .academic-year-status {
+    justify-self: end;
+  }
+  .app-frame-admin .academic-overview-summary {
+    grid-column: auto;
+  }
+
+  .app-frame-admin .academic-premium-page-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+    padding: 17px;
+  }
+  .app-frame-admin .academic-premium-page-hero > div:first-child {
+    min-width: 0;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-premium-breadcrumb {
+    margin: 0 0 4px !important;
+    font-size: 9px !important;
+  }
+  .app-frame-admin .academic-premium-page-hero h2 {
+    margin: 0 0 4px;
+    font-size: clamp(21px, 5.8vw, 25px);
+  }
+  .app-frame-admin .academic-premium-page-hero p:not(.academic-premium-breadcrumb) {
+    max-width: 360px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .app-frame-admin .academic-premium-page-hero > .button {
+    min-width: max-content;
+    min-height: 34px;
+    align-self: start;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-year-status {
+    justify-self: end;
+    align-self: start;
+    max-width: 138px;
+    padding: 6px 8px;
+    font-size: 9px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    gap: 6px;
+    width: 100%;
+    margin-top: 0;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary > span {
+    display: grid;
+    min-width: 0;
+    min-height: 42px;
+    align-content: center;
+    gap: 2px;
+    border-radius: 9px;
+    padding: 6px 7px;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary small {
+    overflow: hidden;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary strong {
+    font-size: 12px;
+  }
+
+  .app-frame-admin .academic-sessions-page .page-heading,
+  .app-frame-admin .academic-sections-page .page-heading,
+  .app-frame-admin .academic-subjects-page .page-heading,
+  .app-frame-admin .classes-reference-page .classes-page-heading {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 0;
+  }
+  .app-frame-admin .academic-sessions-page .page-heading > div:first-child,
+  .app-frame-admin .academic-sections-page .page-heading > div:first-child,
+  .app-frame-admin .academic-subjects-page .page-heading > div:first-child,
+  .app-frame-admin .classes-reference-page .classes-page-heading > div:first-child {
+    min-width: 0;
+  }
+  .app-frame-admin .academic-sessions-page .page-heading h1,
+  .app-frame-admin .academic-sections-page .page-heading h1,
+  .app-frame-admin .academic-subjects-page .page-heading h1,
+  .app-frame-admin .classes-reference-page .classes-page-heading h1 {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  .app-frame-admin .academic-sessions-page .page-heading .page-description,
+  .app-frame-admin .academic-sections-page .page-heading .page-description,
+  .app-frame-admin .academic-subjects-page .page-heading .page-description,
+  .app-frame-admin .classes-reference-page .classes-page-heading p {
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .app-frame-admin .academic-sessions-page .page-heading > .button,
+  .app-frame-admin .academic-sections-page .page-heading > .button,
+  .app-frame-admin .academic-subjects-page .page-heading > .button,
+  .app-frame-admin .classes-reference-page .classes-page-heading .cr-primary-button {
+    display: inline-flex;
+    min-width: max-content;
+    min-height: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 8px;
+    padding: 0 9px;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .app-frame-admin .academic-sessions-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .app-frame-admin .academic-sessions-metrics .reference-metric-card {
+    min-width: 0;
+    min-height: 82px;
+    border-radius: 10px;
+    padding: 9px 7px;
+  }
+  .app-frame-admin .academic-sessions-metrics .reference-metric-icon {
+    top: 7px;
+    right: 7px;
+    width: 22px;
+    height: 22px;
+  }
+  .app-frame-admin .academic-sessions-metrics .reference-metric-label {
+    max-width: 100%;
+    font-size: 8px;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+  .app-frame-admin .academic-sessions-metrics .reference-metric-card strong {
+    margin-top: 7px;
+    font-size: 19px;
+  }
+  .app-frame-admin .academic-sessions-metrics .reference-metric-card small {
+    display: none;
+  }
+  .app-frame-admin .academic-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .app-frame-admin .academic-overview-grid .reference-metric-card {
+    min-height: 116px;
+    gap: 7px;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .app-frame-admin .academic-overview-grid .reference-metric-icon {
+    top: 9px;
+    right: 9px;
+    width: 27px;
+    height: 27px;
+  }
+  .app-frame-admin .academic-overview-grid .reference-metric-label {
+    max-width: calc(100% - 30px);
+    font-size: 8px;
+    line-height: 1.25;
+  }
+  .app-frame-admin .academic-overview-grid .reference-metric-card strong {
+    margin-top: 5px;
+    font-size: clamp(20px, 5vw, 24px);
+  }
+  .app-frame-admin .academic-overview-grid .reference-metric-card small {
+    display: block;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .app-frame-admin .academic-sessions-search-panel {
+    gap: 7px;
+    padding: 9px;
+  }
+  .app-frame-admin .academic-sessions-search-panel > .button {
+    min-height: 34px;
+    padding-inline: 9px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .app-frame-admin .classes-reference-page .cr-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .app-frame-admin .classes-reference-page .cr-stat-card {
+    min-width: 0;
+    padding: 9px 6px;
+    gap: 4px;
+  }
+  .app-frame-admin .classes-reference-page .cr-stat-card p {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .app-frame-admin .classes-reference-page .cr-stat-card strong {
+    font-size: 18px;
+  }
+  .app-frame-admin .classes-reference-page .cr-stat-card small {
+    display: none;
+  }
+  .app-frame-admin .classes-reference-page .cr-stat-icon {
+    width: 23px;
+    height: 23px;
+  }
+}
+
+@media (max-width: 390px) {
+  .app-frame-admin .academic-overview-grid {
+    gap: 6px;
+  }
+  .app-frame-admin .academic-overview-grid .reference-metric-card {
+    padding: 10px;
+  }
+  .app-frame-admin .academic-premium-page-hero {
+    gap: 8px;
+    padding: 14px;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-year-status {
+    max-width: 120px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary {
+    gap: 4px;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary > span {
+    padding-inline: 5px;
+  }
+  .app-frame-admin .academic-premium-page-hero .academic-overview-summary small {
+    font-size: 7px;
+  }
+  .app-frame-admin .academic-sessions-metrics {
+    gap: 4px;
+  }
+  .app-frame-admin .academic-sessions-metrics .reference-metric-card {
+    padding-inline: 5px;
+  }
+}
+
+/* Make all Curriculum create actions feel like the highlighted Add Break CTA. */
+.app-frame-admin .academic-premium-page-hero .button {
+  min-height: 40px;
+  border: 1px solid var(--admin-gold, var(--theme-accent, #b8944d));
+  border-radius: 999px;
+  background: var(--admin-gold, var(--theme-accent, #b8944d));
+  color: #0a0a0a;
+  padding-inline: 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(10 10 10 / 8%);
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.app-frame-admin .academic-premium-page-hero .button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--theme-accent-strong, #947238);
+  background: var(--theme-accent-strong, #947238);
+  color: #0a0a0a;
+  box-shadow: 0 7px 16px rgb(10 10 10 / 12%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .academic-premium-page-hero .button { transition: none; }
+}
+
+
+/* Final Tests toolbar alignment: keep the create action at the hero's top-right. */
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .homework-page-heading {
+  min-height: 0;
+  align-items: flex-start;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 18px;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .homework-page-heading > .button,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .homework-page-heading > button {
+  align-self: flex-start;
+  margin-top: 0;
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 11px;
+}
+
+/* Tests filters: date/search, then class/subject/section, then status. */
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(1) {
+  grid-column: span 3;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(2) {
+  grid-column: span 9;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(3),
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(4),
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(5) {
+  grid-column: span 4;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(6) {
+  grid-column: span 4;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(7) {
+  grid-column: span 8;
+}
+
+@media (max-width: 760px) {
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .homework-page-heading {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 10px;
+    padding: 18px 16px;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .homework-page-heading > .button,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .homework-page-heading > button {
+    width: auto;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin: 0 0 0 auto;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(1) {
+    grid-column: span 4;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(2) {
+    grid-column: span 8;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(3),
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(4),
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(5),
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(6) {
+    grid-column: span 4;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(7) {
+    grid-column: span 8;
+  }
+}
+
+/* Examination overview hero and shared metric-card grid. */
+.app-frame-admin .examinations-page .examinations-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 22px 26px;
+  border: 1px solid #242424;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent) 17%, transparent), transparent 38%),
+    #0a0a0a;
+  color: #fff;
+  box-shadow: 0 14px 34px rgb(10 10 10 / 10%);
+  animation: admin-module-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-frame-admin .examinations-page .examinations-page-heading h1 {
+  color: #fff;
+  font-size: clamp(25px, 2.8vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.app-frame-admin .examinations-page .examinations-page-heading .page-description {
+  max-width: 48ch;
+  margin-top: 6px;
+  color: rgb(255 255 255 / 70%);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.app-frame-admin .examinations-page .examinations-overview-actions {
+  width: auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-frame-admin .examinations-page .examinations-overview-actions .button {
+  min-height: 35px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.app-frame-admin .examinations-page .examinations-overview-actions .button-primary {
+  border-color: var(--theme-accent, #b8944d);
+  background: var(--theme-accent, #b8944d);
+  color: #0a0a0a;
+}
+.app-frame-admin .examinations-page .examinations-overview-actions .button-primary:hover {
+  border-color: var(--theme-accent-strong, #947238);
+  background: var(--theme-accent-strong, #947238);
+  color: #0a0a0a;
+}
+.app-frame-admin .examinations-page .examinations-overview-actions .button-secondary {
+  border-color: rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.app-frame-admin .examinations-page .examinations-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.app-frame-admin .examinations-page .examinations-stats-grid > .reference-metric-card {
+  min-width: 0;
+  min-height: 126px;
+  border-radius: 16px;
+  padding: 15px 17px;
+}
+
+@media (max-width: 560px) {
+  .app-frame-admin .examinations-page .examinations-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .app-frame-admin .examinations-page .examinations-stats-grid > .reference-metric-card {
+    min-height: 116px;
+    padding: 11px;
+    border-radius: 13px;
+  }
+  .app-frame-admin .examinations-page .examinations-page-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding: 18px 16px;
+  }
+  .app-frame-admin .examinations-page .examinations-overview-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .app-frame-admin .examinations-page .examinations-overview-actions .button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(1) {
+    grid-column: span 5;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(2) {
+    grid-column: span 7;
+  }
+}
+
+
+/* Exact Tests filter rows: Date + Search / Class + Subject / Section + Status. */
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(3),
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(4),
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(5),
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(6) {
+  grid-column: span 6;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(7) {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+@media (max-width: 760px) {
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(1) {
+    grid-column: span 4;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(2) {
+    grid-column: span 8;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(3),
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(4),
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(5),
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(6) {
+    grid-column: span 6;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(7) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 360px) {
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(1) {
+    grid-column: span 5;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(2) {
+    grid-column: span 7;
+  }
+}
+
+
+/* Final responsive correction: Tests filters stay in three paired rows. */
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-date {
+  grid-column: span 2;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-search {
+  grid-column: span 4;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-class,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-subject,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-section,
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-status {
+  grid-column: span 3;
+}
+.app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .daily-diary-clear {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+/* Four examination metrics on desktop; a compact 2x2 grid on mobile only. */
+.app-frame-admin .examinations-page .examinations-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-date {
+    grid-column: span 2;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-search {
+    grid-column: span 4;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-class,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-subject,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-section,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-status {
+    grid-column: span 3;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .daily-diary-clear {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .app-frame-admin .examinations-page .examinations-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .app-frame-admin .examinations-page .examinations-stats-grid > .reference-metric-card {
+    min-height: 116px;
+    padding: 11px;
+    border-radius: 13px;
+  }
+}
+
+
+/* Keep the paired Tests layout even on narrow phones; supersede legacy full-row !important rules. */
+@media (max-width: 420px) {
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-date {
+    grid-column: span 2 !important;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-search {
+    grid-column: span 4 !important;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-class,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-subject,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-section,
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .tests-filter-status {
+    grid-column: span 3 !important;
+  }
+  .app-frame-admin .homework-tests-page:not(.daily-diary-page) .daily-diary-filters .daily-diary-clear {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+
+/* Examination overview: four columns at desktop widths, two columns on mobile.
+   The module stylesheet and the legacy 900px admin breakpoint both declare
+   two columns, so this final Admin-scoped rule explicitly owns the layout. */
+.app-frame-admin .examinations-page .examinations-stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+@media (max-width: 760px) {
+  .app-frame-admin .examinations-page .examinations-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Examination overview: own the metric grid at the module level so it works in
+   admin, demo-preview, and live-organization frames. Keep the existing mobile 2x2. */
+.examinations-page .examinations-stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .examinations-page .examinations-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+
+/* Shared metric grid: the same four-up desktop layout and animated cards
+   are used by the Admin overview and Examination overview. */
+.workspace-metric-grid.workspace-metric-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card {
+  min-width: 0;
+  min-height: 142px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #fff;
+  padding: 17px 18px;
+  box-shadow: var(--shadow-panel);
+  animation: academic-shared-card-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card:nth-child(2) { animation-delay: 45ms; }
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card:nth-child(3) { animation-delay: 90ms; }
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card:nth-child(4) { animation-delay: 135ms; }
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--theme-accent-strong, #947238);
+  box-shadow: 0 12px 26px rgb(15 23 42 / 8%);
+}
+/* Desktop press feedback: every shared metric card responds on click. */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .workspace-metric-grid.workspace-metric-grid > .reference-metric-card:active {
+    transform: translateY(-1px) scale(0.985);
+    border-color: var(--theme-accent, #b8944d);
+    box-shadow: 0 5px 14px rgb(15 23 42 / 10%);
+  }
+}
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card strong {
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  letter-spacing: -0.035em;
+}
+.workspace-metric-grid.workspace-metric-grid > .reference-metric-card small {
+  font-size: 11px;
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .workspace-metric-grid.workspace-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .workspace-metric-grid.workspace-metric-grid > .reference-metric-card {
+    min-height: 128px;
+    padding: 13px;
+    border-radius: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-metric-grid.workspace-metric-grid > .reference-metric-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+
+/* Preserve the Examination module's existing mobile card sizing. */
+@media (max-width: 760px) {
+  .examinations-page .workspace-metric-grid.workspace-metric-grid {
+    gap: 9px;
+  }
+  .examinations-page .workspace-metric-grid.workspace-metric-grid > .reference-metric-card {
+    min-height: 124px;
+    padding: 13px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .app-frame-admin .examinations-page .workspace-metric-grid.workspace-metric-grid {
+    gap: 8px;
+  }
+  .app-frame-admin .examinations-page .workspace-metric-grid.workspace-metric-grid > .reference-metric-card {
+    min-height: 116px;
+    padding: 11px;
+    border-radius: 13px;
+  }
+}
+
+/* One restrained motion system for every shared Admin metric card.
+   Legacy module rules used transform-based hover + staggered entrance animations;
+   disable those on shared cards so they cannot stack or fight this interaction. */
+.app-frame-admin .workspace-metric-grid .workspace-metric-card.workspace-metric-card {
+  animation: none;
+  transform: none;
+  translate: 0 0;
+  scale: 1;
+  transform-origin: center;
+  transition:
+    translate 360ms cubic-bezier(0.2, 0.72, 0.25, 1),
+    scale 360ms cubic-bezier(0.2, 0.72, 0.25, 1),
+    border-color 300ms ease,
+    box-shadow 360ms cubic-bezier(0.2, 0.72, 0.25, 1);
+  will-change: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-frame-admin .workspace-metric-grid .workspace-metric-card.workspace-metric-card:hover {
+    transform: none;
+    translate: 0 -3px;
+    scale: 1.006;
+    border-color: var(--theme-accent, #b8944d);
+    box-shadow: 0 10px 24px rgb(15 23 42 / 8%);
+  }
+  .app-frame-admin .workspace-metric-grid .workspace-metric-card.workspace-metric-card:hover .reference-metric-icon {
+    transform: translateY(-1px) scale(1.025);
+  }
+}
+.app-frame-admin .workspace-metric-grid .workspace-metric-card .reference-metric-icon {
+  transition: transform 320ms cubic-bezier(0.2, 0.72, 0.25, 1);
+}
+button.workspace-metric-card {
+  cursor: pointer;
+}
+.app-frame-admin .workspace-metric-grid .workspace-metric-card:focus-visible {
+  outline: 2px solid var(--theme-accent, #b8944d);
+  outline-offset: 3px;
+}
+.app-frame-admin .workspace-metric-grid .workspace-metric-card:active {
+  translate: 0 -1px;
+  scale: 0.998;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-frame-admin .workspace-metric-grid .workspace-metric-card.workspace-metric-card,
+  .app-frame-admin .workspace-metric-grid .workspace-metric-card .reference-metric-icon {
+    animation: none;
+    translate: none;
+    scale: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Family workspace: keep the shared metric component, but use a local three-up layout.
+   This override is intentionally scoped so no other module's grid or card motion changes. */
+.app-frame-admin .workspace-metric-grid.families-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.app-frame-admin .workspace-metric-grid.families-stats > .reference-metric-card {
+  min-height: 158px;
+  padding: 22px;
+}
+@media (max-width: 760px) {
+  .app-frame-admin .workspace-metric-grid.families-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .app-frame-admin .workspace-metric-grid.families-stats > .reference-metric-card {
+    min-height: 140px;
+    padding: 15px;
+  }
+  .app-frame-admin .workspace-metric-grid.families-stats > .reference-metric-card:last-child {
+    grid-column: 1 / -1;
+  }
+}

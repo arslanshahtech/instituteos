@@ -7,6 +7,7 @@ import {
   Download,
   XCircle,
 } from 'lucide-react';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { Button } from '../components/ui/Button.js';
 import {
   EmptyState,
@@ -532,53 +533,57 @@ export function AttendanceStudentsWorkspace({
         </div>
       </div>
 
-      <div className="attendance-students-metrics" aria-live="polite">
+      <div className="workspace-metric-grid attendance-students-metrics" aria-live="polite">
         {[
           {
             label: 'Marked',
             value: counts.total - counts.unmarked,
             detail: `${counts.total - counts.unmarked} of ${counts.total} students marked`,
+            icon: ClipboardCheck,
             tone: 'marked',
-            icon: <ClipboardCheck size={16} strokeWidth={1.9} />,
           },
           {
             label: 'Present',
             value: counts.present,
             detail: 'Students present on selected date',
+            icon: CheckCircle2,
             tone: 'present',
-            icon: <CheckCircle2 size={16} strokeWidth={1.9} />,
           },
           {
             label: 'Absent',
             value: counts.absent,
             detail: 'Students absent on selected date',
+            icon: XCircle,
             tone: 'absent',
-            icon: <XCircle size={16} strokeWidth={1.9} />,
           },
           {
             label: 'On leave',
             value: counts.leave,
             detail: 'Students on leave for selected date',
+            icon: CalendarDays,
             tone: 'leave',
-            icon: <CalendarDays size={16} strokeWidth={1.9} />,
           },
         ].map((item) => (
-          <div
-            className={`attendance-students-metric attendance-students-metric-${item.tone}`}
+          <WorkspaceMetricCard
             key={item.label}
-          >
-            <span
-              className="attendance-students-metric-icon"
-              aria-hidden="true"
-            >
-              {item.icon}
-            </span>
-            <span className="attendance-students-metric-label">
-              {item.label}
-            </span>
-            <strong>{item.value}</strong>
-            <small>{item.detail}</small>
-          </div>
+            metric={{
+              label: item.label,
+              value: String(item.value),
+              detail: item.detail,
+              icon: item.icon,
+              progress: counts.total
+                ? (item.tone === 'marked'
+                    ? ((counts.total - counts.unmarked) / counts.total) * 100
+                    : item.tone === 'present'
+                      ? (counts.present / counts.total) * 100
+                      : item.tone === 'absent'
+                        ? (counts.absent / counts.total) * 100
+                        : (counts.leave / counts.total) * 100)
+                : 0,
+              className: `attendance-students-metric attendance-students-metric-${item.tone} attendance-metric-card attendance-metric-${item.tone}`,
+            }}
+            labelClassName="attendance-students-metric-label"
+          />
         ))}
       </div>
 
@@ -675,56 +680,6 @@ export function AttendanceStudentsWorkspace({
           </label>
         </div>
       </div>
-      <div className="attendance-students-toolbar">
-        <div className="attendance-students-actions">
-          <Button
-            onClick={() =>
-              downloadCsv(
-                visibleRows.map((student) => ({
-                  student,
-                  placement: placements.get(student.id),
-                  attendance: (statuses[student.id] ||
-                    attendanceByStudent.get(student.id)?.status) as
-                    StudentAttendanceStatus | undefined,
-                })),
-                date,
-              )
-            }
-            type="button"
-            variant="secondary"
-            disabled={loading || !visibleRows.length}
-          >
-            <Download size={14} aria-hidden="true" /> CSV
-          </Button>
-          {canWrite && (
-            <Button
-              onClick={markVisiblePresent}
-              type="button"
-              variant="secondary"
-              disabled={
-                !visibleRows.some(
-                  (student) =>
-                    student.status === 'active' && placements.has(student.id),
-                )
-              }
-            >
-              Mark Visible
-            </Button>
-          )}
-          {canWrite && (
-            <Button
-              onClick={saveChanges}
-              type="button"
-              disabled={!dirtyIds.length || saving}
-            >
-              {saving
-                ? 'Saving...'
-                : `Save${dirtyIds.length ? ` (${dirtyIds.length})` : ''}`}
-            </Button>
-          )}
-        </div>
-      </div>
-
       {saveError && (
         <p className="form-error" role="alert">
           {saveError}
@@ -760,6 +715,52 @@ export function AttendanceStudentsWorkspace({
         />
       ) : (
         <div className="attendance-students-table-wrap">
+          <div className="attendance-students-table-toolbar">
+            <div className="attendance-students-table-toolbar-copy">
+              <strong>Attendance register</strong>
+              <span>{visibleRows.length} students in this view</span>
+            </div>
+            <div className="attendance-students-actions">
+              <Button
+                onClick={() =>
+                  downloadCsv(
+                    visibleRows.map((student) => ({
+                      student,
+                      placement: placements.get(student.id),
+                      attendance: (statuses[student.id] ||
+                        attendanceByStudent.get(student.id)?.status) as
+                        StudentAttendanceStatus | undefined,
+                    })),
+                    date,
+                  )
+                }
+                type="button"
+                variant="secondary"
+                disabled={loading || !visibleRows.length}
+              >
+                <Download size={14} aria-hidden="true" /> CSV
+              </Button>
+              {canWrite && (
+                <Button
+                  onClick={markVisiblePresent}
+                  type="button"
+                  variant="secondary"
+                  disabled={!visibleRows.some((student) => student.status === 'active' && placements.has(student.id))}
+                >
+                  Mark Visible
+                </Button>
+              )}
+              {canWrite && (
+                <Button
+                  onClick={saveChanges}
+                  type="button"
+                  disabled={!dirtyIds.length || saving}
+                >
+                  {saving ? 'Saving...' : `Save${dirtyIds.length ? ` (${dirtyIds.length})` : ''}`}
+                </Button>
+              )}
+            </div>
+          </div>
           <table className="attendance-students-table">
             <thead>
               <tr>
@@ -843,7 +844,7 @@ export function AttendanceStudentsWorkspace({
                                 ? 'A'
                                 : status === 'late'
                                   ? 'L'
-                                  : 'LB'}
+                                  : 'LV'}
                           </button>
                         ))}
                       </div>
@@ -868,7 +869,7 @@ export function AttendanceStudentsWorkspace({
         <span>
           Showing {visibleRows.length} of {students.length} students
         </span>
-        <span>P Present · A Absent · L Late · LB Leave</span>
+        <span>P Present · A Absent · L Late · LV Leave</span>
       </div>
     </section>
   );

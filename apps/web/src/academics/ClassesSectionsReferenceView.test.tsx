@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 afterEach(() => cleanup());
 import { ClassesSectionsReferenceView } from './ClassesSectionsReferenceView.js';
@@ -89,28 +89,19 @@ describe('ClassesSectionsReferenceView', () => {
     onOpenCampusSetup: vi.fn(),
   });
 
-  it('renders the dedicated Classes heading, requested actions and four summary metrics', () => {
+  it('renders the four shared summary cards without duplicating the shared hero or its Add action', () => {
     render(<ClassesSectionsReferenceView {...baseProps()} />);
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Classes' }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Manage All Classes in Your Institute.'),
-    ).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Classes' })).toBeNull();
     expect(screen.getByRole('button', { name: /Study Level/ })).toBeTruthy();
-    const addClassButton = screen.getByRole('button', { name: 'Add Class' });
-    expect(
-      addClassButton
-        .closest('header')
-        ?.classList.contains('classes-page-heading'),
-    ).toBe(true);
-    expect(screen.getAllByRole('button', { name: 'Add Class' })).toHaveLength(
-      1,
-    );
-    expect(screen.getByText('20')).toBeTruthy();
-    expect(screen.getAllByText('Sections').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Subjects').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Add Class' })).toBeNull();
+
+    const metrics = within(screen.getByRole('region', { name: 'Academic summary' }));
+    expect(metrics.getAllByRole('article')).toHaveLength(4);
+    expect(metrics.getByText('Classes')).toBeTruthy();
+    expect(metrics.getByText('Sections')).toBeTruthy();
+    expect(metrics.getByText('Subjects')).toBeTruthy();
+    expect(metrics.getByText('20')).toBeTruthy();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByRole('button', { name: /Add section to/ })).toBeNull();
     expect(

@@ -1,10 +1,9 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { AcademicOverview } from './AcademicOverview.js';
 
 describe('AcademicOverview', () => {
-  it('shows institute-wide academic metrics and navigates to setup areas', async () => {
-    const onOpen = vi.fn();
+  it('shows live academic summary and keeps module navigation in the sidebar', () => {
     render(
       <AcademicOverview
         years={[
@@ -65,21 +64,31 @@ describe('AcademicOverview', () => {
           },
         ]}
         campuses={[{ id: 'campus-1', name: 'Main Campus' }]}
-        onOpen={onOpen}
+        studentsCount={23}
       />,
     );
 
-    expect(screen.getByText('Academic Overview')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Curriculum' })).toBeInTheDocument();
     expect(screen.queryByText('Teacher assignments')).not.toBeInTheDocument();
     expect(screen.getByText('2026-2027')).toBeInTheDocument();
     expect(screen.getByText('Current: 2026-2027')).toBeInTheDocument();
-    expect(screen.getByText('1 term(s) configured')).toBeInTheDocument();
-    screen.getByRole('button', { name: 'Manage academic years' }).click();
-    expect(onOpen).toHaveBeenCalledWith('academic-years');
+    expect(
+      screen.getByText('1 term / 1 subject / 1 campus configured'),
+    ).toBeInTheDocument();
+    const summary = screen.getByLabelText('Curriculum overview');
+    expect(within(summary).getByText('Sessions')).toBeInTheDocument();
+    expect(within(summary).getByText('Classes')).toBeInTheDocument();
+    expect(within(summary).getByText('Sections')).toBeInTheDocument();
+    expect(within(summary).getByText('Students')).toBeInTheDocument();
+    expect(within(summary).getByText('23')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: /Manage sessions|Manage terms|Manage classes|Open subject/,
+      }),
+    ).not.toBeInTheDocument();
   });
 
-  it('prompts the operator to create an active year when none exists', () => {
-    const onOpen = vi.fn();
+  it('prompts the operator to open Sessions from the sidebar when no active year exists', () => {
     render(
       <AcademicOverview
         years={[]}
@@ -88,12 +97,16 @@ describe('AcademicOverview', () => {
         sections={[]}
         subjects={[]}
         campuses={[]}
-        onOpen={onOpen}
       />,
     );
     expect(screen.getByText('No active session')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Set up academic year' }),
+      screen.getByText(
+        'Open Sessions from the sidebar to create the first session.',
+      ),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Set up session' }),
+    ).not.toBeInTheDocument();
   });
 });

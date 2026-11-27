@@ -502,28 +502,18 @@
   }
 }
 
-/* Neutral guide line for the Curriculum submenu; offset slightly lower to align with child items. */
-.app-frame-live-organization .navigation-item-group:has(.navigation-sublink),
-.app-frame-demo-preview .navigation-item-group:has(.navigation-sublink) {
-  position: relative;
-}
-
+/* Keep expanded submenu items clean: no connector line beside the links. */
 .app-frame-live-organization
   .navigation-item-group:has(.navigation-sublink)::after,
-.app-frame-demo-preview .navigation-item-group:has(.navigation-sublink)::after {
-  position: absolute;
-  top: 51px;
-  bottom: 10px;
-  left: 31px;
-  z-index: 0;
-  width: 1px;
-  background: rgb(15 23 42 / 14%);
-  content: '';
-  pointer-events: none;
+.app-frame-demo-preview
+  .navigation-item-group:has(.navigation-sublink)::after,
+.app-frame-admin .navigation-item-group:has(.navigation-sublink)::after {
+  display: none;
 }
 
 .app-frame-live-organization .navigation-sublink,
-.app-frame-demo-preview .navigation-sublink {
+.app-frame-demo-preview .navigation-sublink,
+.app-frame-admin .navigation-sublink {
   position: relative;
   z-index: 1;
 }

@@ -149,6 +149,96 @@ describe('ParentTeacherInbox responsive layout', () => {
     expect(messageTime?.closest('.inbox-message-bubble')).toBeNull();
   });
 
+  it('separates teacher and parent messages in the admin conversation view', async () => {
+    mocks.useThreadDetail.mockImplementation(
+      (_organizationId: string, threadId: string | null) => ({
+        data: threadId
+          ? {
+              thread,
+              messages: [
+                {
+                  id: 'teacher-message',
+                  organizationId: 'org-1',
+                  threadId,
+                  senderUserId: 'teacher-1',
+                  senderRole: 'teacher',
+                  content: 'Teacher update.',
+                  createdAt: '2026-11-16T09:30:00.000Z',
+                },
+                {
+                  id: 'parent-message',
+                  organizationId: 'org-1',
+                  threadId,
+                  senderUserId: 'parent-1',
+                  senderRole: 'parent_guardian',
+                  content: 'Parent response.',
+                  createdAt: '2026-11-16T09:35:00.000Z',
+                },
+                {
+                  id: 'admin-message',
+                  organizationId: 'org-1',
+                  threadId,
+                  senderUserId: 'admin-1',
+                  senderRole: 'admin',
+                  content: 'Admin follow-up.',
+                  createdAt: '2026-11-16T09:40:00.000Z',
+                },
+              ],
+            }
+          : undefined,
+        isLoading: false,
+      }),
+    );
+
+    render(
+      <ParentTeacherInbox
+        organizationId="org-1"
+        currentUserId="admin-1"
+        userRole="organization_admin"
+      />,
+    );
+
+    expect(
+      document.querySelector(
+        '.parent-teacher-inbox.is-admin-view.is-list-only',
+      ),
+    ).not.toBeNull();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Mathematics Progress/ }),
+    );
+
+    expect(await screen.findByText('Teacher update.')).toBeVisible();
+    expect(screen.getByText('Parent response.')).toBeVisible();
+    expect(screen.getByText('Admin follow-up.')).toBeVisible();
+
+    const teacherMessage = screen.getByText('Teacher update.').closest('.inbox-message-row');
+    const parentMessage = screen.getByText('Parent response.').closest('.inbox-message-row');
+    const adminMessage = screen.getByText('Admin follow-up.').closest('.inbox-message-row');
+
+    expect(teacherMessage).toHaveClass('is-teacher');
+    expect(parentMessage).toHaveClass('is-parent');
+    expect(adminMessage).toHaveClass('is-self');
+    expect(teacherMessage).toHaveTextContent('Teacher');
+    expect(parentMessage).toHaveTextContent('Parent');
+    expect(adminMessage).toHaveTextContent('You');
+
+    for (const messageRow of [teacherMessage, parentMessage, adminMessage]) {
+      const sender = messageRow?.querySelector('.inbox-message-sender');
+      const bubble = messageRow?.querySelector('.inbox-message-bubble');
+
+      expect(sender).not.toBeNull();
+      expect(bubble).not.toBeNull();
+      expect(sender?.parentElement).toBe(messageRow);
+      expect(bubble?.contains(sender ?? null)).toBe(false);
+      expect(sender?.nextElementSibling).toBe(bubble);
+    }
+
+    expect(teacherMessage?.querySelector('.inbox-message-sender')).toHaveTextContent('Teacher');
+    expect(parentMessage?.querySelector('.inbox-message-sender')).toHaveTextContent('Parent');
+    expect(adminMessage?.querySelector('.inbox-message-sender')).toHaveTextContent('You');
+  });
+
   it('keeps the mobile back action available when a conversation cannot load', async () => {
     setViewport(390);
     mocks.useThreadDetail.mockReturnValue({

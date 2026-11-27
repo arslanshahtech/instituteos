@@ -6,7 +6,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client.js';
 import { getCampuses } from '../organizations/organizations-api.js';
 import { getOrganizationAccessContext } from '../tenancy/tenancy-api.js';
@@ -94,6 +94,7 @@ function downloadStudentImportIssues(
 
 export function StudentImportPage() {
   const { organizationId = '' } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const access = useQuery({
@@ -285,9 +286,14 @@ export function StudentImportPage() {
       <header className="student-import-page-header">
         <Link
           className="student-import-back"
-          to={`/admin/organizations/${encodeURIComponent(organizationId)}/students`}
-          aria-label="Back to students"
-          title="Back to students"
+          to={
+            (location.state as { fromImportExport?: boolean } | null)?.fromImportExport
+              ? `/admin/organizations/${encodeURIComponent(organizationId)}/reports`
+              : `/admin/organizations/${encodeURIComponent(organizationId)}/students`
+          }
+          state={{ activeTab: 'imports' }}
+          aria-label="Back"
+          title="Back"
         >
           <ArrowLeft size={18} aria-hidden="true" />
         </Link>

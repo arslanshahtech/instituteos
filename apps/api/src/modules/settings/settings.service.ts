@@ -34,6 +34,8 @@ function defaultSettings(
       smsAlerts: false,
       autoAttendanceAlerts: false,
     },
+    navigation: { layout: 'top' },
+    appearance: { theme: 'obsidian-gold' },
     staffSetup: {
       departments: [],
       designations: [],
@@ -72,6 +74,8 @@ function mergeSettingsWithDefaults(
         defaults.teacherSelfAttendance.allowedStatuses,
     },
     staffSetup: { ...defaults.staffSetup, ...record.staffSetup },
+    navigation: { ...defaults.navigation, ...record.navigation },
+    appearance: { ...defaults.appearance, ...record.appearance },
   };
 }
 
@@ -83,6 +87,8 @@ function validateInput(input: OrganizationSettingsInput): void {
     'notifications',
     'teacherSelfAttendance',
     'staffSetup',
+    'navigation',
+    'appearance',
   ] as const;
   let hasValue = false;
   for (const section of sections) {
@@ -98,6 +104,8 @@ function validateInput(input: OrganizationSettingsInput): void {
         'selfMarkingEnabled',
         'allowedStatuses',
       ],
+      navigation: ['layout'],
+      appearance: ['theme'],
       staffSetup: [
         'departments',
         'designations',
@@ -124,7 +132,16 @@ function validateInput(input: OrganizationSettingsInput): void {
           'Settings contain an unsupported field.',
         );
       }
-      if (section === 'staffSetup') {
+      if (section === 'navigation') {
+        if (key !== 'layout' || !['top', 'sidebar'].includes(String(value))) {
+          throw new AppError(400, 'VALIDATION_ERROR', 'Select a valid navigation layout.');
+        }
+      } else if (section === 'appearance') {
+        const themes = ['obsidian-gold', 'midnight-sapphire', 'emerald-luxe', 'royal-amethyst', 'arctic-platinum', 'champagne-ivory', 'graphite-silver', 'teal-ocean', 'navy-elite', 'sage-forest', 'violet-mist', 'jade-luxe', 'coastal-blue', 'plum-silk', 'olive-stone', 'iceberg'];
+        if (key !== 'theme' || !themes.includes(String(value))) {
+          throw new AppError(400, 'VALIDATION_ERROR', 'Select an available organization theme.');
+        }
+      } else if (section === 'staffSetup') {
         if (
           !Array.isArray(value) ||
           value.length > 100 ||
@@ -258,6 +275,8 @@ function changedSettings(
     'notifications',
     'teacherSelfAttendance',
     'staffSetup',
+    'navigation',
+    'appearance',
   ] as const) {
     const values = input[section];
     if (!values) continue;

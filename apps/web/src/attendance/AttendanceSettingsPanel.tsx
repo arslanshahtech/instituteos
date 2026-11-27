@@ -3,10 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '../api/client.js';
 import { Button } from '../components/ui/Button.js';
 import { useToast } from '../components/ui/ToastProvider.js';
-import {
-  useOrganizationSettings,
-  useUpdateOrganizationSettings,
-} from '../settings/settings-api.js';
 import type { OrganizationSettings } from '../settings/settings-api.js';
 import './attendance-settings.css';
 
@@ -59,9 +55,32 @@ export function AttendanceSettingsPanel({
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [form, setForm] = useState<AttendanceSettings>(defaults);
-  const organizationPolicy = useOrganizationSettings(organizationId);
-  const updateOrganizationPolicy =
-    useUpdateOrganizationSettings(organizationId);
+  const teacherPolicyKey = ['attendance', organizationId, 'teacher-self-policy'] as const;
+  const teacherPolicyPath =
+    '/organizations/' +
+    encodeURIComponent(organizationId) +
+    '/attendance/teacher-self-policy';
+  const organizationPolicy = useQuery({
+    queryKey: teacherPolicyKey,
+    queryFn: () =>
+      apiRequest<{ policy: OrganizationSettings['teacherSelfAttendance'] }>(
+        teacherPolicyPath,
+      ),
+    enabled: Boolean(organizationId),
+    retry: false,
+  });
+  const updateOrganizationPolicy = useMutation({
+    mutationFn: (policy: OrganizationSettings['teacherSelfAttendance']) =>
+      apiRequest<{ policy: OrganizationSettings['teacherSelfAttendance'] }>(
+        teacherPolicyPath,
+        { method: 'PATCH', body: JSON.stringify(policy) },
+      ),
+    onSuccess: async (result) => {
+      setTeacherPolicy(result.policy);
+      await queryClient.invalidateQueries({ queryKey: teacherPolicyKey });
+      showToast('Teacher attendance policy saved.');
+    },
+  });
   const [teacherPolicy, setTeacherPolicy] = useState<
     OrganizationSettings['teacherSelfAttendance']
   >({
@@ -101,10 +120,10 @@ export function AttendanceSettingsPanel({
   }, [settings.data?.settings]);
 
   useEffect(() => {
-    if (organizationPolicy.data?.settings.teacherSelfAttendance) {
-      setTeacherPolicy(organizationPolicy.data.settings.teacherSelfAttendance);
+    if (organizationPolicy.data?.policy) {
+      setTeacherPolicy(organizationPolicy.data.policy);
     }
-  }, [organizationPolicy.data?.settings.teacherSelfAttendance]);
+  }, [organizationPolicy.data?.policy]);
 
   const savedSettings = settings.data?.settings;
   const hasUnsavedChanges =
@@ -142,19 +161,22 @@ export function AttendanceSettingsPanel({
     next: OrganizationSettings['teacherSelfAttendance'],
   ) => {
     setTeacherPolicy(next);
-    updateOrganizationPolicy.mutate(
-      { teacherSelfAttendance: next },
-      {
-        onError: () =>
-          setTeacherPolicy(
-            organizationPolicy.data?.settings.teacherSelfAttendance ?? {
-              viewOwnAttendance: true,
-              selfMarkingEnabled: false,
-              allowedStatuses: ['present'],
-            },
-          ),
+    updateOrganizationPolicy.mutate(next, {
+      onError: (error) => {
+        setTeacherPolicy(
+          organizationPolicy.data?.policy ?? {
+            viewOwnAttendance: true,
+            selfMarkingEnabled: false,
+            allowedStatuses: ['present'],
+          },
+        );
+        showToast(
+          error instanceof Error
+            ? error.message
+            : 'Teacher attendance policy could not be saved.',
+        );
       },
-    );
+    });
   };
 
   return (
@@ -382,8 +404,9 @@ export function AttendanceSettingsPanel({
               </div>
               {updateOrganizationPolicy.isError && (
                 <p className="attendance-settings-error" role="alert">
-                  Teacher attendance policy could not be saved. Please try
-                  again.
+                  {updateOrganizationPolicy.error instanceof Error
+                    ? updateOrganizationPolicy.error.message
+                    : 'Teacher attendance policy could not be saved. Please try again.'}
                 </p>
               )}
             </>

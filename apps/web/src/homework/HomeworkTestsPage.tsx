@@ -7,6 +7,9 @@ import {
   BookOpenText,
   CalendarCheck,
   ClipboardCheck,
+  FilePenLine,
+  FileText,
+  Send,
   Plus,
   Trash2,
   Pencil,
@@ -22,7 +25,10 @@ import {
 } from '../components/ui/States.js';
 import { useAcademicsWorkspace } from '../academics/academics-queries.js';
 import { apiMessage, useOrganizationAccess } from '../staff/StaffPageShared.js';
-import { WorkspacePageHeading } from '../components/ui/WorkspacePrimitives.js';
+import {
+  WorkspaceMetricCard,
+  WorkspacePageHeading,
+} from '../components/ui/WorkspacePrimitives.js';
 import {
   createHomeworkTest,
   deleteHomeworkTest,
@@ -74,6 +80,7 @@ export function HomeworkTestsPage() {
   const [diarySearch, setDiarySearch] = useState('');
   const [diaryClassFilter, setDiaryClassFilter] = useState('all');
   const [diarySubjectFilter, setDiarySubjectFilter] = useState('all');
+  const [diarySectionFilter, setDiarySectionFilter] = useState('all');
   const [diaryStatusFilter, setDiaryStatusFilter] = useState<
     'all' | HomeworkTestStatus
   >('all');
@@ -209,6 +216,8 @@ export function HomeworkTestsPage() {
         (diaryClassFilter === 'all' || item.classId === diaryClassFilter) &&
         (diarySubjectFilter === 'all' ||
           item.subjectId === diarySubjectFilter) &&
+        (diarySectionFilter === 'all' ||
+          item.sectionId === diarySectionFilter) &&
         (diaryStatusFilter === 'all' || item.status === diaryStatusFilter) &&
         (diaryTypeFilter === 'all' || item.type === diaryTypeFilter) &&
         (!diaryDateFilter || item.dueDate.slice(0, 10) === diaryDateFilter)
@@ -219,6 +228,7 @@ export function HomeworkTestsPage() {
     diarySearch,
     diaryClassFilter,
     diarySubjectFilter,
+    diarySectionFilter,
     diaryStatusFilter,
     diaryTypeFilter,
     diaryDateFilter,
@@ -233,6 +243,29 @@ export function HomeworkTestsPage() {
         .length,
     }),
     [pageRecords],
+  );
+  const testStats = useMemo(
+    () => ({
+      total: pageRecords.length,
+      published: pageRecords.filter((item) => item.status === 'published')
+        .length,
+      drafts: pageRecords.filter((item) => item.status === 'draft').length,
+      upcoming: pageRecords.filter(
+        (item) =>
+          item.status === 'published' &&
+          item.dueDate.slice(0, 10) >= localDate(),
+      ).length,
+    }),
+    [pageRecords],
+  );
+  const hasActiveFilters = Boolean(
+    diarySearch.trim() ||
+    diaryClassFilter !== 'all' ||
+    diarySubjectFilter !== 'all' ||
+    diarySectionFilter !== 'all' ||
+    diaryStatusFilter !== 'all' ||
+    diaryTypeFilter !== 'all' ||
+    diaryDateFilter,
   );
 
   useEffect(() => {
@@ -364,8 +397,8 @@ export function HomeworkTestsPage() {
         title={isTeacher ? 'Daily Diary' : 'Tests'}
         description={
           isTeacher
-            ? 'Record homework, classwork and quick class tests for your assigned students.'
-            : 'Create class tests and manage marks.'
+            ? 'Manage homework, classwork and class tests for your assigned classes.'
+            : 'Create, organize and track class tests and student assessments.'
         }
         aside={
           canCreate && (
@@ -396,29 +429,83 @@ export function HomeworkTestsPage() {
         }
       />
 
+      {!isTeacher && (
+        <section className="daily-diary-stats" aria-label="Tests overview">
+          <article className="daily-diary-stat">
+            <span>Total tests</span>
+            <strong>{testStats.total}</strong>
+            <small>Scheduled in this organization</small>
+            <span className="reference-metric-accent" aria-hidden="true" />
+          </article>
+          <article className="daily-diary-stat">
+            <span>Published</span>
+            <strong>{testStats.published}</strong>
+            <small>Visible to students</small>
+            <span className="reference-metric-accent" aria-hidden="true" />
+          </article>
+          <article className="daily-diary-stat">
+            <span>Drafts</span>
+            <strong>{testStats.drafts}</strong>
+            <small>Not yet published</small>
+            <span className="reference-metric-accent" aria-hidden="true" />
+          </article>
+          <article className="daily-diary-stat">
+            <span>Upcoming</span>
+            <strong>{testStats.upcoming}</strong>
+            <small>Published tests due today or later</small>
+            <span className="reference-metric-accent" aria-hidden="true" />
+          </article>
+        </section>
+      )}
+
       {isTeacher && (
         <>
-          <section className="daily-diary-stats" aria-label="Diary overview">
-            <article className="daily-diary-stat">
-              <span>Total entries</span>
-              <strong>{diaryStats.total}</strong>
-              <small>Across your assigned classes</small>
-            </article>
-            <article className="daily-diary-stat">
-              <span>Published</span>
-              <strong>{diaryStats.published}</strong>
-              <small>Visible to learners</small>
-            </article>
-            <article className="daily-diary-stat">
-              <span>Drafts</span>
-              <strong>{diaryStats.drafts}</strong>
-              <small>Not yet published</small>
-            </article>
-            <article className="daily-diary-stat">
-              <span>Class tests</span>
-              <strong>{diaryStats.classTests}</strong>
-              <small>Quick assessments</small>
-            </article>
+          <section
+            className="daily-diary-stats reference-metrics-grid"
+            aria-label="Diary overview"
+          >
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Total entries',
+                value: String(diaryStats.total),
+                detail: 'Across your assigned classes',
+                icon: FileText,
+                progress: 100,
+              }}
+            />
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Published',
+                value: String(diaryStats.published),
+                detail: 'Visible to learners',
+                icon: Send,
+                progress: diaryStats.total
+                  ? (diaryStats.published / diaryStats.total) * 100
+                  : 0,
+              }}
+            />
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Drafts',
+                value: String(diaryStats.drafts),
+                detail: 'Not yet published',
+                icon: FilePenLine,
+                progress: diaryStats.total
+                  ? (diaryStats.drafts / diaryStats.total) * 100
+                  : 0,
+              }}
+            />
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Class tests',
+                value: String(diaryStats.classTests),
+                detail: 'Quick assessments',
+                icon: ClipboardCheck,
+                progress: diaryStats.total
+                  ? (diaryStats.classTests / diaryStats.total) * 100
+                  : 0,
+              }}
+            />
           </section>
           <section
             className="daily-diary-filters"
@@ -527,6 +614,128 @@ export function HomeworkTestsPage() {
                 <option value="draft">Draft</option>
               </select>
             </label>
+            {hasActiveFilters && (
+              <button
+                className="daily-diary-clear"
+                type="button"
+                onClick={() => {
+                  setDiarySearch('');
+                  setDiaryClassFilter('all');
+                  setDiarySubjectFilter('all');
+                  setDiaryTypeFilter('all');
+                  setDiaryStatusFilter('all');
+                  setDiaryDateFilter('');
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </section>
+        </>
+      )}
+
+      {!isTeacher && (
+        <section className="daily-diary-filters" aria-label="Filter tests">
+          <label className="daily-diary-date-filter tests-filter-date">
+            <span>Date</span>
+            <input
+              type="date"
+              value={diaryDateFilter}
+              onChange={(event) => setDiaryDateFilter(event.target.value)}
+            />
+          </label>
+          <div className="daily-diary-search tests-filter-search">
+            <span>Search tests</span>
+            <div className="daily-diary-search-control">
+              <input
+                value={diarySearch}
+                onChange={(event) => setDiarySearch(event.target.value)}
+                placeholder="Search title, class or subject"
+                aria-label="Search tests"
+              />
+              {diarySearch && (
+                <button
+                  type="button"
+                  onClick={() => setDiarySearch('')}
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+              <Search
+                className="daily-diary-search-icon"
+                size={17}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+          <label className="daily-diary-class-filter tests-filter-class">
+            <span>Class</span>
+            <select
+              value={diaryClassFilter}
+              onChange={(event) => {
+                setDiaryClassFilter(event.target.value);
+                setDiarySectionFilter('all');
+              }}
+            >
+              <option value="all">All classes</option>
+              {classes.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="daily-diary-subject-filter tests-filter-subject">
+            <span>Subject</span>
+            <select
+              value={diarySubjectFilter}
+              onChange={(event) => setDiarySubjectFilter(event.target.value)}
+            >
+              <option value="all">All subjects</option>
+              {subjects.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="daily-diary-section-filter tests-filter-section">
+            <span>Section</span>
+            <select
+              value={diarySectionFilter}
+              onChange={(event) => setDiarySectionFilter(event.target.value)}
+            >
+              <option value="all">All sections</option>
+              {sections
+                .filter(
+                  (item) =>
+                    diaryClassFilter === 'all' ||
+                    item.classId === diaryClassFilter,
+                )
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="daily-diary-status-filter tests-filter-status">
+            <span>Status</span>
+            <select
+              value={diaryStatusFilter}
+              onChange={(event) =>
+                setDiaryStatusFilter(
+                  event.target.value as typeof diaryStatusFilter,
+                )
+              }
+            >
+              <option value="all">All statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+          </label>
+          {hasActiveFilters && (
             <button
               className="daily-diary-clear"
               type="button"
@@ -534,15 +743,15 @@ export function HomeworkTestsPage() {
                 setDiarySearch('');
                 setDiaryClassFilter('all');
                 setDiarySubjectFilter('all');
-                setDiaryTypeFilter('all');
+                setDiarySectionFilter('all');
                 setDiaryStatusFilter('all');
                 setDiaryDateFilter('');
               }}
             >
               Clear filters
             </button>
-          </section>
-        </>
+          )}
+        </section>
       )}
 
       {formOpen && canCreate && (
@@ -772,7 +981,7 @@ export function HomeworkTestsPage() {
             <p>
               {isTeacher
                 ? `${filteredDiaryRecords.length} of ${pageRecords.length} diary entries`
-                : `${pageRecords.length} ${pageRecords.length === 1 ? 'record' : 'records'} scheduled`}
+                : `${filteredDiaryRecords.length} of ${pageRecords.length} tests shown`}
             </p>
           </div>
         </div>
@@ -797,123 +1006,120 @@ export function HomeworkTestsPage() {
                 : 'Published work for your assigned classes will appear here.'
             }
           />
-        ) : isTeacher && filteredDiaryRecords.length === 0 ? (
+        ) : filteredDiaryRecords.length === 0 ? (
           <EmptyState
             title="No matching entries"
             description="Try changing your search or filters."
           />
         ) : (
           <div className="homework-record-grid">
-            {(isTeacher ? filteredDiaryRecords : pageRecords).map(
-              (item: HomeworkTestRecord) => (
-                <article className="homework-record-card" key={item.id}>
-                  <div className="homework-record-top">
-                    <span className="homework-record-icon">
-                      {item.type === 'homework' ? (
-                        <BookOpenText size={18} />
-                      ) : (
-                        <ClipboardCheck size={18} />
-                      )}
-                    </span>
-                    <span
-                      className={`homework-status homework-status-${item.status}`}
-                    >
-                      {item.status}
-                    </span>
-                  </div>
-                  <h3>{item.title}</h3>
-                  {isTeacher && (
-                    <span className="homework-record-type">
-                      {item.type === 'class_test'
-                        ? 'Class test'
-                        : 'Homework / Classwork'}
-                    </span>
-                  )}
-                  <p>
-                    {item.instructions ||
-                      'No additional instructions provided.'}
-                  </p>
-                  <div className="homework-record-meta">
-                    <span>
-                      {item.className} · {item.sectionName}
-                    </span>
-                    <span>
-                      {item.subjectName} · {item.academicYearName}
-                    </span>
-                    <span>
-                      {isTeacher ? 'Added by' : 'Created by'}{' '}
-                      {item.createdByName ?? 'School administration'}
-                    </span>
-                    <span>
-                      <CalendarCheck size={13} /> Due {item.dueDate}
-                    </span>
-                    {item.type !== 'homework' &&
-                      item.totalMarks !== undefined && (
-                        <span>Total marks: {item.totalMarks}</span>
-                      )}
-                  </div>
-                  {(isTeacher || canModerate) && (
-                    <div className="homework-record-actions">
-                      {(canModerate || item.createdBy === user?.id) && (
+            {filteredDiaryRecords.map((item: HomeworkTestRecord) => (
+              <article className="homework-record-card" key={item.id}>
+                <div className="homework-record-top">
+                  <span className="homework-record-icon">
+                    {item.type === 'homework' ? (
+                      <BookOpenText size={18} />
+                    ) : (
+                      <ClipboardCheck size={18} />
+                    )}
+                  </span>
+                  <span
+                    className={`homework-status homework-status-${item.status}`}
+                  >
+                    {item.status}
+                  </span>
+                </div>
+                <h3>{item.title}</h3>
+                {isTeacher && (
+                  <span className="homework-record-type">
+                    {item.type === 'class_test'
+                      ? 'Class test'
+                      : 'Homework / Classwork'}
+                  </span>
+                )}
+                <p>
+                  {item.instructions || 'No additional instructions provided.'}
+                </p>
+                <div className="homework-record-meta">
+                  <span>
+                    {item.className} · {item.sectionName}
+                  </span>
+                  <span>
+                    {item.subjectName} · {item.academicYearName}
+                  </span>
+                  <span>
+                    {isTeacher ? 'Added by' : 'Created by'}{' '}
+                    {item.createdByName ?? 'School administration'}
+                  </span>
+                  <span>
+                    <CalendarCheck size={13} /> Due {item.dueDate}
+                  </span>
+                  {item.type !== 'homework' &&
+                    item.totalMarks !== undefined && (
+                      <span>Total marks: {item.totalMarks}</span>
+                    )}
+                </div>
+                {(isTeacher || canModerate) && (
+                  <div className="homework-record-actions">
+                    {(canModerate || item.createdBy === user?.id) && (
+                      <Button
+                        variant="secondary"
+                        disabled={statusMutation.isPending}
+                        onClick={() => beginEdit(item)}
+                      >
+                        <Pencil size={13} /> Edit
+                      </Button>
+                    )}
+                    {(canModerate || item.createdBy === user?.id) &&
+                      item.status === 'draft' && (
                         <Button
                           variant="secondary"
                           disabled={statusMutation.isPending}
-                          onClick={() => beginEdit(item)}
+                          onClick={() =>
+                            statusMutation.mutate({
+                              id: item.id,
+                              status: 'published',
+                            })
+                          }
                         >
-                          <Pencil size={13} /> Edit
+                          Publish
                         </Button>
                       )}
-                      {(canModerate || item.createdBy === user?.id) &&
-                        item.status === 'draft' && (
-                          <Button
-                            variant="secondary"
-                            disabled={statusMutation.isPending}
-                            onClick={() =>
-                              statusMutation.mutate({
-                                id: item.id,
-                                status: 'published',
-                              })
-                            }
-                          >
-                            Publish
-                          </Button>
-                        )}
-                      {(canModerate || item.createdBy === user?.id) &&
-                        item.status === 'published' && (
-                          <Button
-                            variant="quiet"
-                            disabled={statusMutation.isPending}
-                            onClick={() =>
-                              statusMutation.mutate({
-                                id: item.id,
-                                status: 'draft',
-                              })
-                            }
-                          >
-                            Move to draft
-                          </Button>
-                        )}
-                      {(canModerate || item.createdBy === user?.id) && (
+                    {(canModerate || item.createdBy === user?.id) &&
+                      item.status === 'published' && (
                         <Button
                           variant="quiet"
-                          disabled={deleteMutation.isPending}
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                'Delete this homework or test record? This action cannot be undone.',
-                              )
-                            )
-                              deleteMutation.mutate(item.id);
-                          }}
+                          disabled={statusMutation.isPending}
+                          onClick={() =>
+                            statusMutation.mutate({
+                              id: item.id,
+                              status: 'draft',
+                            })
+                          }
                         >
-                          <Trash2 size={13} /> Delete
+                          Move to draft
                         </Button>
                       )}
-                    </div>
-                  )}
-                </article>
-              ),
-            )}
+                    {(canModerate || item.createdBy === user?.id) && (
+                      <Button
+                        variant="quiet"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              'Delete this homework or test record? This action cannot be undone.',
+                            )
+                          )
+                            deleteMutation.mutate(item.id);
+                        }}
+                      >
+                        <Trash2 size={13} /> Delete
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </article>
+            ))}
           </div>
         )}
         {(statusMutation.isError || deleteMutation.isError) && (

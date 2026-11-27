@@ -6,7 +6,20 @@ export type StaffType = 'teacher' | 'other_staff';
 export type InquiryStatus =
   'new' | 'contacted' | 'qualified' | 'converted' | 'closed';
 export type ApplicationStatus =
-  'draft' | 'submitted' | 'in_review' | 'approved' | 'rejected' | 'admitted';
+  | 'draft'
+  | 'submitted'
+  | 'in_review'
+  | 'information_requested'
+  | 'waitlisted'
+  | 'accepted'
+  | 'confirmation_pending'
+  | 'confirmed'
+  | 'enrolled'
+  | 'rejected'
+  | 'withdrawn'
+  // Legacy values remain readable for records created by older versions.
+  | 'approved'
+  | 'admitted';
 export type EnrollmentStatus = 'active' | 'completed' | 'withdrawn';
 
 export interface AddressInput {
@@ -295,6 +308,35 @@ export interface InquiryRecord {
   updatedAt: string;
 }
 
+export interface ApplicationDocumentRecord {
+  id: string;
+  documentType: string;
+  fileId: string;
+  originalName: string;
+  contentType: string;
+  size: number;
+  verificationStatus: 'pending' | 'verified' | 'rejected';
+  reviewNote?: string;
+  uploadedAt: string;
+  verifiedAt?: string;
+}
+
+export interface ApplicationDocumentChecklistItem {
+  documentType: string;
+  label: string;
+  required: boolean;
+  status: 'missing' | 'uploaded' | 'verified' | 'rejected' | 'waived';
+  note?: string;
+  updatedAt: string;
+}
+
+export interface ApplicationStatusHistoryEntry {
+  status: ApplicationStatus;
+  note?: string;
+  changedAt: string;
+  changedByRole?: string;
+}
+
 export interface ApplicationInput {
   inquiryId?: string;
   firstName: string;
@@ -307,6 +349,25 @@ export interface ApplicationInput {
   dateOfBirth?: string;
   guardianName?: string;
   guardianPhone?: string;
+  guardianEmail?: string;
+  guardianRelationship?: GuardianRelationshipType;
+  guardianCnic?: string;
+  fatherName?: string;
+  motherName?: string;
+  preferredName?: string;
+  gender?: string;
+  nationality?: string;
+  previousSchool?: string;
+  address?: AddressInput;
+  academicYearId?: string;
+  classId?: string;
+  sectionId?: string;
+  assignedReviewerId?: string;
+  changedByRole?: string;
+  documentChecklist?: ApplicationDocumentChecklistItem[];
+  confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+  confirmationFeeReference?: string;
+  decisionReason?: string;
   feePlan?: 'Standard' | 'Scholarship' | 'Sibling plan';
   status?: ApplicationStatus;
   notes?: string;
@@ -315,6 +376,7 @@ export interface ApplicationInput {
 export interface ApplicationRecord {
   id: string;
   organizationId: string;
+  applicationNumber?: string;
   campusId?: string;
   inquiryId?: string;
   firstName: string;
@@ -326,6 +388,26 @@ export interface ApplicationRecord {
   dateOfBirth?: string;
   guardianName?: string;
   guardianPhone?: string;
+  guardianEmail?: string;
+  guardianRelationship?: GuardianRelationshipType;
+  guardianCnic?: string;
+  fatherName?: string;
+  motherName?: string;
+  preferredName?: string;
+  gender?: string;
+  nationality?: string;
+  previousSchool?: string;
+  address?: AddressInput;
+  academicYearId?: string;
+  classId?: string;
+  sectionId?: string;
+  assignedReviewerId?: string;
+  documents?: ApplicationDocumentRecord[];
+  documentChecklist?: ApplicationDocumentChecklistItem[];
+  statusHistory?: ApplicationStatusHistoryEntry[];
+  confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+  confirmationFeeReference?: string;
+  confirmedAt?: string;
   feePlan?: 'Standard' | 'Scholarship' | 'Sibling plan';
   status: ApplicationStatus;
   convertedStudentId?: string;

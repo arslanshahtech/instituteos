@@ -35,7 +35,7 @@
 }
 .setup-fixed-types strong {
   font-size: 0.78rem;
-  color: #293d34;
+  color: #0f172a;
 }
 .setup-fixed-types p {
   margin: 0.2rem 0 0;
@@ -46,8 +46,8 @@
   padding: 0.35rem 0.65rem;
   border: 1px solid #e0e9e4;
   border-radius: 30px;
-  background: #f7faf8;
-  color: #3e6656;
+  background: #fafaf9;
+  color: #0a0a0a;
   font-size: 0.68rem;
   font-weight: 650;
 }
@@ -65,7 +65,7 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.8rem 0.9rem;
-  border: 1px solid #e5ebe7;
+  border: 1px solid #e2e8f0;
   border-radius: 11px;
   background: #fff;
   color: #68776e;
@@ -76,13 +76,13 @@
     background 0.15s;
 }
 .setup-stepper > button.current {
-  border-color: #a7d0c2;
-  background: #f3faf6;
-  color: #176b58;
+  border-color: #c7a96b;
+  background: #faf8f3;
+  color: #0a0a0a;
 }
 .setup-stepper > button.completed .setup-step-number {
-  background: #e6f5ed;
-  color: #278158;
+  background: #f5f1e8;
+  color: #8b6a2e;
 }
 .setup-step-number {
   display: grid;
@@ -106,12 +106,12 @@
 }
 .setup-stepper small {
   margin-top: 0.2rem;
-  color: #8a9690;
+  color: #94a3b8;
   font-size: 0.62rem;
 }
 .setup-step-content {
   padding: 1.25rem;
-  border: 1px solid #e5ebe7;
+  border: 1px solid #e2e8f0;
   border-radius: 13px;
   background: #fff;
   box-shadow: 0 4px 18px #263b3210;
@@ -125,21 +125,21 @@
   border-bottom: 1px solid #edf1ee;
 }
 .setup-step-kicker {
-  color: #268270;
+  color: var(--theme-accent, #b8944d);
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
 .setup-step-intro h2 {
   margin: 0.35rem 0 0.25rem;
-  color: #263a31;
+  color: #0f172a;
   font-size: 1.2rem;
   font-weight: 720;
   letter-spacing: -0.02em;
 }
 .setup-step-intro > div:first-child > p {
   margin: 0;
-  color: #78867e;
+  color: #64748b;
   font-size: 0.76rem;
 }
 .setup-step-purpose {
@@ -148,12 +148,12 @@
   background: #f7f9f8;
 }
 .setup-step-purpose strong {
-  color: #42574b;
+  color: #334155;
   font-size: 0.7rem;
 }
 .setup-step-purpose p {
   margin: 0.3rem 0 0;
-  color: #77857d;
+  color: #64748b;
   font-size: 0.68rem;
   line-height: 1.55;
 }
@@ -166,7 +166,7 @@
 .setup-list-card {
   min-width: 0;
   padding: 1rem;
-  border: 1px solid #e9eeeb;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: #fff;
 }
@@ -182,26 +182,26 @@
 }
 .setup-list-title h3 {
   margin: 0;
-  color: #30453a;
+  color: #0f172a;
   font-size: 0.83rem;
   font-weight: 720;
 }
 .setup-list-title span {
   padding: 0.18rem 0.45rem;
   border-radius: 20px;
-  background: #f0f5f2;
-  color: #628072;
+  background: #f5f1e8;
+  color: #8b6a2e;
   font-size: 0.6rem;
 }
 .setup-list-help {
   margin: 0.5rem 0 0;
-  color: #63746a;
+  color: #64748b;
   font-size: 0.7rem;
   line-height: 1.5;
 }
 .setup-list-example {
   margin: 0.25rem 0 0.8rem;
-  color: #929c96;
+  color: #94a3b8;
   font-size: 0.64rem;
   line-height: 1.45;
 }
@@ -221,18 +221,18 @@
   font-size: 0.7rem;
 }
 .setup-add-control input:focus {
-  border-color: #76b7a2;
-  box-shadow: 0 0 0 3px #4a9b7b18;
+  border-color: var(--theme-accent, #b8944d);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 22%, transparent);
 }
 .setup-add-control button {
   display: grid;
   place-items: center;
   width: 35px;
   flex: none;
-  border: 1px solid #dce8e1;
+  border: 1px solid #e8dfcc;
   border-radius: 7px;
-  background: #f3f8f5;
-  color: #24765d;
+  background: #faf8f3;
+  color: #0a0a0a;
   cursor: pointer;
 }
 .setup-add-control button:disabled {
@@ -241,7 +241,7 @@
 }
 .setup-add-control button.setup-cancel-edit {
   background: #fff;
-  color: #8c625f;
+  color: #64748b;
 }
 .setup-suggestions {
   display: grid;
@@ -249,7 +249,7 @@
   margin: 0.7rem 0;
 }
 .setup-suggestions > span {
-  color: #87938b;
+  color: #64748b;
   font-size: 0.61rem;
   font-weight: 650;
 }
@@ -268,7 +268,7 @@
   cursor: pointer;
 }
 .setup-suggestions button:hover {
-  border-color: #a9d0bf;
+  border-color: #c7a96b;
   background: #f5faf7;
 }
 .setup-items-list {
@@ -298,7 +298,7 @@
 }
 .setup-item.is-inactive > span {
   text-decoration: line-through;
-  color: #98a19c;
+  color: #94a3b8;
 }
 .setup-item button {
   display: grid;
@@ -308,16 +308,16 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #819188;
+  color: #64748b;
   cursor: pointer;
 }
 .setup-item button:hover {
-  background: #eaf3ee;
-  color: #26765c;
+  background: #f5f1e8;
+  color: #0a0a0a;
 }
 .setup-empty-hint {
   margin: 0.2rem 0;
-  color: #98a29c;
+  color: #94a3b8;
   font-size: 0.65rem;
   line-height: 1.5;
 }
@@ -398,8 +398,29 @@
 }
 
 /* Staff setup header and built-in staff categories. */
-.staff-setup-page > .workspace-page-heading {
+.staff-setup-page > .page-heading {
+  position: relative;
+  overflow: hidden;
   margin-bottom: 0.1rem;
+  padding: 24px 28px;
+  border: 1px solid #242424;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent) 16%, transparent), transparent 38%),
+    #0a0a0a;
+  box-shadow: 0 12px 30px rgb(10 10 10 / 8%);
+}
+.staff-setup-page > .page-heading .eyebrow {
+  color: var(--theme-accent-strong, #947238);
+}
+.staff-setup-page > .page-heading h1 {
+  color: #fff;
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.staff-setup-page > .page-heading .page-description {
+  color: rgb(255 255 255 / 68%);
 }
 .setup-fixed-types {
   display: grid;
@@ -407,7 +428,7 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.9rem 1rem;
-  border-color: #e4e9e5;
+  border-color: #e2e8f0;
   border-radius: 0.8rem;
   background: #fbfcfb;
 }
@@ -416,13 +437,13 @@
   margin: 0;
 }
 .setup-fixed-types strong {
-  color: #293d34;
+  color: #0f172a;
   font-size: 0.78rem;
 }
 .setup-fixed-types p {
   max-width: 620px;
   margin: 0.22rem 0 0;
-  color: #75827a;
+  color: #64748b;
   font-size: 0.68rem;
   line-height: 1.5;
 }
@@ -431,7 +452,7 @@
   padding: 0.38rem 0.7rem;
   border-color: #dce7e0;
   background: #f3f7f4;
-  color: #3e6656;
+  color: #0a0a0a;
   font-size: 0.68rem;
 }
 .setup-list-title h3 {

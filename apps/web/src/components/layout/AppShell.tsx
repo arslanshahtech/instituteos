@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { LucideIcon } from 'lucide-react';
 import {
-  ArrowUpRight,
   BarChart3,
   ChevronDown,
   BookOpenText,
@@ -17,7 +16,6 @@ import {
   MessageSquare,
   Bell,
   Building2,
-  Plus,
   ReceiptText,
   Search,
   Settings2,
@@ -45,6 +43,16 @@ import { getOrganizationAccessContext } from '../../tenancy/tenancy-api.js';
 import { getOrganizationProfile } from '../../organizations/organizations-api.js';
 import { getTeacherProfile } from '../../attendance/attendance-api.js';
 import { getPortalMe } from '../../pages/portal-api.js';
+import {
+  useOrganizationSettings,
+  useOrganizationTheme,
+} from '../../settings/settings-api.js';
+import {
+  listAcademicClasses,
+  listAcademicSections,
+  listAcademicSubjects,
+  listAcademicYears,
+} from '../../academics/academics-api.js';
 import { getRoleLayout } from '../../layouts/layoutTypes.js';
 import {
   ErrorState,
@@ -62,7 +70,8 @@ interface NavigationItem {
 }
 
 const ADMIN_NAVIGATION_PERMISSIONS: Record<string, readonly string[]> = {
-  Admission: ['admission.read', 'admission.create'],
+  Admissions: ['admission.read'],
+  Applications: ['admission.read'],
   'Enroll Student': ['admission.create'],
   'Promote Students': ['student.update'],
   Students: ['student.read'],
@@ -88,7 +97,6 @@ const ADMIN_NAVIGATION_PERMISSIONS: Record<string, readonly string[]> = {
   Results: ['examination.read'],
   'Events & Holidays': ['examination.read'],
   Finance: ['finance.read'],
-  'Financial Overview': ['finance.read'],
   'Fee Operations': ['finance.read'],
   'Payments & Receipts': ['finance.read'],
   'Expense Management': ['finance.read'],
@@ -203,13 +211,6 @@ function getNavigationItems(
           icon: ClipboardCheck,
           children: [
             {
-              label: 'Classes',
-              to: base + '/attendance',
-              icon: GraduationCap,
-              queryTab: 'classes',
-              end: true,
-            },
-            {
               label: 'Students',
               to: base + '/attendance?tab=students',
               queryTab: 'students',
@@ -240,12 +241,7 @@ function getNavigationItems(
           to: base + '/finance',
           icon: WalletCards,
           children: [
-            {
-              label: 'Financial Overview',
-              to: base + '/finance?tab=overview',
-              queryTab: 'overview',
-              icon: LayoutDashboard,
-            },
+
             {
               label: 'Fee Operations',
               to: base + '/finance?tab=fees',
@@ -317,13 +313,6 @@ function getNavigationItems(
           icon: ClipboardCheck,
           children: [
             {
-              label: 'Classes',
-              to: base + '/attendance',
-              icon: GraduationCap,
-              queryTab: 'classes',
-              end: true,
-            },
-            {
               label: 'Students',
               to: base + '/attendance?tab=students',
               queryTab: 'students',
@@ -364,12 +353,7 @@ function getNavigationItems(
           to: base + '/finance',
           icon: WalletCards,
           children: [
-            {
-              label: 'Financial Overview',
-              to: base + '/finance?tab=overview',
-              queryTab: 'overview',
-              icon: LayoutDashboard,
-            },
+
             {
               label: 'Fee Operations',
               to: base + '/finance?tab=fees',
@@ -434,10 +418,15 @@ function getNavigationItems(
   if (role.key === 'admin') {
     items.push(
       {
-        label: 'Admission',
+        label: 'Admissions',
         to: base + '/admissions',
         icon: UserPlus,
         children: [
+          {
+            label: 'Applications',
+            to: base + '/admissions',
+            icon: ClipboardList,
+          },
           {
             label: 'Enroll Student',
             to: base + '/admissions/enroll',
@@ -494,9 +483,19 @@ function getNavigationItems(
         to: base + '/staff',
         icon: GraduationCap,
         children: [
-          { label: 'Add Staff', to: base + '/staff/new', icon: UserPlus },
+          {
+            label: 'Add Staff',
+            to: base + '/staff/new',
+            icon: UserPlus,
+            end: true,
+          },
           { label: 'All Staff', to: base + '/staff', icon: Users, end: true },
-          { label: 'Staff Setup', to: base + '/staff/setup', icon: Settings2 },
+          {
+            label: 'Staff Setup',
+            to: base + '/staff/setup',
+            icon: Settings2,
+            end: true,
+          },
         ],
       },
       {
@@ -504,13 +503,6 @@ function getNavigationItems(
         to: base + '/attendance',
         icon: ClipboardCheck,
         children: [
-          {
-            label: 'Classes',
-            to: base + '/attendance',
-            icon: GraduationCap,
-            queryTab: 'classes',
-            end: true,
-          },
           {
             label: 'Students',
             to: base + '/attendance?tab=students',
@@ -542,24 +534,6 @@ function getNavigationItems(
         icon: ClipboardList,
         children: [
           {
-            label: 'Overview',
-            to: base + '/examinations?tab=exam-overview',
-            queryTab: 'exam-overview',
-            icon: LayoutDashboard,
-          },
-          {
-            label: 'Exams',
-            to: base + '/examinations?tab=exam-exams',
-            queryTab: 'exam-exams',
-            icon: ClipboardList,
-          },
-          {
-            label: 'Schedule',
-            to: base + '/examinations?tab=exam-schedule',
-            queryTab: 'exam-schedule',
-            icon: CalendarDays,
-          },
-          {
             label: 'Marks',
             to: base + '/examinations?tab=exam-marks',
             queryTab: 'exam-marks',
@@ -583,12 +557,7 @@ function getNavigationItems(
         to: base + '/finance',
         icon: WalletCards,
         children: [
-          {
-            label: 'Financial Overview',
-            to: base + '/finance?tab=overview',
-            queryTab: 'overview',
-            icon: LayoutDashboard,
-          },
+
           {
             label: 'Fee Operations',
             to: base + '/finance?tab=fees',
@@ -675,7 +644,7 @@ function getNavigationItems(
       },
       {
         label: 'Exam',
-        to: base + '/examinations?tab=exam-marks',
+        to: base + '/examinations',
         icon: ClipboardList,
         children: [
           {
@@ -706,12 +675,7 @@ function getNavigationItems(
         to: base + '/finance',
         icon: WalletCards,
         children: [
-          {
-            label: 'Financial Overview',
-            to: base + '/finance?tab=overview',
-            queryTab: 'overview',
-            icon: LayoutDashboard,
-          },
+
           {
             label: 'Fee Operations',
             to: base + '/finance?tab=fees',
@@ -776,14 +740,19 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
+  const globalSearchRef = useRef<HTMLDivElement>(null);
+  const topNavigationRef = useRef<HTMLElement>(null);
   const [quickActionsOpen, setQuickActionsOpen] = useState(false);
   const quickActionsRef = useRef<HTMLDivElement>(null);
-  const [curriculumExpanded, setCurriculumExpanded] = useState(
-    () =>
-      new URLSearchParams(window.location.search)
-        .get('tab')
-        ?.startsWith('curriculum-') ?? false,
-  );
+  const [curriculumExpanded, setCurriculumExpanded] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    return (
+      (window.location.pathname.includes('/academics') &&
+        tab !== 'timetable') ||
+      (tab?.startsWith('curriculum-') ?? false)
+    );
+  });
   const [examExpanded, setExamExpanded] = useState(() =>
     window.location.pathname.includes('/examinations'),
   );
@@ -811,7 +780,10 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
   const location = useLocation();
   useEffect(() => {
     const activeTab = new URLSearchParams(location.search).get('tab');
-    setCurriculumExpanded(activeTab?.startsWith('curriculum-') ?? false);
+    setCurriculumExpanded(
+      (location.pathname.includes('/academics') && activeTab !== 'timetable') ||
+        (activeTab?.startsWith('curriculum-') ?? false),
+    );
     setExamExpanded(location.pathname.includes('/examinations'));
     setAdmissionExpanded(location.pathname.includes('/admissions'));
     setStaffExpanded(/\/staff(?:\/|$)/.test(location.pathname));
@@ -887,6 +859,33 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
     ),
     retry: false,
   });
+  const curriculumCounts = useQuery({
+    queryKey: ['admin-curriculum-navigation-counts', organizationId],
+    queryFn: async () => {
+      const [years, classes, sections, subjects] = await Promise.all([
+        listAcademicYears(organizationId!),
+        listAcademicClasses(organizationId!),
+        listAcademicSections(organizationId!),
+        listAcademicSubjects(organizationId!),
+      ]);
+      return {
+        Sessions: years.items.length,
+        Classes: classes.items.length,
+        Sections: sections.items.length,
+        Subjects: subjects.items.length,
+      };
+    },
+    enabled: Boolean(
+      role.key === 'admin' &&
+      organizationId &&
+      !isDemoPreview &&
+      curriculumExpanded &&
+      location.pathname.includes('/academics') &&
+      organizationAccess.data?.permissions.includes('academics.read'),
+    ),
+    retry: false,
+    staleTime: 60_000,
+  });
   const workspaceOrganization = organizationProfile.data?.organization;
   const workspaceOrganizationName =
     workspaceOrganization?.name || 'Institute workspace';
@@ -909,6 +908,23 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
     authorizedRoleKey &&
     authorizedRoleKey !== role.key,
   );
+  const organizationSettings = useOrganizationSettings(
+    organizationId ?? '',
+    Boolean(organizationId && !isDemoPreview && role.key === 'admin' && organizationAccess.data?.permissions.includes('organization.read')),
+  );
+  const organizationThemeQuery = useOrganizationTheme(
+    organizationId ?? '',
+    Boolean(organizationId && !isDemoPreview && role.key !== 'platform'),
+  );
+  const navigationLayout = organizationSettings.data?.settings.navigation.layout ?? 'sidebar';
+  const organizationTheme =
+    (role.key === 'admin'
+      ? organizationSettings.data?.settings.appearance.theme
+      : organizationThemeQuery.data?.theme) ??
+    organizationThemeQuery.data?.theme ??
+    'obsidian-gold';
+  const [openTopGroup, setOpenTopGroup] = useState<string | null>(null);
+  const [openTopModule, setOpenTopModule] = useState<string | null>(null);
   const items = useMemo(
     () => getNavigationItems(role, navigationOrganizationId, isDemoPreview),
     [role, navigationOrganizationId, isDemoPreview],
@@ -924,9 +940,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
     [items, role.key, organizationId, isDemoPreview, organizationAccess.data],
   );
   const navigationGroups = useMemo(() => {
-    // Teacher and parent workspaces use direct module links without headings.
-    // Admin navigation remains grouped for easier scanning at larger scale.
-    if (role.key === 'teacher' || role.key === 'parent')
+    if (role.key === 'parent' || role.key === 'teacher')
       return [{ label: '', items: visibleItems }];
 
     const sectionFor = (label: string) => {
@@ -951,7 +965,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
           'My classes & students',
           'Family contacts',
           'Staff',
-          'Admission',
+          'Admissions',
           'Your colleges',
         ].includes(label)
       )
@@ -961,8 +975,8 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
         return 'Communication';
       if (['Finance', 'Fees & receipts', 'Concessions'].includes(label))
         return 'Finance';
-      if (label === 'Import & Export' || label === 'Results')
-        return 'Accounting & Reports';
+      if (label === 'Results') return 'Academics';
+      if (label === 'Import & Export') return 'Accounting & Reports';
       if (
         label === 'Organization' ||
         label === 'Settings' ||
@@ -999,87 +1013,13 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
   const homePath = workspaceBasePath(role, navigationOrganizationId);
   const searchResults = useMemo(() => {
     const query = globalQuery.trim().toLowerCase();
-    if (!query) return visibleItems.slice(0, 5);
+    if (!query) return visibleItems.slice(0, 4);
     const normalizedQuery =
       query === 'fees' || query === 'fee' ? 'finance' : query;
     return visibleItems
       .filter((item) => item.label.toLowerCase().includes(normalizedQuery))
       .slice(0, 6);
   }, [globalQuery, visibleItems]);
-  const quickActions = useMemo(() => {
-    const base = homePath;
-    const preview = isDemoPreview;
-    if (role.key === 'admin') {
-      const actions = [
-        {
-          label: 'Add Student',
-          to: base + (preview ? '/students' : '/students/new'),
-          permission: 'student.create',
-        },
-        {
-          label: 'Collect Fee',
-          to: base + '/finance',
-          permission: 'finance.write',
-        },
-        {
-          label: 'Mark Attendance',
-          to: base + '/attendance',
-          permission: 'attendance.write',
-        },
-        {
-          label: 'Generate Report',
-          to: base + '/reports',
-          permission: 'reporting.read',
-        },
-      ];
-      if (preview) return actions;
-      if (!organizationId) return [];
-      const granted = new Set(organizationAccess.data?.permissions ?? []);
-      return actions.filter((action) => granted.has(action.permission));
-    }
-    if (role.key === 'teacher')
-      return [
-        {
-          label: 'My classes & students',
-          to: base + (preview ? '/students' : '/students'),
-        },
-        { label: 'Mark Attendance', to: base + '/attendance' },
-        {
-          label: 'Daily Diary',
-          to: base + (preview ? '/homework' : '/homework-tests'),
-        },
-        { label: 'Examinations & Marks', to: base + '/examinations' },
-        { label: 'Messages', to: base + '/communications' },
-      ];
-    if (role.key === 'accountant')
-      return [
-        { label: 'Collect Fee', to: base + '/finance' },
-        {
-          label: 'Concessions',
-          to: base + '/finance?tab=concessions',
-        },
-        { label: 'Generate Report', to: base + '/reports' },
-      ];
-    if (role.key === 'parent')
-      return [
-        { label: 'View Attendance', to: base + '/attendance' },
-        { label: 'Fees & receipts', to: base + '/fees' },
-        { label: 'Messages', to: base + '/messages' },
-      ];
-    return isDemoPreview
-      ? [
-          { label: 'Attendance', to: base + '/attendance' },
-          { label: 'Results', to: base + '/results' },
-        ]
-      : [];
-  }, [
-    homePath,
-    isDemoPreview,
-    role.key,
-    organizationId,
-    organizationAccess.data,
-  ]);
-
   const changePreviewRole = (
     nextRole: (typeof previewRoleOptions)[number]['key'],
   ) => {
@@ -1115,11 +1055,65 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
   };
 
   useEffect(() => {
+    const updateHeaderScroll = () => setHeaderScrolled(window.scrollY > 12);
+    updateHeaderScroll();
+    window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+    return () => window.removeEventListener('scroll', updateHeaderScroll);
+  }, []);
+
+  useEffect(() => {
     setMobileNavOpen(false);
+    setOpenTopGroup(null);
+    setOpenTopModule(null);
     setAccountMenuOpen(false);
     setQuickActionsOpen(false);
     setSearchOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!openTopGroup) return;
+    const closeTopNavigationOnOutsideClick = (event: PointerEvent) => {
+      if (!topNavigationRef.current?.contains(event.target as Node)) {
+        setOpenTopGroup(null);
+        setOpenTopModule(null);
+      }
+    };
+    const closeTopNavigationOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenTopGroup(null);
+        setOpenTopModule(null);
+      }
+    };
+    document.addEventListener('pointerdown', closeTopNavigationOnOutsideClick);
+    document.addEventListener('keydown', closeTopNavigationOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeTopNavigationOnOutsideClick);
+      document.removeEventListener('keydown', closeTopNavigationOnEscape);
+    };
+  }, [openTopGroup]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const closeSearchOnOutsideClick = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!globalSearchRef.current?.contains(target) && !target.closest('.global-search-backdrop')) {
+        setSearchOpen(false);
+        setGlobalQuery('');
+      }
+    };
+    const closeSearchOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSearchOpen(false);
+        setGlobalQuery('');
+      }
+    };
+    document.addEventListener('pointerdown', closeSearchOnOutsideClick);
+    document.addEventListener('keydown', closeSearchOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeSearchOnOutsideClick);
+      document.removeEventListener('keydown', closeSearchOnEscape);
+    };
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!quickActionsOpen) return;
@@ -1247,7 +1241,8 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
 
   return (
     <div
-      className={`app-frame${isDemoPreview ? ' app-frame-demo-preview' : ''}${isLiveOrganizationWorkspace ? ' app-frame-live-organization' : ''}`}
+      data-theme={organizationId && !isDemoPreview ? organizationTheme : 'obsidian-gold'}
+      className={`app-frame${navigationLayout === 'top' && role.key === 'admin' && organizationId ? ' app-frame-top-navigation' : ''}${role.key === 'admin' ? ' app-frame-admin' : ''}${role.key === 'teacher' ? ' app-frame-teacher' : ''}${role.key === 'parent' ? ' app-frame-parent' : ''}${sidebarCollapsed ? ' app-frame-sidebar-collapsed' : ''}${isDemoPreview ? ' app-frame-demo-preview' : ''}${isLiveOrganizationWorkspace ? ' app-frame-live-organization' : ''}`}
     >
       <a className="skip-link" href="#main-content">
         Skip to content
@@ -1261,7 +1256,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
         type="button"
       />
       <aside
-        className={`sidebar${mobileNavOpen ? ' sidebar-open' : ''}${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}
+        className={`sidebar${mobileNavOpen ? ' sidebar-open' : ''}${sidebarCollapsed ? ' sidebar-collapsed' : ''}${navigationLayout === 'top' && role.key === 'admin' && organizationId ? ' sidebar-navigation-hidden' : ''}`}
       >
         <div className="sidebar-top-row">
           <Link
@@ -1311,13 +1306,17 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
               {group.items.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div className="navigation-item-group" key={item.label}>
+                  <div
+                    className="navigation-item-group"
+                    data-navigation-item={item.label}
+                    key={item.label}
+                  >
                     <div className="navigation-parent-row">
-                      <NavLink
+                      <Link
                         key={item.label}
                         aria-expanded={
                           item.children
-                            ? item.label === 'Admission'
+                            ? item.label === 'Admissions'
                               ? admissionExpanded
                               : item.label === 'Staff'
                                 ? staffExpanded
@@ -1334,45 +1333,100 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                                           : curriculumExpanded
                             : undefined
                         }
-                        className={({ isActive }) => {
+                        className={(() => {
                           const activeTab = new URLSearchParams(
                             location.search,
                           ).get('tab');
+                          const isActive = location.pathname === item.to.split('?')[0];
                           const tabMatches = item.children
                             ? true
                             : item.queryTab
                               ? activeTab === item.queryTab
                               : !activeTab;
-                          const pathMatches = item.children
-                            ? false
-                            : item.queryTab
-                              ? true
-                              : isActive;
-                          return `navigation-link${item.children ? ' navigation-parent-toggle' : ''}${pathMatches && tabMatches ? ' navigation-link-active' : ''}`;
-                        }}
-                        end={item.end}
+                          const pathMatches = !item.children && isActive;
+                          const activeGroup = Boolean(item.children && isActive);
+                          const activeOverview = Boolean(
+                            activeGroup && (!activeTab || activeTab === 'overview'),
+                          );
+                          return `navigation-link${item.children ? ' navigation-parent-toggle' : ''}${pathMatches && tabMatches || activeOverview ? ' navigation-link-active' : ''}${activeGroup ? ' navigation-parent-current' : ''}`;
+                        })()}
                         onClick={
                           item.children
                             ? (event) => {
                                 event.preventDefault();
-                                if (item.label === 'Admission') {
+                                if (item.label === 'Admissions') {
                                   setAdmissionExpanded((expanded) => !expanded);
                                 } else if (item.label === 'Staff') {
                                   setStaffExpanded((expanded) => !expanded);
                                 } else if (item.label === 'Attendance') {
-                                  setAttendanceExpanded(
-                                    (expanded) => !expanded,
-                                  );
+                                  const activeTab = new URLSearchParams(
+                                    location.search,
+                                  ).get('tab');
+                                  if (
+                                    !location.pathname.includes('/attendance') ||
+                                    activeTab !== null
+                                  ) {
+                                    navigate(item.to);
+                                    setAttendanceExpanded(true);
+                                  } else {
+                                    setAttendanceExpanded((expanded) => !expanded);
+                                  }
                                 } else if (item.label === 'Exam') {
-                                  setExamExpanded((expanded) => !expanded);
+                                  const activeTab = new URLSearchParams(
+                                    location.search,
+                                  ).get('tab');
+                                  if (
+                                    !location.pathname.includes('/examinations') ||
+                                    activeTab !== null
+                                  ) {
+                                    navigate(item.to);
+                                    setExamExpanded(true);
+                                  } else {
+                                    setExamExpanded((expanded) => !expanded);
+                                  }
                                 } else if (item.label === 'Finance') {
-                                  setFinanceExpanded((expanded) => !expanded);
+                                  const activeTab = new URLSearchParams(
+                                    location.search,
+                                  ).get('tab');
+                                  if (
+                                    location.pathname !== item.to.split('?')[0] ||
+                                    activeTab !== null
+                                  ) {
+                                    navigate(item.to);
+                                    setFinanceExpanded(true);
+                                  } else {
+                                    setFinanceExpanded((expanded) => !expanded);
+                                  }
                                 } else if (item.label === 'Organization') {
-                                  setOrganizationExpanded(
-                                    (expanded) => !expanded,
-                                  );
+                                  const activeTab = new URLSearchParams(
+                                    location.search,
+                                  ).get('tab');
+                                  if (
+                                    location.pathname !== item.to.split('?')[0] ||
+                                    (activeTab !== null && activeTab !== 'overview')
+                                  ) {
+                                    navigate(item.to);
+                                    setOrganizationExpanded(true);
+                                  } else {
+                                    setOrganizationExpanded((expanded) => !expanded);
+                                  }
                                 } else if (item.label === 'Settings') {
                                   setSettingsExpanded((expanded) => !expanded);
+                                } else if (item.label === 'Curriculum') {
+                                  const activeTab = new URLSearchParams(
+                                    location.search,
+                                  ).get('tab');
+                                  if (
+                                    !location.pathname.includes('/academics') ||
+                                    activeTab === 'timetable'
+                                  ) {
+                                    navigate(item.to);
+                                    setCurriculumExpanded(true);
+                                  } else {
+                                    setCurriculumExpanded(
+                                      (expanded) => !expanded,
+                                    );
+                                  }
                                 } else {
                                   setCurriculumExpanded(
                                     (expanded) => !expanded,
@@ -1393,10 +1447,10 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                             aria-hidden="true"
                           />
                         )}
-                      </NavLink>
+                      </Link>
                     </div>
                     {item.children &&
-                      (item.label === 'Admission'
+                      (item.label === 'Admissions'
                         ? admissionExpanded
                         : item.label === 'Staff'
                           ? staffExpanded
@@ -1414,12 +1468,13 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                       item.children.map((child) => {
                         const ChildIcon = child.icon;
                         return (
-                          <NavLink
+                          <Link
                             key={child.label}
-                            className={({ isActive }) => {
+                            className={(() => {
                               const activeTab = new URLSearchParams(
                                 location.search,
                               ).get('tab');
+                              const isActive = location.pathname === child.to.split('?')[0];
                               const activeFinanceTab = [
                                 'fee-setup',
                                 'create-invoices',
@@ -1429,21 +1484,30 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                                 : activeTab === 'payment-history'
                                   ? 'payments'
                                   : activeTab;
-                              const attendanceTab = activeTab ?? 'classes';
+                              const attendanceTab = activeTab ?? 'overview';
                               const isAttendanceChildActive =
                                 item.label === 'Attendance' &&
                                 isActive &&
-                                attendanceTab === (child.queryTab ?? 'classes');
+                                attendanceTab === (child.queryTab ?? 'overview');
+                              const isStaffChildActive =
+                                item.label === 'Staff' &&
+                                location.pathname === child.to.split('?')[0];
                               const isChildActive =
-                                item.label === 'Attendance'
-                                  ? isAttendanceChildActive
-                                  : isActive &&
-                                    (!child.queryTab ||
-                                      activeFinanceTab === child.queryTab);
+                                item.label === 'Staff'
+                                  ? isStaffChildActive
+                                  : item.label === 'Attendance'
+                                    ? isAttendanceChildActive
+                                    : item.label === 'Exam'
+                                      ? isActive && activeTab === child.queryTab
+                                      : item.label === 'Admissions'
+                                        ? location.pathname === child.to.split('?')[0]
+                                        : isActive &&
+                                          (!child.queryTab ||
+                                            activeFinanceTab === child.queryTab);
                               return `navigation-link navigation-sublink${isChildActive ? ' navigation-sublink-active' : ''}`;
-                            }}
+                            })()}
                             onClick={() => {
-                              if (item.label === 'Admission')
+                              if (item.label === 'Admissions')
                                 setAdmissionExpanded(true);
                               else if (item.label === 'Staff')
                                 setStaffExpanded(true);
@@ -1469,7 +1533,20 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                               aria-hidden="true"
                             />
                             <span>{child.label}</span>
-                          </NavLink>
+                            {item.label === 'Curriculum' &&
+                              curriculumCounts.data && (
+                                <span
+                                  className="navigation-count-badge"
+                                  aria-label={`${curriculumCounts.data[child.label as keyof typeof curriculumCounts.data]} ${child.label.toLowerCase()}`}
+                                >
+                                  {
+                                    curriculumCounts.data[
+                                      child.label as keyof typeof curriculumCounts.data
+                                    ]
+                                  }
+                                </span>
+                              )}
+                          </Link>
                         );
                       })}
                   </div>
@@ -1481,7 +1558,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
       </aside>
 
       <div className="main-column">
-        <header className="topbar">
+        <header className={`topbar${navigationLayout === 'top' && role.key === 'admin' && organizationId ? ' topbar-with-navigation' : ''}${navigationLayout === 'sidebar' && role.key === 'admin' && organizationId && !isDemoPreview ? ' topbar-sidebar-layout' : ''}${headerScrolled && navigationLayout === 'top' && role.key === 'admin' && organizationId ? ' topbar-scrolled' : ''}`}>
           <div className="topbar-leading">
             <button
               aria-controls="main-navigation"
@@ -1520,12 +1597,6 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                     <Building2 size={18} aria-hidden="true" />
                   )}
                 </span>
-                <span className="topbar-org-copy">
-                  <strong>{workspaceOrganizationName}</strong>
-                  <small>
-                    {workspaceOrganization?.shortCode || 'Institute workspace'}
-                  </small>
-                </span>
               </Link>
             ) : (
               <div className="mobile-workspace-identity">
@@ -1535,6 +1606,96 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
             )}
           </div>
 
+          {navigationLayout === 'top' && role.key === 'admin' && organizationId && !isDemoPreview && (
+            <nav ref={topNavigationRef} className="workspace-top-navigation" aria-label="Organization navigation">
+              <NavLink className={({ isActive }) => 'workspace-top-dashboard' + (isActive ? ' is-active' : '')} to={homePath} end>
+                <LayoutDashboard size={16} aria-hidden="true" /> Dashboard
+              </NavLink>
+              {navigationGroups.filter((group) => group.label).map((group) => {
+                const currentTab = new URLSearchParams(location.search).get('tab');
+                const groupActive = group.items.some((item) => {
+                  const itemPath = item.to.split('?')[0];
+                  if (item.children?.length) {
+                    const overviewPath = item.to.split('?')[0];
+                    const overviewActive =
+                      location.pathname === overviewPath && !currentTab;
+                    return overviewActive || item.children.some((child) => {
+                      const childPath = child.to.split('?')[0];
+                      return location.pathname === childPath &&
+                        (child.queryTab ? currentTab === child.queryTab : !currentTab);
+                    });
+                  }
+                  return location.pathname === itemPath &&
+                    (item.queryTab ? currentTab === item.queryTab : !currentTab);
+                });
+                return (
+                <div className="workspace-top-group" key={group.label}>
+                  <button type="button" className={'workspace-top-group-trigger' + (openTopGroup === group.label ? ' is-open' : '') + (groupActive ? ' is-active' : '')} aria-expanded={openTopGroup === group.label} onClick={() => { const overviewItem = group.items.length === 1 && group.items[0].children?.length ? group.items[0] : null; if (overviewItem) navigate(overviewItem.to); setOpenTopGroup((current) => current === group.label ? null : group.label); setOpenTopModule(null); }}>
+                    {group.label}<ChevronDown size={14} aria-hidden="true" />
+                  </button>
+                  {openTopGroup === group.label && (
+                    <div className="workspace-top-group-menu" role="menu" aria-label={group.label + ' modules'}>
+                      {group.items.length === 1 && group.items[0].children?.length ? (
+                        <div className="workspace-top-single-module">
+                          {group.items[0].children.map((child) => (
+                            <Link
+                              role="menuitem"
+                              className={'workspace-top-menu-child workspace-top-single-child' + (location.pathname === child.to.split('?')[0] && (child.queryTab ? currentTab === child.queryTab : !currentTab) ? ' is-active' : '')}
+                              key={child.label}
+                              to={child.to}
+                              onClick={() => { setOpenTopGroup(null); setOpenTopModule(null); }}
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      ) : group.items.map((item) => {
+                        const moduleActive = item.children?.some((child) => {
+                          const childPath = child.to.split('?')[0];
+                          const childTab = child.queryTab;
+                          const currentTab = new URLSearchParams(location.search).get('tab');
+                          const overviewPath = item.to.split('?')[0];
+                          const overviewActive = location.pathname === overviewPath && !currentTab;
+                          return overviewActive || (location.pathname === childPath && (childTab ? currentTab === childTab : !currentTab));
+                        });
+                        return (
+                          <div className="workspace-top-menu-section" key={item.label}>
+                            <div className="workspace-top-module-row">
+                              {item.children?.length ? (
+                                <button
+                                  type="button"
+                                  className={'workspace-top-menu-link workspace-top-module-trigger' + (openTopModule === item.label ? ' is-open' : '') + (moduleActive ? ' is-active' : '')}
+                                  aria-expanded={openTopModule === item.label}
+                                  onClick={() => { navigate(item.to); setOpenTopModule((current) => current === item.label ? null : item.label); }}
+                                >
+                                  <item.icon size={16} aria-hidden="true" />
+                                  <span>{item.label === 'Exam' ? 'Examinations' : item.label === 'Tests' ? 'Homework & Tests' : item.label}</span>
+                                  <ChevronDown className="workspace-top-module-chevron" size={14} aria-hidden="true" />
+                                </button>
+                              ) : (
+                                <Link role="menuitem" className="workspace-top-menu-link" to={item.to} onClick={() => { setOpenTopGroup(null); setOpenTopModule(null); }}>
+                                  <item.icon size={16} aria-hidden="true" />
+                                  <span>{item.label === 'Exam' ? 'Examinations' : item.label === 'Tests' ? 'Homework & Tests' : item.label}</span>
+                                </Link>
+                              )}
+                              {item.children?.length && openTopModule === item.label && (
+                                <div className="workspace-top-submodule-list" role="menu" aria-label={item.label + ' submodules'}>
+                                  {item.children.map((child) => (
+                                    <Link role="menuitem" className={'workspace-top-menu-child' + (location.pathname === child.to.split('?')[0] && (child.queryTab ? currentTab === child.queryTab : !currentTab) ? ' is-active' : '')} key={child.label} to={child.to} onClick={() => { setOpenTopGroup(null); setOpenTopModule(null); }}>{child.label}</Link>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+              })}
+            </nav>
+          )}
           <div className="topbar-actions">
             {isDevelopment && isDemoPreview && (
               <div
@@ -1556,108 +1717,67 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                 ))}
               </div>
             )}
-            <div className="global-search-wrap">
-              <form
-                aria-label="Find a workspace section"
-                className="global-search"
-                onSubmit={(event) => {
+            <div className="global-search-wrap" ref={globalSearchRef}>
+              {navigationLayout === 'top' && role.key === 'admin' && organizationId && !isDemoPreview ? (
+                <>
+                  <button
+                    type="button"
+                    className="topbar-search-trigger"
+                    aria-label="Open workspace search"
+                    aria-haspopup="dialog"
+                    aria-expanded={searchOpen}
+                    title="Search"
+                    onClick={() => setSearchOpen((open) => !open)}
+                  >
+                    <Search size={18} aria-hidden="true" />
+                  </button>
+                  <form
+                    className="topbar-mobile-search"
+                    role="search"
+                    aria-label="Find a workspace section"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (searchResults[0]) {
+                        navigate(searchResults[0].to);
+                        setGlobalQuery('');
+                      }
+                    }}
+                  >
+                    <input
+                      aria-label="Search workspace sections and modules"
+                      autoComplete="off"
+                      onChange={(event) => setGlobalQuery(event.target.value)}
+                      placeholder="Search modules..."
+                      value={globalQuery}
+                    />
+                    <button type="submit" aria-label="Search modules">
+                      <Search size={16} aria-hidden="true" />
+                    </button>
+                  </form>
+
+                </>
+              ) : (
+                <form aria-label="Find a workspace section" className="global-search global-search-expanded" onSubmit={(event) => {
                   event.preventDefault();
                   if (searchResults[0]) {
                     navigate(searchResults[0].to);
-                    setSearchOpen(false);
+                    setGlobalQuery('');
                   }
-                }}
-                role="search"
-              >
-                <Search size={15} aria-hidden="true" />
-                <input
-                  aria-label="Search workspace sections and modules"
-                  autoComplete="off"
-                  onBlur={() =>
-                    window.setTimeout(() => setSearchOpen(false), 120)
-                  }
-                  onChange={(event) => {
-                    setGlobalQuery(event.target.value);
-                    setSearchOpen(true);
-                  }}
-                  onFocus={() => setSearchOpen(true)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Escape') setSearchOpen(false);
-                  }}
-                  placeholder="Search sections and modules..."
-                  value={globalQuery}
-                />
-                <kbd>⌘ K</kbd>
-              </form>
-              {searchOpen && (
-                <div
-                  className="global-search-popover"
-                  role="listbox"
-                  aria-label="Available sections"
-                >
-                  {searchResults.length ? (
-                    searchResults.map((item) => (
-                      <Link
-                        className="global-search-result"
-                        key={item.label}
-                        onClick={() => {
-                          setSearchOpen(false);
-                          setGlobalQuery('');
-                        }}
-                        role="option"
-                        to={item.to}
-                      >
-                        <span>{item.label}</span>
-                        <ArrowUpRight size={13} aria-hidden="true" />
-                      </Link>
-                    ))
-                  ) : (
-                    <p className="global-search-empty">
-                      No matching sections in this workspace.
-                    </p>
+                }} role="search">
+                  <input aria-label="Search workspace sections and modules" autoComplete="off" onChange={(event) => setGlobalQuery(event.target.value)} onKeyDown={(event) => {
+                    if (event.key === 'Escape') setGlobalQuery('');
+                  }} placeholder="Search modules, pages and tools..." value={globalQuery} />
+                  {globalQuery && (
+                    <button type="button" className="global-search-close" aria-label="Clear search" onClick={() => setGlobalQuery('')}>
+                      <X size={14} aria-hidden="true" />
+                    </button>
                   )}
-                  <p className="global-search-hint">
-                    Choose a section to search its records.
-                  </p>
-                </div>
+                  <button className="global-search-submit" type="submit" aria-label="Search modules" title="Search">
+                    <Search size={18} aria-hidden="true" />
+                  </button>
+                </form>
               )}
             </div>
-            {quickActions.length > 0 && (
-              <div className="topbar-quick-actions" ref={quickActionsRef}>
-                <button
-                  aria-label="Open quick actions"
-                  aria-expanded={quickActionsOpen}
-                  className="topbar-add-button"
-                  onClick={() => {
-                    setQuickActionsOpen((open) => !open);
-                    setSearchOpen(false);
-                  }}
-                  type="button"
-                >
-                  <Plus size={18} aria-hidden="true" />
-                </button>
-                {quickActionsOpen && (
-                  <div
-                    className="quick-actions-popover"
-                    role="menu"
-                    aria-label="Quick actions"
-                  >
-                    {quickActions.map((action) => (
-                      <Link
-                        className="quick-action-option"
-                        role="menuitem"
-                        key={action.label}
-                        onClick={() => setQuickActionsOpen(false)}
-                        to={action.to}
-                      >
-                        <Plus size={13} aria-hidden="true" />
-                        {action.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
             {role.key === 'admin' &&
               organizationId &&
               !isDemoPreview &&
@@ -1698,9 +1818,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                 >
                   {(workspaceDisplayName.trim().charAt(0) || 'U').toUpperCase()}
                 </span>
-                <span className="current-user-name topbar-user-name">
-                  {workspaceDisplayName}
-                </span>
+                <span className="topbar-user-name">{workspaceDisplayName}</span>
                 <ChevronDown size={14} aria-hidden="true" />
               </button>
               {accountMenuOpen && (
@@ -1735,6 +1853,78 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
             </span>
           )}
         </header>
+        {searchOpen && (
+
+                    <div
+                      id="workspace-global-search-backdrop"
+                      className="global-search-backdrop"
+                      onMouseDown={() => setSearchOpen(false)}
+                      role="presentation"
+                    >
+                      <section
+                        className="global-search-popover"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Search workspace"
+                        onMouseDown={(event) => event.stopPropagation()}
+                      >
+                        <div className="global-search-dialog-heading">
+                          <div>
+                            <strong>Search workspace</strong>
+                            <span>Find modules, pages and tools</span>
+                          </div>
+                          <button type="button" aria-label="Close search" onClick={() => setSearchOpen(false)}>
+                            <X size={18} aria-hidden="true" />
+                          </button>
+                        </div>
+                        <form className="global-search global-search-expanded" role="search" aria-label="Find a workspace section" onSubmit={(event) => {
+                          event.preventDefault();
+                          if (searchResults[0]) {
+                            navigate(searchResults[0].to);
+                            setGlobalQuery('');
+                            setSearchOpen(false);
+                          }
+                        }}>
+                          <input
+                            id="workspace-global-search-input"
+                            aria-label="Search workspace sections and modules"
+                            autoComplete="off"
+                            autoFocus
+                            onChange={(event) => setGlobalQuery(event.target.value)}
+                            onKeyDown={(event) => { if (event.key === 'Escape') setSearchOpen(false); }}
+                            placeholder="Search modules, pages and tools..."
+                            value={globalQuery}
+                          />
+                          {globalQuery && (
+                            <button type="button" className="global-search-close" aria-label="Clear search" onClick={() => setGlobalQuery('')}>
+                              <X size={14} aria-hidden="true" />
+                            </button>
+                          )}
+                          <button className="global-search-submit" type="submit" aria-label="Search modules" title="Search">
+                            <Search size={18} aria-hidden="true" />
+                          </button>
+                        </form>
+                        <div className="global-search-results">
+                          {searchResults.length ? searchResults.map((result) => (
+                            <Link
+                              className="global-search-result"
+                              key={result.label}
+                              to={result.to}
+                              onClick={() => { setSearchOpen(false); setGlobalQuery(''); }}
+                            >
+                              <span>{result.label}</span>
+                              <ChevronDown size={13} aria-hidden="true" />
+                            </Link>
+                          )) : (
+                            <p className="global-search-empty">No matching modules found.</p>
+                          )}
+                        </div>
+                        <p className="global-search-hint">Search pages and modules in this workspace</p>
+                      </section>
+                    </div>
+
+        )}
+
 
         <main className="main-content" id="main-content" tabIndex={-1}>
           <Outlet context={{ role }} />

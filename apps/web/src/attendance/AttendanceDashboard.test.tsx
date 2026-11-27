@@ -19,7 +19,7 @@ vi.mock('./AttendanceClassesOverview.js', () => ({
     onDateChange: (date: string) => void;
   }) => (
     <div>
-      <h2>Class attendance overview</h2>
+      <h2>Attendance overview</h2>
       <span>Grade 8</span>
       <span data-testid="overview-sections">
         {sections
@@ -224,7 +224,7 @@ function renderAttendance(openStudents = true) {
 }
 
 describe('AttendanceDashboard permissions', () => {
-  it('opens on the Classes overview and opens a class register', async () => {
+  it('opens on the Attendance overview and opens a class register', async () => {
     accessState.role = 'organization_admin';
     accessState.permissions = [
       'attendance.read',
@@ -234,7 +234,7 @@ describe('AttendanceDashboard permissions', () => {
     renderAttendance(false);
 
     expect(
-      await screen.findByRole('heading', { name: 'Class attendance overview' }),
+      await screen.findByRole('heading', { name: 'Attendance overview' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Grade 8')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mark Attendance' }));

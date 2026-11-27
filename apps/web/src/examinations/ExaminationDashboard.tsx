@@ -33,7 +33,10 @@ import type {
   ExamSchedule,
   GradeBreakdown,
 } from './examinations-api.js';
-import { WorkspacePageHeading } from '../components/ui/WorkspacePrimitives.js';
+import {
+  WorkspaceMetricCard,
+  WorkspacePageHeading,
+} from '../components/ui/WorkspacePrimitives.js';
 import {
   useDeleteExam,
   useDeleteExamSchedule,
@@ -225,12 +228,7 @@ export function ExaminationDashboard() {
   // The URL is the single source of truth for the active sub-module. Keeping
   // a second local tab state caused a render -> effect -> URL -> render cycle
   // whenever a sidebar item was selected, which looked like screen flicker.
-  const tab: Tab =
-    isTeacher &&
-    requestedTab !== 'Marks sheet' &&
-    requestedTab !== 'Student report'
-      ? 'Marks sheet'
-      : requestedTab;
+  const tab: Tab = requestedTab;
   function setTab(nextTab: Tab) {
     const nextQueryTab = examQueryByTab[nextTab];
     if (!nextQueryTab || searchParams.get('tab') === nextQueryTab) return;
@@ -668,12 +666,6 @@ export function ExaminationDashboard() {
     );
   }
 
-  function openStudentReport(studentId: string) {
-    setReportStudentId(studentId);
-    setReportExamId(examId);
-    setTab('Student report');
-  }
-
   if (access.isLoading)
     return <LoadingState message="Checking exam access..." />;
   if (access.error)
@@ -727,16 +719,28 @@ export function ExaminationDashboard() {
           description="Exams and student results."
           aside={
             canManageExams ? (
-              <Button
-                type="button"
-                onClick={() => {
-                  setExamEditId('');
-                  examForm.reset();
-                  setTab('Exams');
-                }}
-              >
-                + Create exam
-              </Button>
+              <div className="examinations-overview-actions">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setScheduleEditId('');
+                    setTab('Schedules');
+                  }}
+                >
+                  Schedule
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setExamEditId('');
+                    examForm.reset();
+                    setTab('Exams');
+                  }}
+                >
+                  Add New Exam
+                </Button>
+              </div>
             ) : undefined
           }
         />
@@ -775,18 +779,16 @@ export function ExaminationDashboard() {
                   ? 'Schedule'
                   : tab === 'Marks sheet'
                     ? 'Marks sheet'
-                    : 'Student results'}
+                    : 'Results'}
             </h1>
-            {tab === 'Marks sheet' && isTeacher && (
+            {tab === 'Marks sheet' && (
               <p className="examinations-subpage-description">
-                Select your assigned assessment, then enter marks for each
-                student.
+                Enter and review student marks for the selected assessment.
               </p>
             )}
             {tab === 'Student report' && (
               <p className="examinations-subpage-description">
-                Review a student’s subject-wise performance and assessment
-                status.
+                View a student’s published results and subject performance.
               </p>
             )}
           </div>
@@ -803,45 +805,41 @@ export function ExaminationDashboard() {
         </div>
       )}
 
-      {tab === 'Overview' && canManageExams && (
+      {tab === 'Overview' && (canManageExams || isTeacher) && (
         <section className="examinations-overview">
-          <div className="examinations-stats-grid" aria-label="Exam summary">
-            <article className="examinations-stat-card">
-              <span className="examinations-stat-icon">
-                <FileText size={19} />
-              </span>
-              <span className="examinations-stat-copy">
-                <strong>{exams.length}</strong>
-                <small>Total exams</small>
-              </span>
-            </article>
-            <article className="examinations-stat-card">
-              <span className="examinations-stat-icon">
-                <CalendarDays size={19} />
-              </span>
-              <span className="examinations-stat-copy">
-                <strong>{scheduledExamCount}</strong>
-                <small>Scheduled</small>
-              </span>
-            </article>
-            <article className="examinations-stat-card">
-              <span className="examinations-stat-icon">
-                <CheckCircle2 size={19} />
-              </span>
-              <span className="examinations-stat-copy">
-                <strong>{completedExamCount}</strong>
-                <small>Completed</small>
-              </span>
-            </article>
-            <article className="examinations-stat-card">
-              <span className="examinations-stat-icon">
-                <Award size={19} />
-              </span>
-              <span className="examinations-stat-copy">
-                <strong>{publishedExamCount}</strong>
-                <small>Results published</small>
-              </span>
-            </article>
+          <div className="workspace-metric-grid" aria-label="Exam summary">
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Total exams',
+                value: String(exams.length),
+                detail: 'created in this organization',
+                icon: FileText,
+              }}
+            />
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Scheduled',
+                value: String(scheduledExamCount),
+                detail: 'upcoming and awaiting results',
+                icon: CalendarDays,
+              }}
+            />
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Completed',
+                value: String(completedExamCount),
+                detail: 'exam window has ended',
+                icon: CheckCircle2,
+              }}
+            />
+            <WorkspaceMetricCard
+              metric={{
+                label: 'Results published',
+                value: String(publishedExamCount),
+                detail: 'available to students',
+                icon: Award,
+              }}
+            />
           </div>
 
           <div className="examinations-overview-panels">
@@ -1759,8 +1757,7 @@ export function ExaminationDashboard() {
                 <strong>Choose an assessment</strong>
               </div>
               <p>
-                Start with the exam, then narrow down to the scheduled class and
-                subject.
+                Select the exam, class, section and subject to enter marks.
               </p>
             </div>
             <div className="examinations-filters examinations-mark-filters">
@@ -2112,13 +2109,6 @@ export function ExaminationDashboard() {
                           }
                         />
                       </label>
-                      <Button
-                        type="button"
-                        variant="quiet"
-                        onClick={() => openStudentReport(student.id)}
-                      >
-                        View report
-                      </Button>
                     </article>
                   );
                 })}
@@ -2426,8 +2416,7 @@ export function ExaminationDashboard() {
                 <strong>Choose a result to review</strong>
               </div>
               <p>
-                Select an exam, class, section and student. The report includes
-                every scheduled subject for that student.
+                Select an exam, class, section and student to view their result.
               </p>
             </div>
             <div className="examinations-report-select examinations-report-filters">
@@ -2559,8 +2548,8 @@ export function ExaminationDashboard() {
           )}
           {!report.isFetching && !report.error && !report.data && (
             <EmptyState
-              title="Choose a student report"
-              description="Select an exam, then choose a student from its currently selected class roster. You can also open a report directly from the marks sheet."
+              title="No result selected"
+              description="Select a student to view their subject-wise results."
             />
           )}
           {report.data?.report && (

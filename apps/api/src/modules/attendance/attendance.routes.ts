@@ -22,6 +22,7 @@ import { MongoAttendanceRepository } from './attendance.repository.js';
 import { AttendanceService } from './attendance.service.js';
 import { StaffMemberModel } from '../people/people.model.js';
 import { AuditLogModel } from '../audit/audit.model.js';
+import { OrganizationSettingsModel } from '../settings/settings.model.js';
 import { AttendanceSettingsModel } from './attendance-settings.model.js';
 import type {
   AttendanceContext,
@@ -196,11 +197,8 @@ export function createAttendanceRouter(
   const protectAttendanceSettings = [
     authenticate,
     resolveOrganization,
-    requireOrganizationRole(['organization_owner', 'organization_admin']),
-    requireOrganizationMethodPermission(
-      'organization.read',
-      'organization.update',
-    ),
+    requireOrganizationRole(staffAttendanceManagers),
+    requireOrganizationMethodPermission('attendance.read', 'attendance.write'),
   ] as const;
 
   router.get(
@@ -213,6 +211,105 @@ export function createAttendanceRouter(
       );
       const settings = await loadAttendanceSettings(organizationId);
       response.status(200).json({ policy: settings });
+    }),
+  );
+
+  router.get(
+    base + '/attendance/teacher-self-policy',
+    ...protectAttendanceSettings,
+    asyncHandler(async (_request, response) => {
+      const context = organizationContext(response);
+      const organizationId = new mongoose.Types.ObjectId(context.organizationId);
+      const settings = await OrganizationSettingsModel.findOne({ organizationId })
+        .select({ teacherSelfAttendance: 1 })
+        .lean();
+      const policy = settings?.teacherSelfAttendance as
+        | {
+            viewOwnAttendance?: boolean;
+            selfMarkingEnabled?: boolean;
+            allowedStatuses?: StaffAttendanceStatus[];
+          }
+        | undefined;
+      response.status(200).json({
+        policy: {
+          viewOwnAttendance: policy?.viewOwnAttendance ?? true,
+          selfMarkingEnabled: policy?.selfMarkingEnabled ?? false,
+          allowedStatuses: policy?.allowedStatuses?.length
+            ? policy.allowedStatuses
+            : ['present'],
+        },
+      });
+    }),
+  );
+
+  router.patch(
+    base + '/attendance/teacher-self-policy',
+    ...protectAttendanceSettings,
+    csrfProtection,
+    asyncHandler(async (request, response) => {
+      const context = organizationContext(response);
+      const body = bodyObject(request.body);
+      const allowedFields = [
+        'viewOwnAttendance',
+        'selfMarkingEnabled',
+        'allowedStatuses',
+      ];
+      if (
+        Object.keys(body).length !== allowedFields.length ||
+        Object.keys(body).some((key) => !allowedFields.includes(key))
+      ) {
+        throw new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Teacher attendance policy contains unsupported or missing fields.',
+        );
+      }
+      if (
+        typeof body.viewOwnAttendance !== 'boolean' ||
+        typeof body.selfMarkingEnabled !== 'boolean'
+      ) {
+        throw new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Select valid teacher attendance access options.',
+        );
+      }
+      const validStatuses: StaffAttendanceStatus[] = [
+        'present',
+        'absent',
+        'half-day',
+        'on-leave',
+      ];
+      if (
+        !Array.isArray(body.allowedStatuses) ||
+        body.allowedStatuses.length === 0 ||
+        body.allowedStatuses.some(
+          (status) =>
+            typeof status !== 'string' ||
+            !validStatuses.includes(status as StaffAttendanceStatus),
+        )
+      ) {
+        throw new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Select at least one valid self-attendance status.',
+        );
+      }
+      const policy = {
+        viewOwnAttendance: body.viewOwnAttendance,
+        selfMarkingEnabled: body.selfMarkingEnabled,
+        allowedStatuses: body.allowedStatuses as StaffAttendanceStatus[],
+      };
+      const organizationId = new mongoose.Types.ObjectId(context.organizationId);
+      await OrganizationSettingsModel.findOneAndUpdate(
+        { organizationId },
+        {
+          $set: { teacherSelfAttendance: policy },
+          $setOnInsert: { organizationId },
+        },
+        { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true },
+      );
+      response.status(200).json({ policy });
     }),
   );
 

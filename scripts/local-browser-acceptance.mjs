@@ -270,9 +270,9 @@ async function login(account) {
     await waitFor(
       () =>
         evaluate(
-          `document.querySelector('main.main-content')?.innerText.includes(${JSON.stringify(expectedTeacherName)}) || document.querySelector('main')?.innerText.includes(${JSON.stringify(expectedTeacherName)})`,
+          `document.querySelector('.topbar-user-name')?.innerText.trim() === ${JSON.stringify(expectedTeacherName)}`,
         ),
-      'updated Staff profile name in Teacher dashboard',
+      'updated Staff profile name in Teacher account header',
       30000,
     );
     workspace.user = await evaluate(
@@ -442,11 +442,11 @@ async function login(account) {
     );
   }
 
-  // Return to this account's own route and sign out using the actual UI button.
+  // Return to this account's own route and open the real account menu.
   await navigate(`${baseUrl}${account.expectedPath}${orgId}`);
   await waitFor(
-    () => evaluate('Boolean(document.querySelector("button.sign-out-button"))'),
-    `${account.role} sign-out control`,
+    () => evaluate('Boolean(document.querySelector("button.account-menu-trigger"))'),
+    `${account.role} account menu trigger`,
   );
 
   let multiTabSessionCheck = null;
@@ -481,9 +481,20 @@ async function login(account) {
     multiTabSessionCheck = { secondTabSessionBeforeLogout: true };
   }
   await evaluate(`(() => {
-    const button = [...document.querySelectorAll('button.sign-out-button')]
-      .find((item) => item.getClientRects().length > 0);
-    if (!button) throw new Error('Visible sign-out button not found.');
+    const trigger = document.querySelector('button.account-menu-trigger');
+    if (!trigger) throw new Error('Account menu trigger not found.');
+    trigger.click();
+    return true;
+  })()`);
+  await waitFor(
+    () => evaluate(`Boolean([...document.querySelectorAll('.account-menu-popover button[role="menuitem"]')]
+      .find((item) => item.innerText.trim() === 'Sign out'))`),
+    `${account.role} sign-out menu item`,
+  );
+  await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.account-menu-popover button[role="menuitem"]')]
+      .find((item) => item.innerText.trim() === 'Sign out');
+    if (!button) throw new Error('Sign-out menu item not found.');
     button.click();
     return true;
   })()`);

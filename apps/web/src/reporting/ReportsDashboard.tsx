@@ -4,10 +4,11 @@ import {
   Download,
   FileText,
   Users,
+  UploadCloud,
   WalletCards,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { listAcademicCampuses } from '../academics/academics-api.js';
 import { Button } from '../components/ui/Button.js';
 import { Dialog } from '../components/ui/Dialog.js';
@@ -87,6 +88,7 @@ function formatDate(value: string) {
 
 export function ReportsDashboard() {
   const { organizationId = '' } = useParams();
+  const location = useLocation();
   const access = useOrganizationAccess(organizationId);
   const canReadReports =
     access.data?.permissions.includes('reporting.read') ?? false;
@@ -109,6 +111,10 @@ export function ReportsDashboard() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [previewType, setPreviewType] = useState<ReportType | null>(null);
+  const [activeTab, setActiveTab] = useState<'exports' | 'imports' | 'history'>(() =>
+    (location.state as { activeTab?: 'exports' | 'imports' | 'history' } | null)?.activeTab ?? 'exports',
+  );
+  const [historyDirection, setHistoryDirection] = useState<'all' | 'import' | 'export'>('all');
   const getFiltersForReport = (type: ReportType) => ({
     ...(campusFilter ? { campusId: campusFilter } : {}),
     ...(dateFilterableReportTypes.has(type) && dateFrom ? { dateFrom } : {}),
@@ -258,10 +264,22 @@ export function ReportsDashboard() {
     <div className="reporting-page reference-live-module">
       <WorkspacePageHeading
         className="reporting-header"
-        eyebrow="Organization"
+        eyebrow=""
         title="Import & Export"
-        description="Import records and export reports."
+        description="Export operational reports, import verified records, and review every transfer in one workspace."
       />
+
+      <nav className="reporting-workspace-tabs" aria-label="Data management sections" role="tablist">
+        <button type="button" role="tab" aria-selected={activeTab === 'exports'} className={activeTab === 'exports' ? 'is-active' : ''} onClick={() => setActiveTab('exports')}>
+          <Download size={15} aria-hidden="true" /> Export data
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'imports'} className={activeTab === 'imports' ? 'is-active' : ''} onClick={() => setActiveTab('imports')}>
+          <UploadCloud size={15} aria-hidden="true" /> Import data
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'history'} className={activeTab === 'history' ? 'is-active' : ''} onClick={() => setActiveTab('history')}>
+          <FileText size={15} aria-hidden="true" /> Transfer history
+        </button>
+      </nav>
 
       {campuses.error && (
         <ErrorState
@@ -271,12 +289,19 @@ export function ReportsDashboard() {
         />
       )}
 
+      {activeTab === 'exports' && <>
       <section
         aria-label="Quick export reports"
         className="reporting-shortcuts-section"
+        role="tabpanel"
       >
         <div className="reporting-section-heading">
-          <h2>Export reports</h2>
+          <div>
+            <p className="section-kicker">Ready-to-use reports</p>
+            <h2>Frequently used exports</h2>
+            <p className="reporting-section-description">Download clean, permission-scoped records for everyday administration.</p>
+          </div>
+          <span className="reporting-builder-count">{availableReportOptions.length} report types</span>
         </div>
         <div className="reporting-shortcuts-grid">
           {shortcutCards.map((card) => {
@@ -459,15 +484,20 @@ export function ReportsDashboard() {
         </div>
       </section>
 
-      <section
+      </>}
+
+      {activeTab === 'imports' && <section
         className="reporting-import-section"
         aria-labelledby="report-import-title"
+        role="tabpanel"
       >
         <div className="reporting-section-heading">
           <div>
-            <h2 id="report-import-title">Import</h2>
+            <p className="section-kicker">Bring your records into InstituteOS</p>
+            <h2 id="report-import-title">Available imports</h2>
+            <p className="reporting-section-description">Use the guided import flow to map columns, validate records and review errors before saving.</p>
           </div>
-          <span className="reporting-scope-label">CSV / Excel templates</span>
+          <span className="reporting-builder-count">CSV / Excel</span>
         </div>
         <div className="reporting-import-grid">
           {access.data.permissions.includes('student.create') && (
@@ -482,6 +512,7 @@ export function ReportsDashboard() {
               <Link
                 className="button button-secondary"
                 to={`/admin/organizations/${encodeURIComponent(organizationId)}/students/import`}
+                state={{ fromImportExport: true }}
               >
                 Import students
               </Link>
@@ -499,6 +530,7 @@ export function ReportsDashboard() {
               <Link
                 className="button button-secondary"
                 to={`/admin/organizations/${encodeURIComponent(organizationId)}/staff/import`}
+                state={{ fromImportExport: true }}
               >
                 Import staff
               </Link>
@@ -518,29 +550,46 @@ export function ReportsDashboard() {
                 <Link
                   className="button button-secondary"
                   to={`/admin/organizations/${encodeURIComponent(organizationId)}/academics/import`}
+                  state={{ fromImportExport: true }}
                 >
                   Import academics
                 </Link>
               </article>
             )}
         </div>
-      </section>
+        <div className="reporting-import-guidance">
+          <strong>Import safely</strong>
+          <span>Download a template in the import wizard, map your columns, inspect row-level validation results, and confirm only after reviewing the import summary.</span>
+        </div>
+      </section>}
 
-      <section
+      {activeTab === 'history' && <section
         className="reporting-history"
         aria-labelledby="reporting-history-title"
+        role="tabpanel"
       >
-        <div className="reporting-section-heading">
+        <div className="reporting-section-heading reporting-history-heading">
           <div>
-            <h2 id="reporting-history-title">Import & Export History</h2>
+            <p className="section-kicker">Recent file activity</p>
+            <h2 id="reporting-history-title">Transfer history</h2>
+            <p className="reporting-section-description">Track exported files, imported rows, and any records that need attention.</p>
           </div>
+          <div className="reporting-history-tools">
+            <div className="reporting-history-filters" aria-label="Filter transfer history">
+              {(['all', 'import', 'export'] as const).map((direction) => (
+                <button key={direction} type="button" className={historyDirection === direction ? 'is-active' : ''} aria-pressed={historyDirection === direction} onClick={() => setHistoryDirection(direction)}>
+                  {direction === 'all' ? 'All activity' : direction === 'import' ? 'Imports' : 'Exports'}
+                </button>
+              ))}
+            </div>
           <Button
             variant="secondary"
             onClick={() => void transferHistory.refetch()}
             disabled={transferHistory.isFetching}
           >
-            {transferHistory.isFetching ? 'Refreshing…' : 'Refresh history'}
+            {transferHistory.isFetching ? 'Refreshing…' : 'Refresh'}
           </Button>
+          </div>
         </div>
         {transferHistory.isPending ? (
           <LoadingState message="Loading transfer history…" />
@@ -550,10 +599,10 @@ export function ReportsDashboard() {
             description={apiMessage(transferHistory.error)}
             onRetry={() => void transferHistory.refetch()}
           />
-        ) : transferHistory.data.items.length === 0 ? (
+        ) : transferHistory.data.items.filter((item) => historyDirection === 'all' || item.direction === historyDirection).length === 0 ? (
           <EmptyState
-            title="No import or export history yet"
-            description="Review imported and exported files and their results."
+            title={transferHistory.data.items.length === 0 ? 'No transfer activity yet' : 'No matching transfers'}
+            description={transferHistory.data.items.length === 0 ? 'Completed imports and exports will appear here with record counts and outcomes.' : 'Choose another activity filter to see the available transfer records.'}
           />
         ) : (
           <div className="table-container reporting-history-table">
@@ -569,7 +618,7 @@ export function ReportsDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {transferHistory.data.items.map((item) => (
+                {transferHistory.data.items.filter((item) => historyDirection === 'all' || item.direction === historyDirection).map((item) => (
                   <tr key={item.id}>
                     <td data-label="Transfer">
                       <div className="reporting-history-transfer">
@@ -610,7 +659,7 @@ export function ReportsDashboard() {
             </table>
           </div>
         )}
-      </section>
+      </section>}
 
       <Dialog
         open={previewType !== null}

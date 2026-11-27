@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '../api/client.js';
 import { DataTable } from '../components/ui/DataTable.js';
@@ -12,6 +12,8 @@ import {
 } from '../components/ui/States.js';
 import { useToast } from '../components/ui/ToastProvider.js';
 import { getCampuses } from '../organizations/organizations-api.js';
+import { listAcademicClasses, listAcademicSections, listAcademicYears } from '../academics/academics-api.js';
+import type { AcademicClass, AcademicSection, AcademicYear } from '../academics/academics-api.js';
 import type { Campus } from '../organizations/organizations-api.js';
 import { getOrganizationAccessContext } from '../tenancy/tenancy-api.js';
 import type { OrganizationAccessContext } from '../tenancy/tenancy-api.js';
@@ -23,6 +25,7 @@ import {
   useUpdateInquiryStatus,
 } from './admissions-queries.js';
 import type { ApplicationStatus, InquiryStatus } from './admissions-api.js';
+import { uploadApplicationDocument } from './admissions-api.js';
 import type { ApplicationRecord, InquiryRecord } from './admissions-api.js';
 import { ApplicationForm, InquiryForm } from './AdmissionsForms.js';
 import { WorkspacePageHeading } from '../components/ui/WorkspacePrimitives.js';
@@ -43,11 +46,16 @@ const applicationStatuses: { value: ApplicationStatus | ''; label: string }[] =
   [
     { value: '', label: 'All application statuses' },
     { value: 'draft', label: 'Draft' },
-    { value: 'submitted', label: 'Pending' },
+    { value: 'submitted', label: 'Pending review' },
     { value: 'in_review', label: 'Under review' },
-    { value: 'approved', label: 'Approved' },
+    { value: 'information_requested', label: 'Information requested' },
+    { value: 'waitlisted', label: 'Waitlisted' },
+    { value: 'accepted', label: 'Accepted' },
+    { value: 'confirmation_pending', label: 'Confirmation pending' },
+    { value: 'confirmed', label: 'Confirmed' },
+    { value: 'enrolled', label: 'Enrolled' },
     { value: 'rejected', label: 'Rejected' },
-    { value: 'admitted', label: 'Admitted' },
+    { value: 'withdrawn', label: 'Withdrawn' },
   ];
 
 function apiMessage(error: unknown): string {
@@ -134,11 +142,18 @@ function statusLabel(status: string) {
     converted: 'Converted',
     closed: 'Closed',
     draft: 'Draft',
-    submitted: 'Pending',
+    submitted: 'Pending review',
     in_review: 'Under review',
-    approved: 'Approved',
+    information_requested: 'Information requested',
+    waitlisted: 'Waitlisted',
+    accepted: 'Accepted',
+    confirmation_pending: 'Confirmation pending',
+    confirmed: 'Confirmed',
+    enrolled: 'Enrolled',
     rejected: 'Rejected',
-    admitted: 'Admitted',
+    withdrawn: 'Withdrawn',
+    approved: 'Legacy approved',
+    admitted: 'Legacy admitted',
   };
   return labels[status] ?? status;
 }
@@ -243,57 +258,72 @@ function InquiryTable({
 function ApplicationTable({
   rows,
   organizationId,
-  campuses,
 }: {
   rows: ApplicationRecord[];
   organizationId: string;
-  campuses: Campus[];
 }) {
-  if (rows.length === 0) {
-    return (
-      <EmptyState
-        title="No recent applications"
-        description="New applications submitted for approval will appear here."
-      />
-    );
-  }
-
   return (
-    <div
-      className="admissions-application-list"
-      aria-label="Recent applications"
-    >
-      {rows.map((row) => (
-        <article className="admissions-application-row" key={row.id}>
-          <span className="admissions-application-avatar" aria-hidden="true">
-            {`${row.firstName.charAt(0)}${row.lastName.charAt(0)}`.toUpperCase()}
-          </span>
-          <div className="admissions-application-copy">
-            <strong>
-              {row.firstName} {row.lastName}
-            </strong>
-            <small>
-              {row.program || 'Class not specified'} ·{' '}
-              {campusName(row.campusId, campuses)}
-            </small>
-            <small>
-              Applied {new Date(row.createdAt).toLocaleDateString()}
-            </small>
-          </div>
-          <span
-            className={`reference-status ${row.status === 'approved' || row.status === 'admitted' ? 'reference-status-approved' : 'reference-status-pending'}`}
-          >
-            {statusLabel(row.status)}
-          </span>
-          <Link
-            aria-label={`Review ${row.firstName} ${row.lastName} application`}
-            className="reference-outline-button"
-            to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/${encodeURIComponent(row.id)}`}
-          >
-            Review
-          </Link>
-        </article>
-      ))}
+    <div className="admissions-application-table">
+      <DataTable
+        caption="Admission applications"
+        wrapperClassName="admissions-register-table"
+        columns={[
+          {
+            header: 'Applicant',
+            render: (row) => (
+              <Link
+                aria-label={`Open ${row.firstName} ${row.lastName} application`}
+                className="admissions-register-applicant"
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/${encodeURIComponent(row.id)}`}
+              >
+                <span className="admissions-application-avatar" aria-hidden="true">
+                  {`${row.firstName.charAt(0)}${row.lastName.charAt(0)}`.toUpperCase()}
+                </span>
+                <span>
+                  <strong>{row.firstName} {row.lastName}</strong>
+                  <small>{row.fatherName ? `Father: ${row.fatherName}` : 'Father name not provided'}</small>
+                </span>
+              </Link>
+            ),
+          },
+          {
+            header: 'Application ID',
+            render: (row) => <span className="admissions-register-id">{row.applicationNumber || row.id.slice(-8).toUpperCase()}</span>,
+          },
+          {
+            header: 'Class',
+            render: (row) => row.program || 'Not assigned',
+          },
+          {
+            header: 'Applied',
+            render: (row) => new Date(row.createdAt).toLocaleDateString(),
+          },
+          {
+            header: 'Status',
+            render: (row) => (
+              <span className={`status-badge admissions-status-${row.status}`}>
+                {statusLabel(row.status)}
+              </span>
+            ),
+          },
+          {
+            header: 'Action',
+            align: 'right',
+            render: (row) => (
+              <Link
+                className="admissions-register-action"
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/${encodeURIComponent(row.id)}`}
+              >
+                View application
+              </Link>
+            ),
+          },
+        ]}
+        emptyTitle="No applications found"
+        emptyDescription="Submitted applications will appear here for admissions review."
+        rowKey={(row) => row.id}
+        rows={rows}
+      />
     </div>
   );
 }
@@ -302,13 +332,18 @@ export function AdmissionsListPage() {
   const { organizationId = '' } = useParams();
   const access = useOrganizationAccess(organizationId);
   const campusQuery = useCampusChoices(organizationId, access.data);
+  const canReadAcademics = access.data?.permissions.includes('academics.read') ?? false;
+  const academicYearsQuery = useQuery({ queryKey: ['academic-years', organizationId], queryFn: () => listAcademicYears(organizationId), enabled: Boolean(canReadAcademics), staleTime: 60_000 });
+  const academicClassesQuery = useQuery({ queryKey: ['academic-classes', organizationId], queryFn: () => listAcademicClasses(organizationId), enabled: Boolean(canReadAcademics), staleTime: 60_000 });
+  const academicSectionsQuery = useQuery({ queryKey: ['academic-sections', organizationId], queryFn: () => listAcademicSections(organizationId), enabled: Boolean(canReadAcademics), staleTime: 60_000 });
   const { showToast } = useToast();
   const [tab, setTab] = useState<AdmissionsTab>('applications');
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
-  const [formOpen, setFormOpen] = useState(true);
+  const [formOpen, setFormOpen] = useState(false);
+  const [isUploadingDocuments, setIsUploadingDocuments] = useState(false);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -365,6 +400,9 @@ export function AdmissionsListPage() {
         }))
       : []);
   const campusRequired = access.data.role === 'campus_admin';
+  const academicYears: AcademicYear[] = academicYearsQuery.data?.items ?? [];
+  const academicClasses: AcademicClass[] = academicClassesQuery.data?.items ?? [];
+  const academicSections: AcademicSection[] = academicSectionsQuery.data?.items ?? [];
   const campusError =
     campusQuery.isError && access.data.permissions.includes('campus.read')
       ? apiMessage(campusQuery.error)
@@ -376,7 +414,28 @@ export function AdmissionsListPage() {
         className="student-page-heading"
         eyebrow="Organization workspace"
         title="Admissions"
-        description="Submit new admission applications and review recent applications awaiting approval."
+        description="Review submitted applications, track admission decisions, and approve eligible applicants."
+        aside={
+          canCreate ? (
+            tab === 'applications' ? (
+              <Link
+                className="button button-primary admissions-new-application"
+                to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/new`}
+              >
+                New application
+              </Link>
+            ) : (
+              <button
+                className="button button-primary admissions-new-application"
+                type="button"
+                aria-expanded={formOpen}
+                onClick={() => setFormOpen((open) => !open)}
+              >
+                {formOpen ? 'Close form' : 'New inquiry'}
+              </button>
+            )
+          ) : undefined
+        }
       />
 
       <section
@@ -397,6 +456,19 @@ export function AdmissionsListPage() {
           >
             Applications
           </button>
+          <button
+            aria-pressed={tab === 'inquiries'}
+            className="admissions-tab"
+            onClick={() => {
+              setTab('inquiries');
+              setStatus('');
+              setPage(1);
+              setFormOpen(false);
+            }}
+            type="button"
+          >
+            Inquiries
+          </button>
         </div>
 
         <div className="admissions-live-content">
@@ -408,7 +480,7 @@ export function AdmissionsListPage() {
               }
             >
               <div className="student-detail-heading">
-                <h2>New Admission Form</h2>
+                <h2>{tab === 'inquiries' ? 'New Admission Inquiry' : 'New Admission Form'}</h2>
               </div>
               {campusError && (
                 <ErrorState
@@ -447,17 +519,35 @@ export function AdmissionsListPage() {
                 <ApplicationForm
                   campuses={campuses}
                   campusRequired={campusRequired}
-                  isSaving={createApplication.isPending}
+                  academicYears={academicYears}
+                  classes={academicClasses}
+                  sections={academicSections}
+                  isSaving={createApplication.isPending || isUploadingDocuments}
                   saveError={
                     createApplication.isError
                       ? apiMessage(createApplication.error)
                       : undefined
                   }
-                  onSubmit={(input) =>
+                  onSubmit={(input, documents) =>
                     createApplication.mutate(input, {
-                      onSuccess: () => {
-                        showToast('Application submitted.');
-                        setFormOpen(true);
+                      onSuccess: async (application) => {
+                        if (documents.length) {
+                          setIsUploadingDocuments(true);
+                          try {
+                            await Promise.all(documents.map((item) =>
+                              uploadApplicationDocument(organizationId, application.application.id, item.documentType, item.file),
+                            ));
+                          } catch {
+                            showToast(`Application ${application.application.applicationNumber ?? ''} submitted, but a document upload failed. Open the application to retry.`);
+                            setIsUploadingDocuments(false);
+                            setFormOpen(false);
+                            setTab('applications');
+                            return;
+                          }
+                          setIsUploadingDocuments(false);
+                        }
+                        showToast(application.application.applicationNumber ? `Application ${application.application.applicationNumber} submitted for review.` : 'Application submitted for review.');
+                        setFormOpen(false);
                         setTab('applications');
                       },
                     })
@@ -469,7 +559,7 @@ export function AdmissionsListPage() {
 
           <div className="admissions-live-records">
             <div className="reference-panel-heading">
-              <h2>Recent Applications</h2>
+              <h2>{tab === 'inquiries' ? 'Admission Inquiries' : 'Application Register'}</h2>
               <span>Latest</span>
             </div>
             <div className="student-filters">
@@ -556,7 +646,6 @@ export function AdmissionsListPage() {
                   <EmptyState title="No applications match these filters" />
                 ) : (
                   <ApplicationTable
-                    campuses={campuses}
                     organizationId={organizationId}
                     rows={applications.data.items}
                   />
@@ -571,6 +660,141 @@ export function AdmissionsListPage() {
             )}
           </div>
         </div>
+      </section>
+    </main>
+  );
+}
+
+export function NewApplicationPage() {
+  const { organizationId = '' } = useParams();
+  const navigate = useNavigate();
+  const access = useOrganizationAccess(organizationId);
+  const campusQuery = useCampusChoices(organizationId, access.data);
+  const canReadAcademics = access.data?.permissions.includes('academics.read') ?? false;
+  const academicYearsQuery = useQuery({
+    queryKey: ['academic-years', organizationId],
+    queryFn: () => listAcademicYears(organizationId),
+    enabled: Boolean(canReadAcademics),
+    staleTime: 60_000,
+  });
+  const academicClassesQuery = useQuery({
+    queryKey: ['academic-classes', organizationId],
+    queryFn: () => listAcademicClasses(organizationId),
+    enabled: Boolean(canReadAcademics),
+    staleTime: 60_000,
+  });
+  const academicSectionsQuery = useQuery({
+    queryKey: ['academic-sections', organizationId],
+    queryFn: () => listAcademicSections(organizationId),
+    enabled: Boolean(canReadAcademics),
+    staleTime: 60_000,
+  });
+  const { showToast } = useToast();
+  const createApplication = useCreateApplication(organizationId);
+  const [isUploadingDocuments, setIsUploadingDocuments] = useState(false);
+
+  if (access.isPending) return <LoadingState message="Checking admissions access…" />;
+  if (access.isError || !access.data) {
+    return (
+      <ErrorState
+        title="Organization unavailable"
+        description={apiMessage(access.error)}
+        onRetry={() => void access.refetch()}
+      />
+    );
+  }
+  if (!access.data.permissions.includes('admission.create')) {
+    return <PermissionDeniedState />;
+  }
+
+  const campuses: Campus[] = campusQuery.data?.campuses ??
+    (access.data.role === 'campus_admin'
+      ? access.data.campusIds.map((id, index) => ({
+          id,
+          organizationId,
+          name: `Assigned campus ${index + 1}`,
+          status: 'active',
+        }))
+      : []);
+  const campusRequired = access.data.role === 'campus_admin';
+  const academicYears = academicYearsQuery.data?.items ?? [];
+  const academicClasses = academicClassesQuery.data?.items ?? [];
+  const academicSections = academicSectionsQuery.data?.items ?? [];
+  const campusError = campusQuery.isError && access.data.permissions.includes('campus.read')
+    ? apiMessage(campusQuery.error)
+    : undefined;
+
+  return (
+    <main className="page-stack student-management-page admissions-live-page admissions-create-page">
+      <WorkspacePageHeading
+        className="student-page-heading"
+        eyebrow="Admissions · Applications"
+        title="New application"
+        description="Enter the applicant's details and submit the application for review."
+        aside={
+          <Link
+            className="button button-secondary"
+            to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions`}
+          >
+            Back to applications
+          </Link>
+        }
+      />
+      <section className="student-form-panel panel admissions-create-panel" aria-label="New admission application">
+        {campusError && (
+          <ErrorState title="Campus choices unavailable" description={campusError} />
+        )}
+        {campusRequired && !campusQuery.isPending && campuses.length === 0 && (
+          <p className="form-error" role="alert">
+            No assigned campus is available. Contact your organization administrator.
+          </p>
+        )}
+        <ApplicationForm
+          campuses={campuses}
+          campusRequired={campusRequired}
+          academicYears={academicYears}
+          classes={academicClasses}
+          sections={academicSections}
+          isSaving={createApplication.isPending || isUploadingDocuments}
+          saveError={createApplication.isError ? apiMessage(createApplication.error) : undefined}
+          onSubmit={(input, documents) =>
+            createApplication.mutate(input, {
+              onSuccess: async (application) => {
+                if (documents.length) {
+                  setIsUploadingDocuments(true);
+                  try {
+                    await Promise.all(documents.map((item) =>
+                      uploadApplicationDocument(
+                        organizationId,
+                        application.application.id,
+                        item.documentType,
+                        item.file,
+                      ),
+                    ));
+                  } catch {
+                    showToast(
+                      `Application ${application.application.applicationNumber ?? ''} submitted, but a document upload failed. Open the application to retry.`,
+                    );
+                    setIsUploadingDocuments(false);
+                    navigate(
+                      `/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/${encodeURIComponent(application.application.id)}`,
+                    );
+                    return;
+                  }
+                  setIsUploadingDocuments(false);
+                }
+                showToast(
+                  application.application.applicationNumber
+                    ? `Application ${application.application.applicationNumber} submitted for review.`
+                    : 'Application submitted for review.',
+                );
+                navigate(
+                  `/admin/organizations/${encodeURIComponent(organizationId)}/admissions`,
+                );
+              },
+            })
+          }
+        />
       </section>
     </main>
   );

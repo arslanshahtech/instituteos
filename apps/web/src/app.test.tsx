@@ -511,7 +511,7 @@ describe('frontend application foundation', () => {
 
     await screen.findByRole(
       'heading',
-      { name: 'Institute Overview' },
+      { name: 'Your institute, at a glance.' },
       { timeout: 5000 },
     );
     expect(
@@ -655,7 +655,9 @@ describe('frontend application foundation', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
     expect(loginRequest).toHaveBeenCalledWith({
       email: 'user@example.test',
@@ -833,7 +835,7 @@ describe('frontend application foundation', () => {
     ).not.toBeInTheDocument();
     expect(organizationMocks.createOrganization).not.toHaveBeenCalled();
   });
-  it('shows the four primary dashboard cards and removes the quick-action row', async () => {
+  it('shows the premium dashboard hero and four reference KPI cards', async () => {
     tenancyMocks.getOrganizationAccessContext.mockResolvedValueOnce({
       organizationId: '650000000000000000000001',
       role: 'organization_owner',
@@ -844,18 +846,20 @@ describe('frontend application foundation', () => {
     renderPath('/admin/organizations/650000000000000000000001');
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Your organization at a glance.'),
-    ).toBeInTheDocument();
+      screen.queryByText('Your organization at a glance.'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText(/Organization workspace/i),
     ).not.toBeInTheDocument();
 
     for (const metric of [
       'Total Students',
-      'Active Staff',
+      'Revenue Collected',
       'Attendance Rate',
       'Pending Dues',
     ]) {
@@ -923,7 +927,9 @@ describe('frontend application foundation', () => {
     renderPath('/admin');
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
     expect(organizationMocks.getOrganizationDashboard).toHaveBeenCalledWith(
       '650000000000000000000001',
@@ -999,7 +1005,11 @@ describe('frontend application foundation', () => {
       name: 'Organization',
     });
     await userEvent.click(organizationLink);
-    expect(organizationLink).not.toHaveClass('navigation-link-active');
+    expect(organizationLink).toHaveClass('navigation-link-active');
+    expect(organizationLink).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(navigation).getByRole('link', { name: 'Organization Profile' }),
+    ).toHaveAttribute('href', base + '?tab=settings');
     const settingsLink = within(navigation).getByRole('link', {
       name: 'Settings',
     });
@@ -1021,15 +1031,82 @@ describe('frontend application foundation', () => {
       within(navigation).getByRole('link', { name: 'Staff Setup' }),
     ).toHaveAttribute('href', base + '/staff/setup');
 
+    const addStaffLink = within(navigation).getByRole('link', {
+      name: 'Add Staff',
+    });
+    const allStaffLink = within(navigation).getByRole('link', {
+      name: 'All Staff',
+    });
+    await userEvent.click(addStaffLink);
+    await waitFor(() => {
+      expect(addStaffLink).toHaveClass('navigation-sublink-active');
+      expect(allStaffLink).not.toHaveClass('navigation-sublink-active');
+    });
+    await userEvent.click(allStaffLink);
+    await waitFor(() => {
+      expect(allStaffLink).toHaveClass('navigation-sublink-active');
+      expect(addStaffLink).not.toHaveClass('navigation-sublink-active');
+    });
+
+    const admissionsLink = within(navigation).getByRole('link', {
+      name: 'Admissions',
+    });
+    await userEvent.click(admissionsLink);
+    const applicationsLink = within(navigation).getByRole('link', {
+      name: 'Applications',
+    });
+    const enrollStudentLink = within(navigation).getByRole('link', {
+      name: 'Enroll Student',
+    });
+    const promoteStudentsLink = within(navigation).getByRole('link', {
+      name: 'Promote Students',
+    });
+
+    await userEvent.click(enrollStudentLink);
+    await waitFor(() => {
+      expect(enrollStudentLink).toHaveClass('navigation-sublink-active');
+      expect(applicationsLink).not.toHaveClass('navigation-sublink-active');
+      expect(promoteStudentsLink).not.toHaveClass('navigation-sublink-active');
+    });
+
+    await userEvent.click(promoteStudentsLink);
+    await waitFor(() => {
+      expect(promoteStudentsLink).toHaveClass('navigation-sublink-active');
+      expect(applicationsLink).not.toHaveClass('navigation-sublink-active');
+      expect(enrollStudentLink).not.toHaveClass('navigation-sublink-active');
+    });
+
+    await userEvent.click(applicationsLink);
+    await waitFor(() => {
+      expect(applicationsLink).toHaveClass('navigation-sublink-active');
+      expect(enrollStudentLink).not.toHaveClass('navigation-sublink-active');
+      expect(promoteStudentsLink).not.toHaveClass('navigation-sublink-active');
+    });
+
     const examLink = within(navigation).getByRole('link', { name: 'Exam' });
     expect(examLink).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(examLink);
     expect(examLink).toHaveAttribute('aria-expanded', 'true');
-    for (const label of ['Overview', 'Exams', 'Schedule', 'Marks', 'Results']) {
+    await waitFor(() =>
+      expect(examLink).toHaveClass('navigation-parent-current'),
+    );
+    for (const label of ['Marks', 'Results']) {
       expect(
         within(navigation).getByRole('link', { name: label }),
       ).toBeInTheDocument();
     }
+    for (const label of ['Exams', 'Schedule']) {
+      expect(
+        within(navigation).queryByRole('link', { name: label }),
+      ).not.toBeInTheDocument();
+    }
+    await userEvent.click(
+      within(navigation).getByRole('link', { name: 'Marks' }),
+    );
+    expect(within(navigation).getByRole('link', { name: 'Marks' })).toHaveClass(
+      'navigation-sublink-active',
+    );
+    expect(examLink).toHaveClass('navigation-parent-current');
 
     const curriculumLink = within(navigation).getByRole('link', {
       name: 'Curriculum',
@@ -1037,8 +1114,16 @@ describe('frontend application foundation', () => {
     expect(curriculumLink).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(curriculumLink);
     expect(curriculumLink).toHaveAttribute('aria-expanded', 'true');
-    await userEvent.click(curriculumLink);
-    expect(curriculumLink).toHaveAttribute('aria-expanded', 'false');
+    for (const [label, tab] of [
+      ['Sessions', 'curriculum-sessions'],
+      ['Classes', 'curriculum-classes'],
+      ['Sections', 'curriculum-sections'],
+      ['Subjects', 'curriculum-subjects'],
+    ]) {
+      expect(
+        within(navigation).getByRole('link', { name: label }),
+      ).toHaveAttribute('href', `${base}/academics?tab=${tab}`);
+    }
     expect(curriculumLink).not.toHaveClass('navigation-link-active');
   });
 
@@ -1371,7 +1456,9 @@ describe('frontend application foundation', () => {
     renderPath('/admin/organizations/650000000000000000000001');
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('combobox', { name: 'Current organization' }),
@@ -1382,7 +1469,9 @@ describe('frontend application foundation', () => {
     renderPath(`/admin/organizations/${organizationId}`);
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
     expect(screen.queryByText(organizationId)).not.toBeInTheDocument();
   });
@@ -1394,7 +1483,9 @@ describe('frontend application foundation', () => {
     renderPath('/admin/organizations/650000000000000000000099');
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
   });
 
@@ -1811,7 +1902,9 @@ describe('frontend application foundation', () => {
     renderPath('/invitations/accept');
 
     expect(
-      await screen.findByRole('heading', { name: 'Institute Overview' }),
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
     ).toBeInTheDocument();
     expect(
       organizationMocks.acceptOrganizationInvitation.mock.calls[0]?.[0],

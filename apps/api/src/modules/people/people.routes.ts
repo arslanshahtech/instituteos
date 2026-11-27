@@ -20,6 +20,7 @@ import {
 import { MongoPeopleRepository } from './people.repository.js';
 import { PeopleService } from './people.service.js';
 import {
+  AdmissionApplicationModel,
   EnrollmentModel,
   GuardianModel,
   StudentFamilyModel,
@@ -38,7 +39,10 @@ import {
   FeeStructureModel,
   StudentInvoiceModel,
 } from '../finance/finance.model.js';
-import type { StudentImportRowInput } from './people.types.js';
+import type {
+  ApplicationStatus,
+  StudentImportRowInput,
+} from './people.types.js';
 
 function bodyObject(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -1326,13 +1330,16 @@ export function createPeopleRouter(
           context,
           studentId,
         );
-        const userEmail = response.locals?.session?.email?.toLowerCase();
-        const userPhone = response.locals?.session?.phone;
+        const userEmail = (
+          response.locals as { auth?: { user?: { email?: string } } }
+        ).auth?.user?.email
+          ?.trim()
+          .toLowerCase();
 
         const isLinked = relations.some(
           (rel) =>
-            (userEmail && rel.guardian?.email?.toLowerCase() === userEmail) ||
-            (userPhone && rel.guardian?.phone === userPhone),
+            userEmail &&
+            rel.guardian?.email?.trim().toLowerCase() === userEmail,
         );
 
         if (!isLinked) {
@@ -2290,8 +2297,15 @@ export function createPeopleRouter(
             'draft',
             'submitted',
             'in_review',
-            'approved',
+            'information_requested',
+            'waitlisted',
+            'accepted',
+            'confirmation_pending',
+            'confirmed',
+            'enrolled',
             'rejected',
+            'withdrawn',
+            'approved',
             'admitted',
           ]),
           search: typeof query.search === 'string' ? query.search : undefined,
@@ -2410,6 +2424,27 @@ export function createPeopleRouter(
           dateOfBirth: optionalString(body, 'dateOfBirth', 10),
           guardianName: optionalString(body, 'guardianName', 160),
           guardianPhone: optionalString(body, 'guardianPhone', 40),
+          guardianEmail: optionalEmail(body.guardianEmail),
+          guardianRelationship: guardianRelationship(body.guardianRelationship),
+          guardianCnic: optionalString(body, 'guardianCnic', 40),
+          fatherName: optionalString(body, 'fatherName', 160),
+          motherName: optionalString(body, 'motherName', 160),
+          preferredName: optionalString(body, 'preferredName', 80),
+          gender: optionalString(body, 'gender', 40),
+          nationality: optionalString(body, 'nationality', 80),
+          previousSchool: optionalString(body, 'previousSchool', 160),
+          address:
+            typeof body.address === 'object' &&
+            body.address !== null &&
+            !Array.isArray(body.address)
+              ? (body.address as import('./people.types.js').AddressInput)
+              : undefined,
+          academicYearId: optionalObjectId(
+            body.academicYearId,
+            'academic year',
+          ),
+          classId: optionalObjectId(body.classId, 'class'),
+          sectionId: optionalObjectId(body.sectionId, 'section'),
           feePlan:
             body.feePlan === 'Standard' ||
             body.feePlan === 'Scholarship' ||
@@ -2441,6 +2476,489 @@ export function createPeopleRouter(
     }),
   );
 
+  router.post(
+    '/:organizationId/admissions/applications/:applicationId/documents/:documentType',
+    authenticate,
+    resolveOrganization,
+    requireOrganizationPermission('admission.create'),
+    csrfProtection,
+    asyncHandler(async (request, response) => {
+      const context = organizationContext(response);
+      const applicationId = routeParameter(request, 'applicationId');
+      const application = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      if (
+        !['draft', 'submitted', 'information_requested'].includes(
+          application.status,
+        )
+      ) {
+        throw new AppError(
+          409,
+          'APPLICATION_DOCUMENTS_LOCKED',
+          'Documents can only be added while an application is draft, submitted or awaiting information.',
+        );
+      }
+      const documentType = routeParameter(request, 'documentType');
+      const allowedDocumentTypes = [
+        'birth_certificate',
+        'b_form',
+        'parent_cnic',
+        'student_photo',
+        'previous_school_report',
+        'school_leaving_certificate',
+        'transcript',
+        'equivalence_certificate',
+        'other',
+      ];
+      if (!allowedDocumentTypes.includes(documentType)) {
+        throw new AppError(
+          400,
+          'INVALID_DOCUMENT_TYPE',
+          'Select a supported admission document type.',
+        );
+      }
+      const contentType = String(request.headers['content-type'] ?? '')
+        .split(';')[0]
+        .trim()
+        .toLowerCase();
+      if (
+        !['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(
+          contentType,
+        )
+      ) {
+        throw new AppError(
+          415,
+          'UNSUPPORTED_DOCUMENT_TYPE',
+          'Upload a PDF, JPG, PNG or WEBP document.',
+        );
+      }
+      const filenameValue =
+        typeof request.query.filename === 'string'
+          ? request.query.filename
+          : 'admission-document';
+      const originalName =
+        filenameValue
+          .replace(/[\\/\\\\\\x00-\\x1f]/g, '')
+          .trim()
+          .slice(0, 180) || 'admission-document';
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of request) {
+        const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        size += bytes.length;
+        if (size > 10 * 1024 * 1024) {
+          throw new AppError(
+            413,
+            'DOCUMENT_TOO_LARGE',
+            'Each admission document must be 10 MB or smaller.',
+          );
+        }
+        chunks.push(bytes);
+      }
+      if (!size)
+        throw new AppError(
+          400,
+          'EMPTY_DOCUMENT',
+          'The selected document is empty.',
+        );
+      const fileBuffer = Buffer.concat(chunks);
+      const validSignature =
+        (contentType === 'application/pdf' &&
+          fileBuffer.subarray(0, 5).toString() === '%PDF-') ||
+        (contentType === 'image/jpeg' &&
+          fileBuffer[0] === 0xff &&
+          fileBuffer[1] === 0xd8 &&
+          fileBuffer[2] === 0xff) ||
+        (contentType === 'image/png' &&
+          fileBuffer
+            .subarray(0, 8)
+            .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+        (contentType === 'image/webp' &&
+          fileBuffer.subarray(0, 4).toString() === 'RIFF' &&
+          fileBuffer.subarray(8, 12).toString() === 'WEBP');
+      if (!validSignature)
+        throw new AppError(
+          400,
+          'INVALID_DOCUMENT_CONTENT',
+          'The file content does not match its declared document type.',
+        );
+      const database = mongoose.connection.db;
+      if (!database)
+        throw new AppError(
+          503,
+          'FILE_STORAGE_UNAVAILABLE',
+          'Document storage is not available right now.',
+        );
+      const bucket = new mongoose.mongo.GridFSBucket(database, {
+        bucketName: 'admissionDocuments',
+      });
+      const upload = bucket.openUploadStream(originalName, {
+        metadata: {
+          organizationId: context.organizationId,
+          applicationId,
+          documentType,
+          originalName,
+          contentType,
+          size,
+        },
+      });
+      await new Promise<void>((resolve, reject) => {
+        upload.once('error', reject);
+        upload.once('finish', resolve);
+        upload.end(fileBuffer);
+      });
+      const fileId = String(upload.id);
+      const checklistType =
+        documentType === 'birth_certificate' ? 'b_form' : documentType;
+      const saved = await AdmissionApplicationModel.updateOne(
+        {
+          _id: new mongoose.Types.ObjectId(applicationId),
+          organizationId: new mongoose.Types.ObjectId(context.organizationId),
+          status: { $in: ['draft', 'submitted', 'information_requested'] },
+        },
+        {
+          $push: {
+            documents: {
+              documentType,
+              fileId,
+              originalName,
+              contentType,
+              size,
+              verificationStatus: 'pending',
+              uploadedAt: new Date(),
+            },
+          },
+          $set: {
+            'documentChecklist.$[item].status': 'uploaded',
+            'documentChecklist.$[item].updatedAt': new Date(),
+          },
+        },
+        { arrayFilters: [{ 'item.documentType': checklistType }] },
+      );
+      if (!saved.matchedCount) {
+        await bucket
+          .delete(upload.id as mongoose.Types.ObjectId)
+          .catch(() => undefined);
+        throw new AppError(
+          409,
+          'APPLICATION_DOCUMENTS_LOCKED',
+          'The application changed while the document was uploading. Refresh and try again.',
+        );
+      }
+      const updated = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      const document = updated.documents?.find(
+        (item) => item.fileId === fileId,
+      );
+      response.status(201).json({ document });
+    }),
+  );
+
+  router.get(
+    '/:organizationId/admissions/applications/:applicationId/documents/:fileId',
+    authenticate,
+    resolveOrganization,
+    requireOrganizationPermission('admission.read'),
+    asyncHandler(async (request, response) => {
+      const context = organizationContext(response);
+      const applicationId = routeParameter(request, 'applicationId');
+      const fileId = routeParameter(request, 'fileId');
+      await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      if (!mongoose.isValidObjectId(fileId))
+        throw new AppError(404, 'DOCUMENT_NOT_FOUND', 'Document not found.');
+      const database = mongoose.connection.db;
+      if (!database)
+        throw new AppError(
+          503,
+          'FILE_STORAGE_UNAVAILABLE',
+          'Document storage is not available right now.',
+        );
+      const objectId = new mongoose.Types.ObjectId(fileId);
+      const file = await database
+        .collection('admissionDocuments.files')
+        .findOne({
+          _id: objectId,
+          'metadata.organizationId': context.organizationId,
+          'metadata.applicationId': applicationId,
+        });
+      if (!file)
+        throw new AppError(404, 'DOCUMENT_NOT_FOUND', 'Document not found.');
+      const bucket = new mongoose.mongo.GridFSBucket(database, {
+        bucketName: 'admissionDocuments',
+      });
+      const filename = String(
+        file.metadata?.originalName ?? 'admission-document',
+      ).replace(/[\\r\\n"]/g, '');
+      response.setHeader(
+        'Content-Type',
+        String(file.metadata?.contentType ?? 'application/octet-stream'),
+      );
+      response.setHeader('Content-Length', String(file.length));
+      response.setHeader(
+        'Content-Disposition',
+        `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      );
+      response.setHeader('X-Content-Type-Options', 'nosniff');
+      response.setHeader('Cache-Control', 'private, no-store');
+      const download = bucket.openDownloadStream(objectId);
+      download.once('error', () => {
+        if (!response.headersSent) response.status(404).end();
+        else response.destroy();
+      });
+      download.pipe(response);
+    }),
+  );
+
+  router.patch(
+    '/:organizationId/admissions/applications/:applicationId/documents/:documentId',
+    authenticate,
+    resolveOrganization,
+    requireOrganizationPermission('admission.review'),
+    csrfProtection,
+    asyncHandler(async (request, response) => {
+      const body = bodyObject(request.body);
+      const verificationStatus =
+        body.status === 'verified' ||
+        body.status === 'rejected' ||
+        body.status === 'pending'
+          ? body.status
+          : undefined;
+      if (!verificationStatus)
+        throw new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Select a valid document verification status.',
+        );
+      const context = organizationContext(response);
+      const applicationId = routeParameter(request, 'applicationId');
+      const documentId = requiredRouteObjectId(
+        routeParameter(request, 'documentId'),
+        'Application document',
+      );
+      const currentApplication = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      const currentDocument = currentApplication.documents?.find(
+        (item) => item.id === String(documentId),
+      );
+      if (!currentDocument)
+        throw new AppError(
+          404,
+          'DOCUMENT_NOT_FOUND',
+          'Application document not found.',
+        );
+      const checklistType =
+        currentDocument.documentType === 'birth_certificate'
+          ? 'b_form'
+          : currentDocument.documentType;
+      const update = await AdmissionApplicationModel.updateOne(
+        {
+          _id: new mongoose.Types.ObjectId(applicationId),
+          organizationId: new mongoose.Types.ObjectId(context.organizationId),
+          'documents._id': documentId,
+        },
+        {
+          $set: {
+            'documents.$.verificationStatus': verificationStatus,
+            'documents.$.reviewNote': optionalString(body, 'reviewNote', 400),
+            'documents.$.verifiedAt':
+              verificationStatus === 'verified' ? new Date() : null,
+            'documentChecklist.$[item].status':
+              verificationStatus === 'verified'
+                ? 'verified'
+                : verificationStatus === 'rejected'
+                  ? 'rejected'
+                  : 'uploaded',
+            'documentChecklist.$[item].note': optionalString(
+              body,
+              'reviewNote',
+              400,
+            ),
+            'documentChecklist.$[item].updatedAt': new Date(),
+          },
+        },
+        { arrayFilters: [{ 'item.documentType': checklistType }] },
+      );
+      if (!update.matchedCount)
+        throw new AppError(
+          404,
+          'DOCUMENT_NOT_FOUND',
+          'Application document not found.',
+        );
+      const application = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      response.status(200).json({ application });
+    }),
+  );
+
+  router.patch(
+    '/:organizationId/admissions/applications/:applicationId/checklist/:documentType',
+    authenticate,
+    resolveOrganization,
+    requireOrganizationPermission('admission.review'),
+    csrfProtection,
+    asyncHandler(async (request, response) => {
+      const body = bodyObject(request.body);
+      const action =
+        body.action === 'waive' || body.action === 'require'
+          ? body.action
+          : undefined;
+      if (!action)
+        throw new AppError(
+          400,
+          'VALIDATION_ERROR',
+          'Choose whether to waive or require this document.',
+        );
+      const context = organizationContext(response);
+      const applicationId = routeParameter(request, 'applicationId');
+      const documentType = routeParameter(request, 'documentType');
+      const application = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      const checklistItem = application.documentChecklist?.find(
+        (item) => item.documentType === documentType,
+      );
+      if (!checklistItem)
+        throw new AppError(
+          404,
+          'CHECKLIST_ITEM_NOT_FOUND',
+          'Document requirement not found.',
+        );
+      const matchingDocuments = (application.documents ?? []).filter(
+        (item) =>
+          item.documentType === documentType ||
+          (documentType === 'b_form' &&
+            item.documentType === 'birth_certificate'),
+      );
+      const nextChecklistStatus =
+        action === 'waive'
+          ? 'waived'
+          : matchingDocuments.some(
+                (item) => item.verificationStatus === 'verified',
+              )
+            ? 'verified'
+            : matchingDocuments.length
+              ? 'uploaded'
+              : 'missing';
+      await AdmissionApplicationModel.updateOne(
+        {
+          _id: new mongoose.Types.ObjectId(applicationId),
+          organizationId: new mongoose.Types.ObjectId(context.organizationId),
+          'documentChecklist.documentType': documentType,
+        },
+        {
+          $set: {
+            'documentChecklist.$.required': action === 'require',
+            'documentChecklist.$.status': nextChecklistStatus,
+            'documentChecklist.$.note': optionalString(body, 'note', 400),
+            'documentChecklist.$.updatedAt': new Date(),
+          },
+        },
+      );
+      const updated = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      response.status(200).json({ application: updated });
+    }),
+  );
+
+  router.delete(
+    '/:organizationId/admissions/applications/:applicationId/documents/:documentId',
+    authenticate,
+    resolveOrganization,
+    requireOrganizationPermission('admission.create'),
+    csrfProtection,
+    asyncHandler(async (request, response) => {
+      const context = organizationContext(response);
+      const applicationId = routeParameter(request, 'applicationId');
+      const application = await service.getApplication(
+        context.organizationId,
+        applicationId,
+        context,
+      );
+      if (!['draft', 'information_requested'].includes(application.status)) {
+        throw new AppError(
+          409,
+          'APPLICATION_DOCUMENTS_LOCKED',
+          'Documents cannot be removed after review has started.',
+        );
+      }
+      const document = application.documents?.find(
+        (item) => item.id === routeParameter(request, 'documentId'),
+      );
+      if (!document)
+        throw new AppError(
+          404,
+          'DOCUMENT_NOT_FOUND',
+          'Application document not found.',
+        );
+      const database = mongoose.connection.db;
+      if (!database)
+        throw new AppError(
+          503,
+          'FILE_STORAGE_UNAVAILABLE',
+          'Document storage is not available right now.',
+        );
+      const bucket = new mongoose.mongo.GridFSBucket(database, {
+        bucketName: 'admissionDocuments',
+      });
+      await bucket
+        .delete(new mongoose.Types.ObjectId(document.fileId))
+        .catch(() => undefined);
+      const remainingSameType = (application.documents ?? []).some(
+        (item) =>
+          item.id !== document.id &&
+          item.documentType === document.documentType,
+      );
+      const checklistType =
+        document.documentType === 'birth_certificate'
+          ? 'b_form'
+          : document.documentType;
+      await AdmissionApplicationModel.updateOne(
+        {
+          _id: new mongoose.Types.ObjectId(applicationId),
+          organizationId: new mongoose.Types.ObjectId(context.organizationId),
+        },
+        {
+          $pull: {
+            documents: { _id: new mongoose.Types.ObjectId(document.id) },
+          },
+          ...(!remainingSameType
+            ? {
+                $set: {
+                  'documentChecklist.$[item].status': 'missing',
+                  'documentChecklist.$[item].updatedAt': new Date(),
+                },
+              }
+            : {}),
+        },
+        ...(!remainingSameType
+          ? [{ arrayFilters: [{ 'item.documentType': checklistType }] }]
+          : []),
+      );
+      response.status(204).end();
+    }),
+  );
+
   router.patch(
     '/:organizationId/admissions/applications/:applicationId',
     authenticate,
@@ -2449,21 +2967,22 @@ export function createPeopleRouter(
     csrfProtection,
     asyncHandler(async (request, response) => {
       const body = bodyObject(request.body);
-      const status =
-        body.status === 'draft' ||
-        body.status === 'submitted' ||
-        body.status === 'in_review' ||
-        body.status === 'approved' ||
-        body.status === 'rejected' ||
-        body.status === 'admitted'
-          ? (String(body.status) as
-              | 'draft'
-              | 'submitted'
-              | 'in_review'
-              | 'approved'
-              | 'rejected'
-              | 'admitted')
-          : undefined;
+      const validStatuses: ApplicationStatus[] = [
+        'draft',
+        'submitted',
+        'in_review',
+        'information_requested',
+        'waitlisted',
+        'accepted',
+        'confirmation_pending',
+        'confirmed',
+        'enrolled',
+        'rejected',
+        'withdrawn',
+      ];
+      const status = validStatuses.includes(body.status as ApplicationStatus)
+        ? (body.status as ApplicationStatus)
+        : undefined;
       if (!status)
         throw new AppError(
           400,
@@ -2472,7 +2991,7 @@ export function createPeopleRouter(
         );
       const context = organizationContext(response);
       if (
-        status === 'approved' &&
+        status === 'enrolled' &&
         !context.permissions?.includes('student.create')
       )
         throw new AppError(
@@ -2487,6 +3006,26 @@ export function createPeopleRouter(
           status,
           decisionReason: optionalString(body, 'decisionReason', 400),
           campusId: optionalObjectId(body.campusId, 'campusId'),
+          confirmationFeeStatus:
+            body.confirmationFeeStatus === 'not_required' ||
+            body.confirmationFeeStatus === 'pending' ||
+            body.confirmationFeeStatus === 'confirmed' ||
+            body.confirmationFeeStatus === 'waived'
+              ? body.confirmationFeeStatus
+              : undefined,
+          confirmationFeeReference: optionalString(
+            body,
+            'confirmationFeeReference',
+            80,
+          ),
+          academicYearId: optionalObjectId(
+            body.academicYearId,
+            'academic year',
+          ),
+          classId: optionalObjectId(body.classId, 'class'),
+          sectionId: optionalObjectId(body.sectionId, 'section'),
+          reviewerId: (response.locals as { auth?: { user?: { id?: string } } })
+            .auth?.user?.id,
         },
         context,
       );

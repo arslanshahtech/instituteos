@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AcademicSectionsReferenceView } from './AcademicSectionsReferenceView.js';
 import type {
@@ -98,12 +98,14 @@ describe('AcademicSectionsReferenceView', () => {
         sessions={sessions}
         summary={summary}
         canWrite
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Sections' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Sections' })).toBeNull();
+    expect(
+      within(screen.getByRole('region', { name: 'Section summary' })).getAllByRole('article'),
+    ).toHaveLength(4);
     expect(screen.getByText('10 / 20')).toBeTruthy();
     expect(screen.getByText('0 / 25')).toBeTruthy();
     expect(screen.queryByText('AVG / SECTION')).toBeNull();
@@ -113,8 +115,7 @@ describe('AcademicSectionsReferenceView', () => {
     expect(screen.getByText('Configured across all sections')).toBeTruthy();
   });
 
-  it('filters by class and search, and wires create/edit/delete actions', () => {
-    const onCreate = vi.fn();
+  it('filters by class and search, and wires edit/delete actions', () => {
     const onEdit = vi.fn();
     const onDelete = vi.fn();
     render(
@@ -124,7 +125,6 @@ describe('AcademicSectionsReferenceView', () => {
         sessions={sessions}
         summary={summary}
         canWrite
-        onCreate={onCreate}
         onEdit={onEdit}
         onDelete={onDelete}
       />,
@@ -154,8 +154,6 @@ describe('AcademicSectionsReferenceView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Section A' }));
     expect(onEdit).toHaveBeenCalledWith(sections[0]);
     expect(onDelete).toHaveBeenCalledWith(sections[0]);
-    fireEvent.click(screen.getByRole('button', { name: /Add Section/ }));
-    expect(onCreate).toHaveBeenCalled();
   });
 
   it('keeps session selection out of the toolbar and keeps pagination controls on one row', () => {
@@ -166,7 +164,6 @@ describe('AcademicSectionsReferenceView', () => {
         sessions={sessions}
         summary={summary}
         canWrite={false}
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
@@ -195,7 +192,6 @@ describe('AcademicSectionsReferenceView', () => {
         sessions={sessions}
         summary={summary}
         canWrite
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
@@ -235,7 +231,6 @@ describe('AcademicSectionsReferenceView', () => {
         sessions={archivedOnly}
         summary={summary}
         canWrite={false}
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,

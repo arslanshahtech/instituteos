@@ -44,72 +44,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.events-holidays-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.events-holidays-stat {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  min-height: 112px;
-  align-content: start;
-  gap: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
-  padding: 14px 15px;
-  box-shadow: var(--shadow-panel);
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-}
-.events-holidays-stat:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-border-strong);
-  box-shadow: 0 5px 16px rgb(0 0 0 / 4%);
-}
-.events-holidays-stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-.events-holidays-stat .reference-metric-label {
-  color: var(--color-muted);
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.events-holidays-stat-icon {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: #f6f5f2;
-  color: #55514a;
-}
-.events-holidays-stat > strong {
-  display: block;
-  overflow-wrap: anywhere;
-  color: var(--color-ink);
-  font-size: 27px;
-  font-weight: 650;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-}
-.events-holidays-stat > small {
-  color: var(--color-muted);
-  font-size: 11px;
-  line-height: 1.4;
-}
 .events-holidays-list-panel {
   min-width: 0;
   overflow: hidden;
@@ -442,11 +376,6 @@
   font-size: 11px;
   line-height: 1.45;
 }
-@media (max-width: 900px) {
-  .events-holidays-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 640px) {
   .events-holidays-heading {
     align-items: flex-start;
@@ -470,16 +399,6 @@
   }
 }
 @media (max-width: 420px) {
-  .events-holidays-stats {
-    gap: 8px;
-  }
-  .events-holidays-stat {
-    min-height: 100px;
-    padding: 12px;
-  }
-  .events-holidays-stat > strong {
-    font-size: 23px;
-  }
   .events-holidays-records {
     padding: 12px;
   }

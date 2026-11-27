@@ -6,7 +6,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, GraduationCap, Users } from 'lucide-react';
+import { BookOpen, ChevronDown, GraduationCap, Users } from 'lucide-react';
 import { WorkspacePageHeading } from '../components/ui/WorkspacePrimitives.js';
 import {
   EmptyState,
@@ -211,12 +211,32 @@ export function TeacherStudentsPage() {
     <main className="page-stack reference-live-module teacher-students-page">
       <WorkspacePageHeading
         eyebrow=""
+        className="teacher-students-heading"
         title="My classes & students"
-        description="Select an assigned class to view its students and attendance."
+        description="View your classes, students and attendance in one place."
         aside={
-          <Link className="button button-secondary" to={attendanceHref}>
-            <CalendarCheck size={16} aria-hidden="true" /> Mark attendance
-          </Link>
+          <div className="teacher-students-heading-actions">
+            <label className="teacher-students-compact-select">
+              <span>My classes</span>
+              <span className="teacher-assignment-select-control">
+                <select
+                  aria-label="Choose assigned class and section"
+                  value={selectedAssignmentId}
+                  onChange={(event) => setSelectedAssignmentId(event.target.value)}
+                >
+                  {assignedSections.map((assignment) => (
+                    <option key={assignment.id} value={assignment.id}>
+                      {assignment.className} / {assignment.sectionName}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </span>
+            </label>
+            <Link className="button button-secondary teacher-mark-attendance-button" to={attendanceHref}>
+              Mark attendance
+            </Link>
+          </div>
         }
       />
 
@@ -235,65 +255,29 @@ export function TeacherStudentsPage() {
         />
       ) : (
         <>
-          <section
-            className="teacher-class-stats"
-            aria-label="Teaching overview"
-          >
+          <section className="teacher-class-stats" aria-label="Teaching overview">
             <article>
+              <span className="teacher-class-stat-icon"><GraduationCap size={16} /></span>
               <span>Assigned classes</span>
               <strong>{assignedClassCount}</strong>
+              <small>Classes in your teaching load</small>
+              <i aria-hidden="true"><i /></i>
             </article>
             <article>
+              <span className="teacher-class-stat-icon"><BookOpen size={16} /></span>
               <span>Teaching sections</span>
               <strong>{assignedSections.length}</strong>
+              <small>Sections assigned to you</small>
+              <i aria-hidden="true"><i /></i>
             </article>
             <article>
+              <span className="teacher-class-stat-icon"><Users size={16} /></span>
               <span>Students</span>
-              <strong>
-                {allRosterCountsLoaded ? totalAssignedStudents : '—'}
-              </strong>
+              <strong>{allRosterCountsLoaded ? totalAssignedStudents : '?'}</strong>
+              <small>Across your assigned sections</small>
+              <i aria-hidden="true"><i /></i>
             </article>
           </section>
-          <section
-            className="teacher-assignment-grid"
-            aria-label="Assigned classes"
-          >
-            {assignedSections.map((assignment: TeacherAttendanceAssignment) => (
-              <button
-                aria-pressed={selectedAssignmentId === assignment.id}
-                className={`teacher-assignment-card${selectedAssignmentId === assignment.id ? ' is-selected' : ''}`}
-                key={assignment.id}
-                onClick={() => setSelectedAssignmentId(assignment.id)}
-                type="button"
-              >
-                <span className="teacher-assignment-icon" aria-hidden="true">
-                  <GraduationCap size={22} />
-                </span>
-                <span className="teacher-assignment-copy">
-                  <strong>
-                    {assignment.className} <span aria-hidden="true">/</span>{' '}
-                    {assignment.sectionName}
-                  </strong>
-                  {assignment.subjectName && (
-                    <span className="teacher-assignment-subject">
-                      {assignment.subjectName}
-                    </span>
-                  )}
-                  <span className="teacher-assignment-meta">
-                    {assignment.campusName} <span aria-hidden="true">·</span>{' '}
-                    {assignment.academicYearName}
-                  </span>
-                  <span className="teacher-assignment-action">
-                    {selectedAssignmentId === assignment.id
-                      ? 'Viewing students'
-                      : 'View students'}
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </span>
-                </span>
-              </button>
-            ))}
-          </section>
-
           <section className="panel">
             <div className="panel-heading">
               <div>
@@ -302,11 +286,6 @@ export function TeacherStudentsPage() {
                     ? `${selectedAssignment.className} · ${selectedAssignment.sectionName}`
                     : 'Students'}
                 </h2>
-                <p className="page-description">
-                  {selectedAssignment
-                    ? `${selectedAssignment.campusName} · ${selectedAssignment.academicYearName}`
-                    : 'Choose one of your assigned sections.'}
-                </p>
               </div>
             </div>
             {rosterQuery.isPending ? (

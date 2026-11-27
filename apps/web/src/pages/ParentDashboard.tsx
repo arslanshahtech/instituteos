@@ -5,12 +5,15 @@ import {
   ChevronRight,
   GraduationCap,
   WalletCards,
+  CheckCircle2,
+  Flame,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { listSchoolEvents } from '../events-holidays/events-holidays-api.js';
 import { useParentAnnouncements } from '../communications/communications-api.js';
 import type { StudentPortalRecord } from './portal-api.js';
+import { WorkspaceMetricCard, type WorkspaceMetric } from '../components/ui/WorkspacePrimitives.js';
 
 function money(value: number) {
   return new Intl.NumberFormat('en-PK', {
@@ -45,9 +48,15 @@ function formatDate(value: string | null) {
 function ParentDashboard({
   student,
   organizationId,
+  guardianName,
+  students,
+  onSelectStudent,
 }: {
   student: StudentPortalRecord;
   organizationId: string;
+  guardianName: string;
+  students: StudentPortalRecord[];
+  onSelectStudent: (studentId: string) => void;
 }) {
   const root = '/parent/organizations/' + encodeURIComponent(organizationId);
   const announcementsQuery = useParentAnnouncements(
@@ -170,54 +179,56 @@ function ParentDashboard({
   const recentResults = [...student.results]
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
     .slice(0, 3);
+  const dashboardMetrics: WorkspaceMetric[] = [
+    { label: 'ATTENDANCE RATE', value: student.attendance.percentage === null ? '—' : `${student.attendance.percentage}%`, detail: `${student.attendance.totalMarked} recorded attendance days`, icon: CalendarCheck, progress: student.attendance.percentage ?? 0 },
+    { label: 'FEES OUTSTANDING', value: money(student.fees.totalOutstanding), detail: 'Current invoice balance', icon: WalletCards, progress: student.fees.totalInvoiced > 0 ? Math.round((student.fees.totalPaid / student.fees.totalInvoiced) * 100) : 0 },
+    { label: 'OVERALL AVERAGE', value: overallAverage === null ? '—' : `${overallAverage}%`, detail: `${gradedResults.length} published subject results`, icon: GraduationCap, progress: overallAverage ?? 0 },
+    { label: 'DAILY DIARY', value: String(student.homework.length), detail: 'Published assignments', icon: BookOpenText, progress: student.homework.length ? 100 : 0 },
+  ];
   return (
     <div className="parent-dashboard">
-      <section
-        className="parent-dashboard-metrics"
-        aria-label="Student summary"
-      >
-        <article className="parent-dashboard-metric">
-          <span className="parent-dashboard-metric-icon">
-            <CalendarCheck size={17} />
-          </span>
-          <span className="parent-dashboard-metric-label">ATTENDANCE RATE</span>
-          <strong>
-            {student.attendance.percentage === null
-              ? '—'
-              : student.attendance.percentage + '%'}
-          </strong>
-          <small>
-            {student.attendance.totalMarked} recorded attendance days
-          </small>
-        </article>
-        <article className="parent-dashboard-metric">
-          <span className="parent-dashboard-metric-icon">
-            <WalletCards size={17} />
-          </span>
-          <span className="parent-dashboard-metric-label">
-            FEES OUTSTANDING
-          </span>
-          <strong>{money(student.fees.totalOutstanding)}</strong>
-          <small>Current invoice balance</small>
-        </article>
-        <article className="parent-dashboard-metric">
-          <span className="parent-dashboard-metric-icon">
-            <GraduationCap size={17} />
-          </span>
-          <span className="parent-dashboard-metric-label">OVERALL AVERAGE</span>
-          <strong>
-            {overallAverage === null ? '—' : overallAverage + '%'}
-          </strong>
-          <small>{gradedResults.length} published subject results</small>
-        </article>
-        <article className="parent-dashboard-metric">
-          <span className="parent-dashboard-metric-icon">
-            <BookOpenText size={17} />
-          </span>
-          <span className="parent-dashboard-metric-label">DAILY DIARY</span>
-          <strong>{student.homework.length}</strong>
-          <small>Published assignments</small>
-        </article>
+      <section className="parent-dashboard-hero" aria-label="Parent overview">
+        <div className="parent-dashboard-hero-copy">
+          <h1>Assalam-o-Alaikum, {guardianName.trim().split(/\s+/)[0] || guardianName}</h1>
+          <p>Stay up to date with <strong>{student.displayName}</strong>’s attendance, fees and academic progress.</p>
+          <div className="parent-dashboard-hero-tags">
+            <span>Class: {student.className}{student.sectionName ? ` · ${student.sectionName}` : ''}</span>
+            {student.campusName && <span>{student.campusName}</span>}
+            <span><CheckCircle2 size={13} /> {student.status}</span>
+          </div>
+          {students.length > 1 && (
+            <label className="parent-dashboard-child-select">
+              <span>Viewing student</span>
+              <select
+                aria-label="Select linked student"
+                value={student.id}
+                onChange={(event) => onSelectStudent(event.target.value)}
+              >
+                {students.map((child) => (
+                  <option key={child.id} value={child.id}>
+                    {child.displayName} · {child.className}{child.sectionName ? ` · ${child.sectionName}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <div className="parent-dashboard-current-child">
+          <span className="parent-dashboard-current-label">CURRENTLY VIEWING</span>
+          <div className="parent-dashboard-current-profile">
+            <span className="parent-dashboard-avatar">{student.firstName.slice(0,1).toUpperCase()}{student.lastName.slice(0,1).toUpperCase()}</span>
+            <div><strong>{student.displayName}</strong><small>{student.className}{student.sectionName ? ` · ${student.sectionName}` : ''}</small></div>
+            <Flame size={20} />
+          </div>
+          <div className="parent-dashboard-current-stats">
+            <div><span>Attendance</span><strong>{student.attendance.percentage === null ? '—' : `${student.attendance.percentage}%`}</strong></div>
+            <div><span>Outstanding</span><strong>{money(student.fees.totalOutstanding)}</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="parent-dashboard-metrics" aria-label="Student summary">
+        {dashboardMetrics.map((metric) => <WorkspaceMetricCard key={metric.label} metric={metric} />)}
       </section>
 
       <section className="parent-dashboard-academic-grid">

@@ -16,7 +16,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: var(--color-accent, #0f766e);
+  color: #0a0a0a;
   text-decoration: none;
   font-size: 13px;
   font-weight: 650;
@@ -24,14 +24,15 @@
 .enroll-panel {
   background: var(--color-surface, #fff);
   border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 12px;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgb(10 10 10 / 5%);
   overflow: hidden;
 }
 .enroll-stepper {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--color-border, #e2e8f0);
-  background: #f8fafc;
+  background: #fafaf9;
 }
 .enroll-step {
   display: flex;
@@ -45,6 +46,10 @@
   color: #64748b;
   font: inherit;
   font-size: 13px;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
 }
 .enroll-step span {
   display: grid;
@@ -56,8 +61,9 @@
   background: white;
 }
 .enroll-step.active {
-  border-bottom-color: #111827;
-  color: #111827;
+  border-bottom-color: var(--theme-accent, #b8944d);
+  color: #0a0a0a;
+  background: #fff;
 }
 .enroll-step.active span,
 .enroll-step.complete span {
@@ -124,8 +130,8 @@
   display: grid;
   place-items: center;
   border-radius: 9px;
-  background: #e8f5f3;
-  color: #0f766e;
+  background: #f5f1e8;
+  color: #8b6a2e;
   font-size: 12px;
   font-weight: 700;
 }
@@ -133,7 +139,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #0f766e;
+  color: #8b6a2e;
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
@@ -162,7 +168,7 @@
   gap: 12px;
   padding: 18px 26px;
   border-top: 1px solid #e2e8f0;
-  background: #fbfcfd;
+  background: #fafaf9;
 }
 .enroll-footer > span {
   color: #64748b;
@@ -296,24 +302,29 @@
   gap: 12px;
   padding: 12px;
   border: 1px dashed #cbd5e1;
-  border-radius: 7px;
+  border-radius: 10px;
   background: #fff;
   color: #334155;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
 }
 .enroll-photo-option:hover {
-  border-color: #0f9b8e;
-  background: #f8fdfc;
+  border-color: var(--theme-accent, #b8944d);
+  background: #faf8f3;
 }
 .enroll-photo-option .enroll-photo-icon {
   display: grid;
   place-items: center;
   flex: 0 0 48px;
   height: 48px;
-  border-radius: 6px;
-  background: #f1f5f9;
-  color: #64748b;
+  border: 1px solid #eee5d4;
+  border-radius: 9px;
+  background: #faf7f0;
+  color: #8b6a2e;
 }
 .enroll-photo-option strong {
   display: block;
@@ -339,9 +350,9 @@
   gap: 10px;
   margin: -10px 0 20px;
   padding: 8px 10px;
-  border: 1px solid #dbe7e5;
-  border-radius: 7px;
-  background: #f8fdfc;
+  border: 1px solid #e8dfcc;
+  border-radius: 9px;
+  background: #fcfaf6;
   font-size: 12px;
 }
 .enroll-photo-selected img {
@@ -357,7 +368,7 @@
 .enroll-photo-selected button {
   border: 0;
   background: none;
-  color: #0f766e;
+  color: #8b6a2e;
   font-size: 11px;
   font-weight: 650;
   cursor: pointer;
@@ -368,11 +379,11 @@
 .enroll-basic-label {
   margin: 0 0 12px;
   padding-bottom: 9px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #526477;
+  border-bottom: 1px solid #eee5d4;
+  color: #334155;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.09em;
 }
 .enroll-number-heading {
   display: flex;
@@ -446,7 +457,7 @@
 }
 .enroll-admission-choice input {
   margin-top: 3px;
-  accent-color: #0f9b8e;
+  accent-color: var(--theme-accent, #b8944d);
 }
 .enroll-admission-choice strong {
   display: block;
@@ -474,9 +485,10 @@
   border-top: 1px solid #e7edf0;
 }
 .enroll-family-choice.selected {
-  border: 1px solid #31b69e;
-  border-radius: 6px;
-  background: #fcfffe;
+  border: 1px solid #c7a96b;
+  border-radius: 8px;
+  background: #fcfaf6;
+  box-shadow: inset 3px 0 0 var(--theme-accent, #b8944d);
 }
 .enroll-family-number {
   max-width: 260px;
@@ -588,4 +600,93 @@
   color: #b91c1c;
   font-size: 11px;
   font-weight: 500;
+}
+
+/* Student enrollment hero */
+.enroll-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 150px;
+  padding: 24px 28px 27px;
+  border: 1px solid #242424;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent) 18%, transparent), transparent 38%),
+    #0a0a0a;
+  box-shadow: 0 12px 30px rgb(10 10 10 / 9%);
+}
+.enroll-heading::after {
+  position: absolute;
+  bottom: 0;
+  left: 28px;
+  width: 68px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
+  content: '';
+}
+.enroll-heading > div {
+  position: relative;
+  z-index: 1;
+}
+.enroll-heading .eyebrow {
+  margin-top: 12px;
+  color: var(--theme-accent-strong, #947238);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+.enroll-heading h1 {
+  margin: 8px 0 6px;
+  color: #fff;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.enroll-heading > div > p:last-child {
+  color: rgb(255 255 255 / 68%);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.enroll-heading .enroll-back {
+  color: rgb(255 255 255 / 78%);
+  transition: color 160ms ease;
+}
+.enroll-heading .enroll-back:hover {
+  color: var(--theme-accent-strong, #947238);
+}
+.enroll-step:hover:not(.active) {
+  background: #f5f5f4;
+  color: #0a0a0a;
+}
+.enroll-field input:focus,
+.enroll-field select:focus,
+.enroll-inline select:focus,
+.enroll-registration > input:focus,
+.enroll-family-number > input:focus,
+.enroll-family-name input:focus {
+  border-color: var(--theme-accent, #b8944d);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 14%, transparent);
+}
+.enroll-footer .button-primary {
+  border-color: #0a0a0a;
+  background: #0a0a0a;
+  color: #fff;
+}
+.enroll-footer .button-primary:hover {
+  border-color: #292929;
+  background: #292929;
+}
+@media (max-width: 680px) {
+  .enroll-heading {
+    min-height: 0;
+    padding: 21px 18px 23px;
+    border-radius: 15px;
+  }
+  .enroll-heading::after {
+    left: 18px;
+  }
 }

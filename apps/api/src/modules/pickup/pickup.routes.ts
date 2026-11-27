@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { AppError } from '../../errors/app-error.js';
@@ -82,6 +82,15 @@ function organizationContext(response: {
     campusIds: context.campusIds ?? [],
     role: context.role ?? '',
   };
+}
+
+function authenticatedUserId(response: Response): string {
+  const userId = (response.locals as { auth?: { user?: { id?: string } } }).auth
+    ?.user?.id;
+  if (!userId) {
+    throw new AppError(401, 'AUTHENTICATION_REQUIRED', 'Sign in to continue.');
+  }
+  return userId;
 }
 
 function defaultAuthenticate() {
@@ -204,7 +213,7 @@ export function createPickupRouter(
       const { organizationId } = organizationContext(response);
       const studentId = objectId(request.params.studentId, 'student');
       const body = bodyObject(request.body);
-      const userId = response.locals?.session?.userId ?? 'unknown';
+      const userId = authenticatedUserId(response);
 
       const input: CreatePickupPassInput = {
         pickupPersonId: objectId(body.pickupPersonId, 'pickup person'),
@@ -233,7 +242,7 @@ export function createPickupRouter(
     asyncHandler(async (request, response) => {
       const { organizationId } = organizationContext(response);
       const body = bodyObject(request.body);
-      const staffId = response.locals?.session?.userId ?? 'staff';
+      const staffId = authenticatedUserId(response);
 
       const input: VerifyPickupInput = {
         passCode: stringField(body, 'passCode', 20)!,
@@ -263,7 +272,7 @@ export function createPickupRouter(
     asyncHandler(async (request, response) => {
       const { organizationId } = organizationContext(response);
       const body = bodyObject(request.body);
-      const staffId = response.locals?.session?.userId ?? 'staff';
+      const staffId = authenticatedUserId(response);
 
       const input: ManualOverridePickupInput = {
         studentId: objectId(body.studentId, 'student'),

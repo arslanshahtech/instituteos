@@ -243,7 +243,7 @@ describe('AttendanceStudentsWorkspace', () => {
     expect(screen.getByText('First Year · Section A')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Aisha Khan leave' }),
-    ).toHaveTextContent('LB');
+    ).toHaveTextContent('LV');
   });
 
   it('preserves unsaved marks when class filters change', async () => {

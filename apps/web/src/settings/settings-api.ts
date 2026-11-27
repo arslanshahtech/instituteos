@@ -45,6 +45,8 @@ export interface OrganizationSettings {
     allowedStatuses: Array<'present' | 'absent' | 'half-day' | 'on-leave'>;
   };
   staffSetup: StaffSetup;
+  navigation: { layout: 'top' | 'sidebar' };
+  appearance: { theme: 'obsidian-gold' | 'midnight-sapphire' | 'emerald-luxe' | 'royal-amethyst' | 'arctic-platinum' | 'champagne-ivory' | 'graphite-silver' | 'teal-ocean' | 'navy-elite' | 'sage-forest' | 'violet-mist' | 'jade-luxe' | 'coastal-blue' | 'plum-silk' | 'olive-stone' | 'iceberg' };
   createdAt: string;
   updatedAt: string;
 }
@@ -58,6 +60,8 @@ export type OrganizationSettingsInput = Partial<
     | 'notifications'
     | 'teacherSelfAttendance'
     | 'staffSetup'
+    | 'navigation'
+    | 'appearance'
   >
 >;
 
@@ -66,6 +70,24 @@ const settingsQueryKey = (organizationId: string) =>
 
 const settingsPath = (organizationId: string) =>
   `/organizations/${encodeURIComponent(organizationId)}/settings`;
+
+export type OrganizationTheme = OrganizationSettings['appearance']['theme'];
+
+export function getOrganizationTheme(organizationId: string) {
+  return apiRequest<{ theme: OrganizationTheme }>(
+    `/organizations/${encodeURIComponent(organizationId)}/theme`,
+  );
+}
+
+export function useOrganizationTheme(organizationId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['organization-theme', organizationId],
+    queryFn: () => getOrganizationTheme(organizationId),
+    enabled: Boolean(organizationId) && enabled,
+    retry: false,
+    staleTime: 60_000,
+  });
+}
 
 export function getOrganizationSettings(organizationId: string) {
   return apiRequest<{ settings: OrganizationSettings }>(
@@ -104,10 +126,19 @@ export function useUpdateOrganizationSettings(organizationId: string) {
   return useMutation({
     mutationFn: (input: OrganizationSettingsInput) =>
       updateOrganizationSettings(organizationId, input),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: settingsQueryKey(organizationId),
+    onSuccess: async (response) => {
+      queryClient.setQueryData(settingsQueryKey(organizationId), response);
+      queryClient.setQueryData(['organization-theme', organizationId], {
+        theme: response.settings.appearance.theme,
       });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: settingsQueryKey(organizationId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['organization-theme', organizationId],
+        }),
+      ]);
       showToast('Organization settings saved.');
     },
   });

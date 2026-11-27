@@ -7,6 +7,8 @@ import {
   listInquiries,
   reviewApplication,
   updateInquiryStatus,
+  updateApplicationDocumentChecklist,
+  verifyApplicationDocument,
 } from './admissions-api.js';
 import { studentsQueryKey } from '../students/student-queries.js';
 import type {
@@ -105,6 +107,11 @@ export function useReviewApplication(
       status: ApplicationStatus;
       decisionReason?: string;
       campusId?: string;
+      confirmationFeeStatus?: 'not_required' | 'pending' | 'confirmed' | 'waived';
+      confirmationFeeReference?: string;
+      academicYearId?: string;
+      classId?: string;
+      sectionId?: string;
     }) => reviewApplication(organizationId, applicationId, input),
     onSuccess: async () => {
       await invalidateAdmissions(queryClient, organizationId);
@@ -115,11 +122,33 @@ export function useReviewApplication(
           applicationId,
         ],
       });
-      // Approval creates (or repairs) the student record, so refresh any
-      // open Students list/detail queries immediately.
+      // Enrollment creates the student record, so refresh open Students lists/details.
       await queryClient.invalidateQueries({
         queryKey: studentsQueryKey(organizationId),
       });
+    },
+  });
+}
+
+export function useVerifyApplicationDocument(organizationId: string, applicationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { documentId: string; status: 'pending' | 'verified' | 'rejected'; reviewNote?: string }) =>
+      verifyApplicationDocument(organizationId, applicationId, input.documentId, input),
+    onSuccess: async () => {
+      await invalidateAdmissions(queryClient, organizationId);
+      await queryClient.invalidateQueries({ queryKey: [...admissionsQueryKey(organizationId), 'application', applicationId] });
+    },
+  });
+}
+
+export function useUpdateApplicationDocumentChecklist(organizationId: string, applicationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { documentType: string; action: 'waive' | 'require'; note?: string }) =>
+      updateApplicationDocumentChecklist(organizationId, applicationId, input.documentType, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: [...admissionsQueryKey(organizationId), 'application', applicationId] });
     },
   });
 }

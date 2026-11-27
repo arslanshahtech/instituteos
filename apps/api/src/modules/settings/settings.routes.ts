@@ -54,6 +54,8 @@ function parseSettingsInput(value: unknown): OrganizationSettingsInput {
       'selfMarkingEnabled',
       'allowedStatuses',
     ],
+    navigation: ['layout'],
+    appearance: ['theme'],
     staffSetup: [
       'departments',
       'designations',
@@ -188,6 +190,21 @@ export function createSettingsRouter(
       'organization.update',
     ),
   ] as const;
+
+  // Every authenticated organization member receives only the active theme,
+  // so the organization's visual identity is consistent across all roles.
+  router.get(
+    '/:organizationId/theme',
+    authenticate,
+    resolveOrganization,
+    asyncHandler(async (_request, response) => {
+      const context = response.locals.organizationContext as {
+        organizationId: string;
+      };
+      const settings = await service.getSettings(context.organizationId);
+      response.status(200).json({ theme: settings.appearance.theme });
+    }),
+  );
 
   router.get(
     '/:organizationId/settings',

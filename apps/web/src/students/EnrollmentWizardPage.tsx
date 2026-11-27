@@ -479,7 +479,7 @@ export function EnrollmentWizardPage() {
     </section>
   );
   return (
-    <main className="page-stack enrollment-page">
+    <main className="page-stack enrollment-page reference-live-module">
       <header className="enroll-heading">
         <div>
           <Link

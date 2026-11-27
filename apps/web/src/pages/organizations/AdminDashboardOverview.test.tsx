@@ -226,7 +226,7 @@ describe('AdminDashboardOverview', () => {
     expect(
       screen.getByRole('link', { name: /Open Reports & Export/ }),
     ).toHaveAttribute('href', '/admin/organizations/org-1/reports');
-    expect(screen.getByText('Active Staff')).toBeInTheDocument();
+    expect(screen.getByText('Revenue Collected')).toBeInTheDocument();
     expect(screen.getByText('Total Billed')).toBeInTheDocument();
     expect(screen.getByText('Collected')).toBeInTheDocument();
     expect(screen.getByText('Dues')).toBeInTheDocument();

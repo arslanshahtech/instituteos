@@ -732,3 +732,168 @@
     transition: none;
   }
 }
+
+/* Premium teacher-facing student attendance finish. */
+.attendance-students-workspace .attendance-students-heading {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border: 1px solid #2c2922;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 92% 0%, rgb(190 158 91 / 20%), transparent 34%),
+    linear-gradient(125deg, #0b0b0b 0%, #191713 100%);
+  box-shadow: 0 12px 28px rgb(15 23 42 / 10%);
+}
+.attendance-students-workspace .attendance-students-heading h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 760;
+  letter-spacing: -.04em;
+}
+.attendance-students-workspace .attendance-students-heading p:last-child {
+  margin: 6px 0 0;
+  color: #c9c2b4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.attendance-students-workspace .attendance-students-metrics .attendance-metric-card {
+  min-height: 124px;
+  border-color: #e9e4da;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #fbfaf7 100%);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
+}
+.attendance-students-workspace .attendance-students-metrics .attendance-metric-card::before {
+  display: none;
+  content: none;
+}
+.attendance-students-workspace .attendance-students-metrics .reference-metric-progress {
+  display: none;
+}
+.attendance-students-workspace .attendance-students-metrics .reference-metric-icon,
+.attendance-students-workspace .attendance-students-metrics .attendance-students-metric-icon {
+  border-color: #f0dadd;
+  background: #fbebed;
+  color: #a34d5a;
+}
+.attendance-students-workspace .attendance-students-metrics .attendance-metric-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent-strong, #947238);
+  box-shadow: 0 10px 22px rgb(15 23 42 / 6%);
+}
+.attendance-students-workspace .attendance-students-filters {
+  border-color: #e8e5de;
+  border-radius: 15px;
+  box-shadow: 0 3px 14px rgb(15 23 42 / 3%);
+}
+.attendance-students-workspace .attendance-students-filters input:focus,
+.attendance-students-workspace .attendance-students-filters select:focus {
+  border-color: var(--theme-accent, #b8944d);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 15%, transparent);
+}
+.attendance-students-table-wrap {
+  overflow: hidden;
+  border-color: #e6e1d7;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgb(20 20 18 / 6%);
+}
+.attendance-students-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border-bottom: 1px solid #302d26;
+  background: linear-gradient(110deg, #10100f 0%, #1b1915 100%);
+}
+.attendance-students-table-toolbar-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.attendance-students-table-toolbar-copy strong {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: -.01em;
+}
+.attendance-students-table-toolbar-copy span {
+  color: #bdb5a6;
+  font-size: 10px;
+}
+.attendance-students-table-toolbar .attendance-students-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.attendance-students-table-toolbar .attendance-students-actions > .button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 7%);
+  color: #f5f1e8;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.attendance-students-table-toolbar .attendance-students-actions > .button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #c4a45f;
+  background: rgb(255 255 255 / 12%);
+}
+.attendance-students-table-toolbar .attendance-students-actions > .button:last-child {
+  border-color: #c5a45e;
+  background: linear-gradient(135deg, var(--theme-accent-strong, #947238), var(--theme-accent, #b8944d));
+  color: #17130b;
+}
+.attendance-students-table-toolbar .attendance-students-actions > .button:disabled {
+  opacity: .45;
+}
+.attendance-students-workspace .attendance-students-table thead th {
+  background: #f7f5f0;
+  color: #625d52;
+}
+@media (max-width: 640px) {
+  .attendance-students-workspace .attendance-students-heading { padding: 17px; }
+  .attendance-students-table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+  .attendance-students-table-toolbar .attendance-students-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .attendance-students-table-toolbar .attendance-students-actions > .button {
+    padding-inline: 7px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attendance-students-workspace .attendance-students-metrics .attendance-metric-card,
+  .attendance-students-table-toolbar .attendance-students-actions > .button {
+    transition: none;
+  }
+}
+
+
+/* Keep the register toolbar and column headings as one unified premium header. */
+.attendance-students-workspace .attendance-students-table-toolbar {
+  border-bottom-color: rgb(211 181 116 / 24%);
+}
+.attendance-students-workspace .attendance-students-table thead tr {
+  background: #171613;
+}
+.attendance-students-workspace .attendance-students-table thead th {
+  border-bottom-color: #3b3529;
+  background: #171613;
+  color: #e6d7b5;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.085em;
+}

@@ -20,7 +20,9 @@ import {
   BadgePercent,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { DataTable } from '../components/ui/DataTable.js';
+import type { LucideIcon } from 'lucide-react';
 import { Dialog } from '../components/ui/Dialog.js';
 import {
   EmptyState,
@@ -94,6 +96,35 @@ type Tab =
   | 'Payment History'
   | 'Fee Reminders'
   | 'Payroll';
+
+function FinanceMetricCard({
+  label,
+  value,
+  detail,
+  icon,
+  progress,
+  className,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  icon: LucideIcon;
+  progress: number;
+  className?: string;
+}) {
+  return (
+    <WorkspaceMetricCard
+      metric={{
+        label,
+        value,
+        detail,
+        icon,
+        progress: Math.max(0, Math.min(100, progress)),
+        className: className ?? 'finance-shared-metric',
+      }}
+    />
+  );
+}
 
 function financeTabFromSearch(search: string): Tab {
   const routeTab = new URLSearchParams(search).get('tab');
@@ -358,7 +389,7 @@ function FinanceField({
 }
 
 function initialFeeHeads(): FeeHeadDraft[] {
-  return [{ title: 'Tuition', amount: '', isOptional: false }];
+  return [{ title: 'Tuition Fee', amount: '', isOptional: false }];
 }
 
 function handlePrintReceipt(
@@ -919,7 +950,7 @@ export function FinanceDashboard() {
   const [structureYearId, setStructureYearId] = useState('');
   const [structureCampusId, setStructureCampusId] = useState('');
   const [structureClassId, setStructureClassId] = useState('');
-  const [structureSectionId, setStructureSectionId] = useState('');
+  const [feeSetupReturnTab, setFeeSetupReturnTab] = useState<'Fee Operations' | 'Fee Structures'>('Fee Operations');
   const [feeHeads, setFeeHeads] = useState<FeeHeadDraft[]>(initialFeeHeads);
   const [paymentInvoice, setPaymentInvoice] = useState<StudentInvoice | null>(
     null,
@@ -949,9 +980,6 @@ export function FinanceDashboard() {
   const activeAcademicYears = years.filter((year) => year.status === 'active');
   const filteredStructureClasses = classes.filter(
     (item) => !structureCampusId || item.campusId === structureCampusId,
-  );
-  const filteredStructureSections = sections.filter(
-    (section) => section.classId === structureClassId,
   );
 
   useEffect(() => {
@@ -1291,7 +1319,6 @@ export function FinanceDashboard() {
     setStructureYearId(structure.academicYearId);
     setStructureCampusId(structure.campusId);
     setStructureClassId(structure.classId);
-    setStructureSectionId('');
     setFeeHeads(
       structure.feeHeads.map((head) => ({
         title: head.title,
@@ -1307,7 +1334,6 @@ export function FinanceDashboard() {
     setStructureYearId('');
     setStructureCampusId('');
     setStructureClassId('');
-    setStructureSectionId('');
     setFeeHeads(initialFeeHeads());
   }
 
@@ -1346,6 +1372,8 @@ export function FinanceDashboard() {
       toast.showToast(
         editingFeeId ? 'Fee structure updated.' : 'Fee structure created.',
       );
+      setFeeSetupReturnTab('Fee Structures');
+      setTab('Fee Structures');
     } catch (error) {
       setFormError(apiMessage(error));
     }
@@ -1471,7 +1499,7 @@ export function FinanceDashboard() {
       {tab === 'All' ? (
         <header className="page-heading finance-page-heading reference-dashboard-heading">
           <div>
-            <h1>Financial Overview</h1>
+            <h1>Finance</h1>
             <p className="page-description">
               Track collections, outstanding fees and expenses across your
               institute.
@@ -1505,14 +1533,13 @@ export function FinanceDashboard() {
             </Link>
           </div>
         </header>
-      ) : (
+      ) : tab === 'Fee setup' ? null : (
         <header
-          className={`page-heading finance-page-heading${tab === 'Fee setup' || tab === 'Create invoices' || tab === 'Concessions' || tab === 'Challan Management' ? ' finance-fee-setup-heading' : ''}${tab === 'Expenses' ? ' finance-expense-page-heading' : ''}`}
+          className={`page-heading finance-page-heading${tab === 'Create invoices' || tab === 'Concessions' || tab === 'Challan Management' ? ' finance-fee-setup-heading' : ''}${tab === 'Expenses' ? ' finance-expense-page-heading' : ''}`}
         >
           <div>
             <h1>
-              {(tab === 'Fee setup' ||
-                tab === 'Create invoices' ||
+              {(tab === 'Create invoices' ||
                 tab === 'Concessions' ||
                 tab === 'Challan Management' ||
                 tab === 'Payment History' ||
@@ -1534,7 +1561,6 @@ export function FinanceDashboard() {
                       setTab('Payments');
                       return;
                     }
-                    if (tab === 'Fee setup') resetStructureForm();
                     setFormError('');
                     setGenerationSummary('');
                     setTab('Fee Operations');
@@ -1553,9 +1579,7 @@ export function FinanceDashboard() {
                     ? 'Fee Reminders'
                     : tab === 'Fee Operations'
                       ? 'Fee Operations'
-                      : tab === 'Fee setup'
-                        ? 'Fee Setup'
-                        : tab === 'Create invoices'
+                      : tab === 'Create invoices'
                           ? 'Create Invoice'
                           : tab === 'Challan Management'
                             ? 'Challan Management'
@@ -1572,9 +1596,7 @@ export function FinanceDashboard() {
                       ? 'Review outstanding fees and send WhatsApp reminders.'
                       : tab === 'Fee Operations'
                         ? 'Set up fee plans, prepare student billing and manage fee workflows.'
-                        : tab === 'Fee setup'
-                          ? 'Configure academic-year fee plans and required or optional charges.'
-                          : tab === 'Create invoices'
+                        : tab === 'Create invoices'
                             ? 'Create invoices for a selected class.'
                             : tab === 'Challan Management'
                               ? 'Find, select and print student fee challans.'
@@ -1599,90 +1621,53 @@ export function FinanceDashboard() {
       {tab === 'All' && (
         <>
           <section
-            className="reference-metrics-grid finance-overview-metrics"
+            className="workspace-metric-grid reference-metrics-grid finance-overview-metrics"
             aria-label="Finance summary"
           >
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <WalletCards size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Total collected</span>
-                <span className="finance-metric-dot finance-dot-green" />
-              </div>
-              <strong>{currency(collectedTotal)}</strong>
-              <small>{payments.length} recorded payments</small>
-              <span className="finance-metric-track">
-                <i
-                  style={{
-                    width:
-                      collectedTotal + expenseTotal > 0
-                        ? `${Math.min(100, (collectedTotal / (collectedTotal + expenseTotal)) * 100)}%`
-                        : '0%',
-                  }}
-                />
-              </span>
-            </article>
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <ReceiptText size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Pending dues</span>
-                <span className="finance-metric-dot finance-dot-amber" />
-              </div>
-              <strong>{currency(pendingTotal)}</strong>
-              <small>
-                {
-                  invoices.filter(
-                    (invoice) => invoice.totalAmount > invoice.paidAmount,
-                  ).length
-                }{' '}
-                invoices with outstanding balances
-              </small>
-              <span className="finance-metric-track">
-                <i
-                  className="finance-track-amber"
-                  style={{ width: pendingTotal > 0 ? '54%' : '0%' }}
-                />
-              </span>
-            </article>
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Overdue</span>
-                <span className="finance-metric-dot finance-dot-red" />
-              </div>
-              <strong>{currency(overdueTotal)}</strong>
-              <small>
-                {
-                  invoices.filter((invoice) => invoice.status === 'overdue')
-                    .length
-                }{' '}
-                invoices need follow-up
-              </small>
-              <span className="finance-metric-track">
-                <i
-                  className="finance-track-red"
-                  style={{ width: overdueTotal > 0 ? '36%' : '0%' }}
-                />
-              </span>
-            </article>
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <Banknote size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Expenses</span>
-              </div>
-              <strong>{currency(expenseTotal)}</strong>
-              <small>Net collection {currency(netTotal)}</small>
-              <span className="finance-expense-breakdown">
-                Across {expenses.length} recorded expenses
-              </span>
-            </article>
+            <FinanceMetricCard
+              label="Total collected"
+              value={currency(collectedTotal)}
+              detail={payments.length + ' recorded payments'}
+              icon={WalletCards}
+              progress={
+                collectedTotal + expenseTotal > 0
+                  ? (collectedTotal / (collectedTotal + expenseTotal)) * 100
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Pending dues"
+              value={currency(pendingTotal)}
+              detail={invoices.filter((invoice) => invoice.totalAmount > invoice.paidAmount).length + ' invoices with outstanding balances'}
+              icon={ReceiptText}
+              progress={
+                pendingTotal + collectedTotal > 0
+                  ? (pendingTotal / (pendingTotal + collectedTotal)) * 100
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Overdue"
+              value={currency(overdueTotal)}
+              detail={invoices.filter((invoice) => invoice.status === 'overdue').length + ' invoices need follow-up'}
+              icon={ArrowUpRight}
+              progress={
+                pendingTotal > 0
+                  ? (overdueTotal / pendingTotal) * 100
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Expenses"
+              value={currency(expenseTotal)}
+              detail={'Net collection ' + currency(netTotal) + ' · ' + expenses.length + ' recorded expenses'}
+              icon={Banknote}
+              progress={
+                collectedTotal + expenseTotal > 0
+                  ? (expenseTotal / (collectedTotal + expenseTotal)) * 100
+                  : 0
+              }
+            />
           </section>
 
           <section
@@ -1732,16 +1717,19 @@ export function FinanceDashboard() {
         >
           <div className="finance-section-heading">
             <div>
-              <h2>Fee management</h2>
+              <h2>Quick Actions</h2>
               <p>
-                Choose a workflow to configure fees or manage student billing.
+                Choose a fee workflow to configure plans or manage student billing.
               </p>
             </div>
           </div>
           <div className="finance-operations-grid">
             <button
               className="finance-operation-card"
-              onClick={() => setTab('Fee setup')}
+              onClick={() => {
+                setFeeSetupReturnTab('Fee Operations');
+                setTab('Fee setup');
+              }}
               type="button"
             >
               <span className="finance-operation-icon">
@@ -2329,7 +2317,10 @@ export function FinanceDashboard() {
               >
                 Generate invoices
               </Button>
-              <Button onClick={() => setTab('Fee setup')} type="button">
+              <Button onClick={() => {
+                setFeeSetupReturnTab('Fee Structures');
+                setTab('Fee setup');
+              }} type="button">
                 <Plus size={14} aria-hidden="true" /> Fee setup
               </Button>
             </div>
@@ -2378,6 +2369,7 @@ export function FinanceDashboard() {
                     <Button
                       onClick={() => {
                         startEdit(structure);
+                        setFeeSetupReturnTab('Fee Structures');
                         setTab('Fee setup');
                       }}
                       type="button"
@@ -2399,95 +2391,60 @@ export function FinanceDashboard() {
       )}
 
       {tab === 'Payments' && (
-        <section
-          className="finance-section finance-payment-overview"
-          aria-label="Payment overview"
-        >
-          <div className="finance-section-heading finance-payment-overview-heading">
-            <div>
-              <h2>Payment Overview</h2>
-              <p>
-                A focused summary of collections and remaining fee balances.
-              </p>
-            </div>
-          </div>
+        <>
           <section
-            className="reference-metrics-grid finance-overview-metrics"
+            className="workspace-metric-grid reference-metrics-grid finance-overview-metrics"
             aria-label="Payment summary"
           >
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <WalletCards size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Total Collected</span>
-                <span className="finance-metric-dot finance-dot-green" />
-              </div>
-              <strong>{currency(paymentOverviewTotal)}</strong>
-              <small>
-                All-time · {paymentOverviewPayments.length} recorded payments
-              </small>
-              <span className="finance-metric-track">
-                <i
-                  style={{ width: paymentOverviewTotal > 0 ? '100%' : '0%' }}
-                />
-              </span>
-            </article>
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <Banknote size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">
-                  Today's Collection
-                </span>
-                <span className="finance-metric-dot finance-dot-green" />
-              </div>
-              <strong>{currency(todayCollection)}</strong>
-              <small>Payments received today</small>
-              <span className="finance-metric-track">
-                <i style={{ width: todayCollection > 0 ? '100%' : '0%' }} />
-              </span>
-            </article>
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <ReceiptText size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Outstanding</span>
-                <span className="finance-metric-dot finance-dot-amber" />
-              </div>
-              <strong>{currency(outstandingBalance)}</strong>
-              <small>
-                {outstandingInvoiceCount} invoices with a remaining balance
-              </small>
-              <span className="finance-metric-track">
-                <i
-                  className="finance-track-amber"
-                  style={{ width: outstandingBalance > 0 ? '54%' : '0%' }}
-                />
-              </span>
-            </article>
-            <article className="reference-metric-card">
-              <div className="admin-metric-heading">
-                <span className="reference-metric-icon">
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </span>
-                <span className="reference-metric-label">Payment Count</span>
-              </div>
-              <strong>
-                {paymentOverviewPayments.length.toLocaleString('en-PK')}
-              </strong>
-              <small>All-time recorded payment transactions</small>
-              <span className="finance-expense-breakdown">
-                Includes full and partial payments
-              </span>
-            </article>
+            <FinanceMetricCard
+              label="Total Collected"
+              value={currency(paymentOverviewTotal)}
+              detail={'All-time · ' + paymentOverviewPayments.length + ' recorded payments'}
+              icon={WalletCards}
+              progress={paymentOverviewTotal > 0 ? 100 : 0}
+            />
+            <FinanceMetricCard
+              label="Today's Collection"
+              value={currency(todayCollection)}
+              detail="Payments received today"
+              icon={Banknote}
+              progress={todayCollection > 0 ? 100 : 0}
+            />
+            <FinanceMetricCard
+              label="Outstanding"
+              value={currency(outstandingBalance)}
+              detail={outstandingInvoiceCount + ' invoices with a remaining balance'}
+              icon={ReceiptText}
+              progress={
+                outstandingBalance + paymentOverviewTotal > 0
+                  ? (outstandingBalance / (outstandingBalance + paymentOverviewTotal)) * 100
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Payment Count"
+              value={paymentOverviewPayments.length.toLocaleString('en-PK')}
+              detail="All-time recorded payment transactions, including full and partial payments"
+              icon={ArrowUpRight}
+              progress={paymentOverviewPayments.length > 0 ? 100 : 0}
+            />
           </section>
           <section
-            className="finance-payment-quick-actions"
-            aria-label="Payment actions"
+            className="finance-section finance-payment-overview"
+            aria-label="Payment overview"
           >
+            <div className="finance-section-heading finance-payment-overview-heading">
+              <div>
+                <h2>Payment Overview</h2>
+                <p>
+                  A focused summary of collections and remaining fee balances.
+                </p>
+              </div>
+            </div>
+            <section
+              className="finance-payment-quick-actions"
+              aria-label="Payment actions"
+            >
             <div className="finance-section-heading">
               <div>
                 <h2>Quick Actions</h2>
@@ -2541,8 +2498,9 @@ export function FinanceDashboard() {
                 </span>
               </button>
             </div>
+            </section>
           </section>
-        </section>
+        </>
       )}
 
       {tab === 'Payment History' && (
@@ -2887,67 +2845,49 @@ export function FinanceDashboard() {
       )}
 
       {tab === 'Expenses' && (
-        <section className="finance-section" aria-label="Expense records">
-          <div className="finance-section-heading">
-            <div>
-              <h2>
-                {new URLSearchParams(location.search).get('tab') === 'payroll'
-                  ? 'Payroll & salaries'
-                  : 'Expenses'}
-              </h2>
-              <p>
-                Track operating costs with date, category, method and supporting
-                reference.
-              </p>
-            </div>
-            <div className="finance-section-heading-actions finance-expense-heading-actions">
-              <span className="finance-result-count">
-                {visibleExpenses.length}{' '}
-                {visibleExpenses.length === 1 ? 'expense' : 'expenses'}
-              </span>
-            </div>
-          </div>
+        <>
           <div
-            className="finance-expense-summary-grid"
+            className="workspace-metric-grid reference-metrics-grid finance-overview-metrics finance-expense-summary-grid"
             aria-label="Expense summary"
           >
-            <article className="finance-expense-summary-card">
-              <span>Total expenses</span>
-              <strong>{currency(expenseTotal)}</strong>
-              <small>Recorded in the selected period</small>
-            </article>
-            <article className="finance-expense-summary-card">
-              <span>Monthly budgets</span>
-              <strong>{currency(expenseBudgetTotal)}</strong>
-              <small>Across selected campus and categories</small>
-            </article>
-            <article className="finance-expense-summary-card">
-              <span>
-                {expenseBudgetRemaining >= 0
-                  ? 'Budget remaining'
-                  : 'Over budget'}
-              </span>
-              <strong
-                className={expenseBudgetRemaining < 0 ? 'is-over-budget' : ''}
-              >
-                {currency(Math.abs(expenseBudgetRemaining))}
-              </strong>
-              <small>
-                {expenseBudgetRemaining < 0
-                  ? 'Above the combined budget'
-                  : 'Available from combined budgets'}
-              </small>
-            </article>
-            <article className="finance-expense-summary-card">
-              <span>Expense records</span>
-              <strong>{expenses.length.toLocaleString('en-PK')}</strong>
-              <small>
-                {expenseOverBudgetCategories
-                  ? `${expenseOverBudgetCategories} categories over budget`
-                  : 'Across all expense categories'}
-              </small>
-            </article>
+            <FinanceMetricCard
+              label="Total expenses"
+              value={currency(expenseTotal)}
+              detail="Recorded in the selected period"
+              icon={Banknote}
+              progress={expenseTotal > 0 ? 100 : 0}
+            />
+            <FinanceMetricCard
+              label="Monthly budgets"
+              value={currency(expenseBudgetTotal)}
+              detail="Across selected campus and categories"
+              icon={WalletCards}
+              progress={expenseBudgetTotal > 0 ? 100 : 0}
+            />
+            <FinanceMetricCard
+              label={expenseBudgetRemaining >= 0 ? 'Budget remaining' : 'Over budget'}
+              value={currency(Math.abs(expenseBudgetRemaining))}
+              detail={expenseBudgetRemaining < 0 ? 'Above the combined budget' : 'Available from combined budgets'}
+              icon={ArrowUpRight}
+              progress={
+                expenseBudgetTotal > 0
+                  ? Math.min(100, (Math.abs(expenseBudgetRemaining) / expenseBudgetTotal) * 100)
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Expense records"
+              value={expenses.length.toLocaleString('en-PK')}
+              detail={
+                expenseOverBudgetCategories
+                  ? expenseOverBudgetCategories + ' categories over budget'
+                  : 'Across all expense categories'
+              }
+              icon={ReceiptText}
+              progress={expenses.length > 0 ? 100 : 0}
+            />
           </div>
+          <section className="finance-section" aria-label="Expense records">
           <div className="finance-expense-category-heading">
             <div>
               <h3>Expense categories</h3>
@@ -3235,20 +3175,50 @@ export function FinanceDashboard() {
               />
             )}
           </div>
-        </section>
+          </section>
+        </>
       )}
 
       {tab === 'Ledger' && (
-        <section className="finance-section" aria-label="Financial ledger">
-          <div className="finance-section-heading">
-            <div>
-              <h2>Ledger</h2>
-              <p>Track all recorded money movements.</p>
-            </div>
-            <div className="finance-section-heading-actions">
-              <span className="finance-result-count">
-                {ledgerRows.length} entries
-              </span>
+        <>
+          <div className="workspace-metric-grid reference-metrics-grid finance-overview-metrics finance-ledger-summary">
+            <FinanceMetricCard
+              label="Money received"
+              value={currency(ledgerReceivedTotal)}
+              detail="Recorded collections and receipts"
+              icon={Banknote}
+              progress={
+                ledgerReceivedTotal + ledgerPaidTotal > 0
+                  ? (ledgerReceivedTotal / (ledgerReceivedTotal + ledgerPaidTotal)) * 100
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Money paid"
+              value={currency(ledgerPaidTotal)}
+              detail="Recorded expenses and payouts"
+              icon={WalletCards}
+              progress={
+                ledgerReceivedTotal + ledgerPaidTotal > 0
+                  ? (ledgerPaidTotal / (ledgerReceivedTotal + ledgerPaidTotal)) * 100
+                  : 0
+              }
+            />
+            <FinanceMetricCard
+              label="Net movement"
+              value={currency(ledgerReceivedTotal - ledgerPaidTotal)}
+              detail="Received less paid"
+              icon={ArrowUpRight}
+              progress={
+                ledgerReceivedTotal + ledgerPaidTotal > 0
+                  ? (Math.abs(ledgerReceivedTotal - ledgerPaidTotal) / (ledgerReceivedTotal + ledgerPaidTotal)) * 100
+                  : 0
+              }
+            />
+          </div>
+          <section className="finance-section" aria-label="Financial ledger">
+            <div className="finance-section-heading finance-ledger-toolbar">
+              <span className="finance-result-count">{ledgerRows.length} entries</span>
               <Button
                 disabled={!ledgerRows.length}
                 onClick={() => exportFinanceLedger(ledgerRows)}
@@ -3258,21 +3228,6 @@ export function FinanceDashboard() {
                 <Download size={14} aria-hidden="true" /> Export ledger
               </Button>
             </div>
-          </div>
-          <div className="finance-ledger-summary">
-            <div>
-              <span>Money received</span>
-              <strong>{currency(ledgerReceivedTotal)}</strong>
-            </div>
-            <div>
-              <span>Money paid</span>
-              <strong>{currency(ledgerPaidTotal)}</strong>
-            </div>
-            <div>
-              <span>Net movement</span>
-              <strong>{currency(ledgerReceivedTotal - ledgerPaidTotal)}</strong>
-            </div>
-          </div>
           <div
             className="finance-ledger-account-filters"
             aria-label="Filter ledger transactions"
@@ -3380,7 +3335,8 @@ export function FinanceDashboard() {
               description="Recorded fee collections, paid expenses and salary payments will appear here."
             />
           )}
-        </section>
+          </section>
+        </>
       )}
 
       {tab === 'Challan Management' && (
@@ -4175,7 +4131,19 @@ export function FinanceDashboard() {
         </section>
       )}
 
-      {tab === 'Fee setup' && (
+      <Dialog
+        open={tab === 'Fee setup'}
+        title={editingFeeId ? 'Edit fee structure' : 'Create fee structure'}
+        description="Choose a class and add simple named charges such as tuition, monthly or admission fees."
+        className="finance-fee-setup-dialog"
+        onOpenChange={(open) => {
+          if (!open) {
+            resetStructureForm();
+            setFormError('');
+            setTab(feeSetupReturnTab);
+          }
+        }}
+      >
         <div className="finance-structure-layout">
           <section className="finance-section finance-form-section">
             <div className="finance-section-heading">
@@ -4229,7 +4197,6 @@ export function FinanceDashboard() {
                     onChange={(event) => {
                       setStructureCampusId(event.target.value);
                       setStructureClassId('');
-                      setStructureSectionId('');
                     }}
                   >
                     <option value="">Select campus</option>
@@ -4247,39 +4214,12 @@ export function FinanceDashboard() {
                     value={structureClassId}
                     onChange={(event) => {
                       setStructureClassId(event.target.value);
-                      setStructureSectionId('');
                     }}
                   >
                     <option value="">Select class</option>
                     {filteredStructureClasses.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </FinanceField>
-                <FinanceField label="Section">
-                  <select
-                    className="finance-select"
-                    value={structureSectionId}
-                    disabled={
-                      !structureClassId ||
-                      filteredStructureSections.length === 0
-                    }
-                    onChange={(event) =>
-                      setStructureSectionId(event.target.value)
-                    }
-                  >
-                    <option value="">
-                      {structureClassId
-                        ? filteredStructureSections.length
-                          ? 'All sections'
-                          : 'No sections available'
-                        : 'Select a class first'}
-                    </option>
-                    {filteredStructureSections.map((section) => (
-                      <option key={section.id} value={section.id}>
-                        {section.name}
                       </option>
                     ))}
                   </select>
@@ -4306,7 +4246,8 @@ export function FinanceDashboard() {
                       <FinanceField label="Fee head">
                         <input
                           maxLength={100}
-                          placeholder="e.g. Tuition"
+                          placeholder="e.g. Tuition Fee, Monthly Fee or Admission Fee"
+                          list="finance-fee-head-suggestions"
                           required
                           value={head.title}
                           onChange={(event) =>
@@ -4379,24 +4320,53 @@ export function FinanceDashboard() {
                       </Button>
                     </div>
                   ))}
+                  <datalist id="finance-fee-head-suggestions">
+                    <option value="Tuition Fee" />
+                    <option value="Monthly Fee" />
+                    <option value="Admission Fee" />
+                    <option value="Annual Fee" />
+                    <option value="Examination Fee" />
+                    <option value="Transport Fee" />
+                    <option value="Registration Fee" />
+                    <option value="Other Fee" />
+                  </datalist>
                 </div>
-                <div className="finance-plan-total" aria-live="polite">
-                  <span>Required fee total</span>
-                  <strong>
-                    {currency(
-                      feeHeads.reduce(
-                        (sum, head) =>
-                          sum +
-                          (head.isOptional
-                            ? 0
-                            : Math.max(0, Number(head.amount) || 0)),
-                        0,
-                      ),
-                    )}
-                  </strong>
-                  <small>
-                    Optional charges are excluded from the required total.
-                  </small>
+                <div className="finance-plan-preview" aria-live="polite">
+                  <div className="finance-plan-preview-heading">
+                    <div>
+                      <span>PLAN PREVIEW</span>
+                      <strong>{structureName.trim() || 'New fee plan'}</strong>
+                    </div>
+                    <strong>
+                      {currency(
+                        feeHeads.reduce(
+                          (sum, head) =>
+                            sum +
+                            (head.isOptional
+                              ? 0
+                              : Math.max(0, Number(head.amount) || 0)),
+                          0,
+                        ),
+                      )}
+                    </strong>
+                  </div>
+                  <div className="finance-plan-preview-context">
+                    <span>{structureCampusId ? campusName(structureCampusId, campuses) : 'Select campus'}</span>
+                    <span>{structureYearId ? yearName(structureYearId, years) : 'Select academic year'}</span>
+                    <span>{structureClassId ? className(structureClassId, classes) : 'Select class'}</span>
+                  </div>
+                  <div className="finance-plan-preview-heads">
+                    {feeHeads.map((head, index) => (
+                      <div key={head.title + '-' + index}>
+                        <span>
+                          {head.title.trim() || 'Fee head ' + (index + 1)}
+                          {head.isOptional && <small>Optional</small>}
+                        </span>
+                        <strong>{currency(Math.max(0, Number(head.amount) || 0))}</strong>
+                      </div>
+                    ))}
+                  </div>
+                  <small>Optional charges are shown separately and are not included in the required total.</small>
                 </div>
                 <div className="finance-form-actions">
                   <Button
@@ -4501,7 +4471,7 @@ export function FinanceDashboard() {
             )}
           </section>
         </div>
-      )}
+      </Dialog>
 
       <Dialog
         open={budgetDialogOpen}

@@ -75,15 +75,19 @@ describe('AcademicSessionsReferenceView', () => {
         ]}
         summary={summary}
         canWrite
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
     );
 
-    expect(
-      screen.getByRole('heading', { name: 'Academy Session' }),
-    ).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Sessions' })).toBeNull();
+    const metrics = within(
+      screen.getByRole('region', { name: 'Session summary' }),
+    );
+    expect(metrics.getByText('Sessions')).toBeTruthy();
+    expect(metrics.getByText('Classes')).toBeTruthy();
+    expect(metrics.getByText('Sections')).toBeTruthy();
+    expect(metrics.getByText('Students')).toBeTruthy();
     const desktopTable = within(screen.getByRole('table'));
     expect(desktopTable.getByText('2026-2027')).toBeTruthy();
     expect(desktopTable.getByText('2025-2026')).toBeTruthy();
@@ -122,7 +126,6 @@ describe('AcademicSessionsReferenceView', () => {
         sessions={sessions}
         summary={summary}
         canWrite
-        onCreate={vi.fn()}
         onEdit={onEdit}
         onDelete={onDelete}
       />,
@@ -144,36 +147,33 @@ describe('AcademicSessionsReferenceView', () => {
     expect(onDelete).toHaveBeenCalledWith(sessions[1]);
   });
 
-  it('supports creating sessions and hides write controls for read-only users', () => {
-    const onCreate = vi.fn();
+  it('keeps the shared hero as the only create entry point and hides row actions for read-only users', () => {
     const emptySummary: AcademicYearSummary = {
       totals: { classes: 0, sections: 0, students: 0 },
       bySection: [],
-      bySession: [
-        { academicYearId: 'session-1', classes: 0, sections: 0, students: 0 },
-      ],
+      bySession: [],
     };
-    const writer = render(
+    render(
       <AcademicSessionsReferenceView
         sessions={[]}
         summary={emptySummary}
         canWrite
-        onCreate={onCreate}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
     );
 
-    fireEvent.click(screen.getAllByRole('button', { name: /Add Session/ })[0]!);
-    expect(onCreate).toHaveBeenCalledTimes(1);
-    writer.unmount();
+    expect(
+      within(screen.getByRole('region', { name: 'Session summary' })).getAllByRole('article'),
+    ).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: /Add Session/ })).toBeNull();
 
+    cleanup();
     render(
       <AcademicSessionsReferenceView
         sessions={sessions}
-        summary={emptySummary}
+        summary={summary}
         canWrite={false}
-        onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,

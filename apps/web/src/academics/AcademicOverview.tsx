@@ -1,3 +1,6 @@
+import { BookOpen, GraduationCap, Users, UserRound } from 'lucide-react';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
+import { AcademicPremiumHero } from './AcademicPremiumHero.js';
 import type {
   AcademicCampus,
   AcademicClass,
@@ -14,24 +17,24 @@ interface Props {
   sections: AcademicSection[];
   subjects: AcademicSubject[];
   campuses: AcademicCampus[];
-  onOpen: (area: 'academic-years' | 'terms' | 'classes' | 'subjects') => void;
+  studentsCount?: number;
 }
 
 function Metric({
   label,
   value,
   hint,
+  icon,
 }: {
   label: string;
   value: number | string;
   hint: string;
+  icon: typeof BookOpen;
 }) {
   return (
-    <article className="academic-overview-metric">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>{hint}</small>
-    </article>
+    <WorkspaceMetricCard
+      metric={{ label, value: String(value), detail: hint, icon }}
+    />
   );
 }
 
@@ -42,7 +45,7 @@ export function AcademicOverview({
   sections,
   subjects,
   campuses,
-  onOpen,
+  studentsCount,
 }: Props) {
   const activeYear = years.find((year) => year.status === 'active');
   const currentTerms = activeYear
@@ -52,31 +55,17 @@ export function AcademicOverview({
   return (
     <section
       className="academic-overview page-stack"
-      aria-labelledby="academic-overview-title"
+      aria-label="Curriculum overview"
     >
-      <header className="academic-overview-header">
-        <div>
-          <span className="academic-overview-eyebrow">ACADEMIC CENTRE</span>
-          <h2 id="academic-overview-title">Academic Overview</h2>
-          <p>
-            Institute ke academic calendar, classes, sections aur subjects ki
-            overall situation.
-          </p>
-        </div>
-        <span
-          className={
-            activeYear
-              ? 'academic-year-status is-active'
-              : 'academic-year-status'
-          }
-        >
-          {activeYear ? 'Active session configured' : 'No active session'}
-        </span>
-      </header>
+      <AcademicPremiumHero
+        section="Overview"
+        sessionName={activeYear?.name}
+      />
 
-      <div className="academic-overview-grid">
+      <div className="workspace-metric-grid">
         <Metric
-          label="Academic years"
+          icon={BookOpen}
+          label="Sessions"
           value={years.length}
           hint={
             activeYear
@@ -85,29 +74,22 @@ export function AcademicOverview({
           }
         />
         <Metric
-          label="Terms"
-          value={terms.length}
-          hint={`${currentTerms.length} in the active session`}
-        />
-        <Metric
+          icon={GraduationCap}
           label="Classes"
           value={classes.length}
           hint="Configured academic classes"
         />
         <Metric
+          icon={Users}
           label="Sections"
           value={sections.length}
           hint="Class groups and sections"
         />
         <Metric
-          label="Subjects"
-          value={subjects.length}
-          hint="Available subject catalogue"
-        />
-        <Metric
-          label="Campuses"
-          value={campuses.length}
-          hint="Institute locations"
+          icon={UserRound}
+          label="Students"
+          value={studentsCount === undefined ? '—' : studentsCount}
+          hint="Active student records"
         />
       </div>
 
@@ -120,33 +102,39 @@ export function AcademicOverview({
               <p>
                 {activeYear.startDate} — {activeYear.endDate}
               </p>
-              <small>{currentTerms.length} term(s) configured</small>
+              <small>
+                {currentTerms.length} term{currentTerms.length === 1 ? '' : 's'}{' '}
+                / {subjects.length} subject{subjects.length === 1 ? '' : 's'} /{' '}
+                {campuses.length} campus{campuses.length === 1 ? '' : 'es'}{' '}
+                configured
+              </small>
             </>
           ) : (
             <>
               <strong>Setup required</strong>
-              <p>Abhi koi active academic session select nahi hai.</p>
-              <button type="button" onClick={() => onOpen('academic-years')}>
-                Set up academic year
-              </button>
+              <p>No active academic session is configured yet.</p>
+              <small>
+                Open Sessions from the sidebar to create the first session.
+              </small>
             </>
           )}
         </article>
         <article className="academic-overview-card">
-          <h3>Academic setup shortcuts</h3>
-          <div className="academic-overview-actions">
-            <button type="button" onClick={() => onOpen('academic-years')}>
-              Manage academic years
-            </button>
-            <button type="button" onClick={() => onOpen('terms')}>
-              Manage terms
-            </button>
-            <button type="button" onClick={() => onOpen('classes')}>
-              Manage classes & sections
-            </button>
-            <button type="button" onClick={() => onOpen('subjects')}>
-              Open subject catalogue
-            </button>
+          <h3>Academic configuration</h3>
+          <p>Live setup totals from this institute.</p>
+          <div className="academic-overview-configuration">
+            <div>
+              <span>Academic terms</span>
+              <strong>{terms.length}</strong>
+            </div>
+            <div>
+              <span>Subjects</span>
+              <strong>{subjects.length}</strong>
+            </div>
+            <div>
+              <span>Campuses</span>
+              <strong>{campuses.length}</strong>
+            </div>
           </div>
         </article>
       </div>

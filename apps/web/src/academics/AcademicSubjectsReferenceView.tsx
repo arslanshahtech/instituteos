@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { BookOpen, Eye, Pencil, Search, Trash2 } from 'lucide-react';
 import type { AcademicClass, AcademicSubject } from './academics-api.js';
 import type { ExamSchedule } from '../examinations/examinations-api.js';
 import { Button } from '../components/ui/Button.js';
 import { Dialog } from '../components/ui/Dialog.js';
-import {
-  WorkspaceMetricCard,
-  WorkspacePageHeading,
-} from '../components/ui/WorkspacePrimitives.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import './academic-subjects.css';
 
 type SubjectAssessment = { totalMarks: number; passingMarks: number };
@@ -17,7 +14,6 @@ export function AcademicSubjectsReferenceView({
   classes,
   schedules,
   canWrite,
-  onCreate,
   onEdit,
   onDelete,
 }: {
@@ -25,7 +21,6 @@ export function AcademicSubjectsReferenceView({
   classes: AcademicClass[];
   schedules: ExamSchedule[];
   canWrite: boolean;
-  onCreate: () => void;
   onEdit: (subject: AcademicSubject) => void;
   onDelete: (subject: AcademicSubject) => void;
 }) {
@@ -109,6 +104,7 @@ export function AcademicSubjectsReferenceView({
         0,
       ) / subjectsWithPassingRate.length
     : null;
+
   const metrics = [
     {
       label: 'Subjects',
@@ -139,27 +135,9 @@ export function AcademicSubjectsReferenceView({
 
   return (
     <main className="page-stack academic-subjects-page">
-      <WorkspacePageHeading
-        eyebrow=""
-        title="Subjects"
-        description="Manage the subjects offered across your classes."
-        aside={
-          canWrite ? (
-            <Button
-              className="academic-subjects-add-button"
-              onClick={onCreate}
-              type="button"
-              variant="primary"
-            >
-              <Plus size={16} aria-hidden="true" />
-              Add Subject
-            </Button>
-          ) : undefined
-        }
-      />
       <section
         aria-label="Subject summary"
-        className="academic-sessions-metrics academic-subjects-metrics"
+        className="workspace-metric-grid academic-module-metrics"
       >
         {metrics.map((metric) => (
           <WorkspaceMetricCard key={metric.label} metric={metric} />
@@ -261,17 +239,7 @@ export function AcademicSubjectsReferenceView({
                   ? 'Change the search or class filter.'
                   : 'Add a subject to start building your curriculum.'}
               </p>
-              {!search.trim() && classId === 'all' && canWrite && (
-                <Button
-                  className="academic-subjects-add-button"
-                  onClick={onCreate}
-                  type="button"
-                  variant="secondary"
-                >
-                  <Plus size={15} aria-hidden="true" />
-                  Add Subject
-                </Button>
-              )}
+
             </div>
           )}
         </div>
@@ -367,17 +335,7 @@ export function AcademicSubjectsReferenceView({
                         ? 'Change the search or class filter.'
                         : 'Add a subject to start building your curriculum.'}
                     </p>
-                    {!search.trim() && classId === 'all' && canWrite && (
-                      <Button
-                        className="academic-subjects-add-button"
-                        onClick={onCreate}
-                        type="button"
-                        variant="secondary"
-                      >
-                        <Plus size={15} aria-hidden="true" />
-                        Add Subject
-                      </Button>
-                    )}
+
                   </td>
                 </tr>
               )}

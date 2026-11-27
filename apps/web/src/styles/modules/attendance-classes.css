@@ -603,3 +603,564 @@
     grid-column: auto;
   }
 }
+
+
+/* Attendance premium finish: shared WorkspaceMetricCard across every register. */
+.attendance-classes-stats,
+.attendance-students-metrics,
+.attendance-staff-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.attendance-classes-stats .attendance-metric-card,
+.attendance-students-metrics .attendance-metric-card,
+.attendance-staff-metrics .attendance-metric-card {
+  position: relative;
+  min-height: 132px;
+  overflow: hidden;
+  align-content: start;
+  gap: 8px;
+  padding: 15px 16px 13px;
+  border: 1px solid #e8e5de;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff 0%, #fcfbf8 100%);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.attendance-classes-stats .attendance-metric-card::before,
+.attendance-students-metrics .attendance-metric-card::before,
+.attendance-staff-metrics .attendance-metric-card::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
+  content: '';
+  opacity: .9;
+}
+
+.attendance-classes-stats .attendance-metric-card:hover,
+.attendance-students-metrics .attendance-metric-card:hover,
+.attendance-staff-metrics .attendance-metric-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent-strong, #947238);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 6%);
+}
+
+.attendance-classes-stats .attendance-metric-card .reference-metric-icon,
+.attendance-students-metrics .attendance-metric-card .reference-metric-icon,
+.attendance-staff-metrics .attendance-metric-card .reference-metric-icon {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e9e5dc;
+  border-radius: 10px;
+  background: #f6f4ef;
+  color: #66583d;
+}
+
+.attendance-classes-stats .attendance-metric-card .reference-metric-label,
+.attendance-students-metrics .attendance-metric-card .reference-metric-label,
+.attendance-staff-metrics .attendance-metric-card .reference-metric-label {
+  color: #77736b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .045em;
+}
+
+.attendance-classes-stats .attendance-metric-card strong,
+.attendance-students-metrics .attendance-metric-card strong,
+.attendance-staff-metrics .attendance-metric-card strong {
+  color: #171717;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.attendance-classes-stats .attendance-metric-card small,
+.attendance-students-metrics .attendance-metric-card small,
+.attendance-staff-metrics .attendance-metric-card small {
+  color: #89857d;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.attendance-classes-stats .attendance-metric-card .reference-metric-progress,
+.attendance-students-metrics .attendance-metric-card .reference-metric-progress,
+.attendance-staff-metrics .attendance-metric-card .reference-metric-progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  margin-top: auto;
+  border-radius: 999px;
+  background: #eeeae1;
+}
+
+.attendance-classes-stats .attendance-metric-card .reference-metric-progress > span,
+.attendance-students-metrics .attendance-metric-card .reference-metric-progress > span,
+.attendance-staff-metrics .attendance-metric-card .reference-metric-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
+  transform-origin: left center;
+  animation: attendance-metric-enter 700ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes attendance-metric-enter {
+  from { transform: scaleX(.08); opacity: .55; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.attendance-classes-overview .attendance-classes-summary {
+  gap: 14px;
+}
+
+.attendance-classes-overview .attendance-classes-summary-heading h2 {
+  color: #171717;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.attendance-classes-overview .attendance-classes-filter-panel,
+.attendance-classes-overview .attendance-classes-list-panel,
+.attendance-staff-workspace .attendance-staff-table-card,
+.attendance-students-workspace .attendance-students-filters,
+.attendance-settings-page .attendance-settings-card {
+  border: 1px solid #e8e5de;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(15 23 42 / 3%);
+}
+
+.attendance-classes-overview .attendance-class-card {
+  border: 1px solid #e8e5de;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fff 0%, #fdfcf9 100%);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.attendance-classes-overview .attendance-class-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent-strong, #947238);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 6%);
+}
+
+.attendance-classes-overview .attendance-class-avatar,
+.attendance-staff-workspace .attendance-staff-avatar {
+  border: 1px solid #e9e5dc;
+  background: #f6f4ef;
+  color: #66583d;
+}
+
+.attendance-classes-overview .attendance-classes-filter-panel,
+.attendance-classes-overview .attendance-classes-list-panel {
+  padding: 15px;
+}
+
+.attendance-settings-page .attendance-settings-card {
+  padding: 20px;
+}
+
+.attendance-settings-page .attendance-settings-card-title h3,
+.attendance-settings-page .attendance-settings-heading h2 {
+  color: #171717;
+  letter-spacing: -.025em;
+}
+
+.attendance-settings-page .attendance-settings-field input:focus,
+.attendance-settings-page .attendance-settings-field select:focus {
+  outline: 2px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  border-color: var(--theme-accent, #b8944d);
+}
+
+.attendance-settings-page .attendance-settings-toggle input,
+.attendance-settings-page .attendance-settings-day-options input {
+  accent-color: var(--theme-accent, #b8944d);
+}
+
+@media (max-width: 900px) {
+  .attendance-classes-stats,
+  .attendance-students-metrics,
+  .attendance-staff-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .attendance-classes-stats,
+  .attendance-students-metrics,
+  .attendance-staff-metrics {
+    gap: 9px;
+  }
+  .attendance-classes-stats .attendance-metric-card,
+  .attendance-students-metrics .attendance-metric-card,
+  .attendance-staff-metrics .attendance-metric-card {
+    min-height: 116px;
+    padding: 12px 12px 11px;
+    border-radius: 13px;
+  }
+  .attendance-classes-overview .attendance-classes-filter-panel,
+  .attendance-classes-overview .attendance-classes-list-panel {
+    padding: 11px;
+  }
+  .attendance-settings-page .attendance-settings-card {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attendance-classes-stats .attendance-metric-card,
+  .attendance-students-metrics .attendance-metric-card,
+  .attendance-staff-metrics .attendance-metric-card,
+  .attendance-classes-overview .attendance-class-card {
+    transition: none;
+  }
+  .attendance-classes-stats .attendance-metric-card .reference-metric-progress > span,
+  .attendance-students-metrics .attendance-metric-card .reference-metric-progress > span,
+  .attendance-staff-metrics .attendance-metric-card .reference-metric-progress > span {
+    animation: none;
+  }
+}
+
+
+/* Attendance overview hero — premium reference composition. */
+.attendance-classes-overview .attendance-classes-summary {
+  position: relative;
+  overflow: hidden;
+  gap: 18px;
+  padding: 26px;
+  border: 1px solid #292722;
+  border-radius: 22px;
+  background: radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--theme-accent) 20%, transparent), transparent 34%), linear-gradient(135deg, #0a0a0a 0%, #171613 100%);
+  box-shadow: 0 16px 34px rgb(15 23 42 / 12%);
+}
+
+.attendance-classes-overview .attendance-classes-summary-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.attendance-classes-overview .attendance-classes-summary-heading h2 {
+  color: #fff;
+  font-size: clamp(21px, 2.4vw, 28px);
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.attendance-classes-overview .attendance-classes-summary-heading p {
+  margin-top: 7px;
+  color: rgb(255 255 255 / 62%);
+  font-size: 12px;
+}
+
+.attendance-classes-summary-context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.attendance-classes-summary-context > span {
+  display: grid;
+  min-width: 88px;
+  gap: 4px;
+  padding: 9px 12px;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.attendance-classes-summary-context small {
+  color: var(--theme-accent, #b8944d);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.attendance-classes-summary-context strong {
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.attendance-classes-overview .attendance-classes-stats .attendance-metric-card {
+  border-color: #e8e5de;
+  background: linear-gradient(145deg, #fff 0%, #fcfbf8 100%);
+}
+
+.attendance-classes-overview .attendance-class-actions {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.attendance-classes-overview .attendance-class-actions .button,
+.attendance-classes-overview .attendance-class-actions button {
+  min-width: 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.attendance-classes-overview .attendance-class-view-button {
+  border-color: #e8e5de;
+  background: #fff;
+  color: #4b463d;
+}
+
+.attendance-classes-overview .attendance-class-open-button {
+  border-color: #0a0a0a;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.attendance-classes-overview .attendance-classes-list-toolbar {
+  align-items: center;
+  gap: 12px;
+}
+
+.attendance-classes-overview .attendance-classes-status-filter {
+  width: auto;
+  max-width: 220px;
+  margin: 0 auto 0 0;
+}
+
+.attendance-classes-overview .attendance-classes-status-filter select {
+  min-height: 38px;
+  border-color: #e8e5de;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #4b463d;
+}
+
+@media (max-width: 760px) {
+  .attendance-classes-overview .attendance-classes-summary {
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .attendance-classes-overview .attendance-classes-summary-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .attendance-classes-summary-context {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+  .attendance-classes-summary-context > span {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .attendance-classes-overview .attendance-classes-list-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .attendance-classes-overview .attendance-classes-results {
+    grid-column: 1 / -1;
+  }
+  .attendance-classes-overview .attendance-classes-status-filter {
+    max-width: none;
+    margin: 0;
+  }
+  .attendance-classes-overview .attendance-class-actions {
+    grid-template-columns: 1fr;
+  }
+  .attendance-classes-overview .attendance-classes-summary {
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .attendance-classes-overview .attendance-classes-summary-heading {
+    gap: 9px;
+  }
+  .attendance-classes-overview .attendance-classes-summary-heading h2 {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  .attendance-classes-overview .attendance-classes-summary-heading p {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .attendance-classes-summary-context {
+    gap: 7px;
+  }
+  .attendance-classes-summary-context > span {
+    padding: 8px 9px;
+  }
+  .attendance-classes-summary-context strong {
+    font-size: 11px;
+  }
+  .attendance-classes-overview .attendance-class-actions .button,
+  .attendance-classes-overview .attendance-class-actions button,
+  .attendance-classes-overview .attendance-classes-status-filter select {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: 10px;
+  }}
+
+/* Overview landing: keep the black reference board separate from shared KPI cards. */
+.attendance-classes-overview .attendance-classes-stats {
+  margin-top: 0;
+}
+.attendance-classes-overview--landing .attendance-classes-filter-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.attendance-classes-overview--landing .attendance-classes-filter-controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+.attendance-classes-overview--landing .attendance-classes-list-toolbar {
+  align-items: center;
+}
+.attendance-classes-overview--landing .attendance-classes-results {
+  display: grid;
+  gap: 4px;
+}
+.attendance-classes-overview--landing .attendance-classes-results strong {
+  color: #171717;
+  font-size: 14px;
+  font-weight: 750;
+}
+.attendance-classes-overview--landing .attendance-classes-results span {
+  color: #89857d;
+  font-size: 11px;
+}
+@media (max-width: 640px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .attendance-classes-overview--landing .attendance-classes-list-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+
+/* Attendance overview: one aligned filter row on desktop. */
+.attendance-classes-overview--landing .attendance-classes-filter-controls {
+  display: grid;
+  grid-template-columns: minmax(135px, .82fr) minmax(160px, 1.15fr) minmax(125px, .82fr) minmax(115px, .72fr) minmax(220px, 1.25fr);
+  align-items: end;
+  gap: 12px;
+}
+.attendance-classes-overview--landing .attendance-classes-search-row,
+.attendance-classes-overview--landing .attendance-classes-search-row .attendance-classes-search,
+.attendance-classes-overview--landing .attendance-classes-select-filter,
+.attendance-classes-overview--landing .attendance-classes-period {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+}
+.attendance-classes-overview--landing .attendance-classes-search-row { min-height: 0; }
+.attendance-classes-overview--landing .attendance-classes-search > span,
+.attendance-classes-overview--landing .attendance-classes-select-filter > span,
+.attendance-classes-overview--landing .attendance-classes-period > span,
+.attendance-classes-overview--landing .attendance-classes-date > span {
+  color: #5f5a50;
+  font-size: 11px;
+  font-weight: 700;
+}
+.attendance-classes-overview--landing .attendance-classes-search input,
+.attendance-classes-overview--landing .attendance-classes-select-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid #e8e5de;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0 10px;
+  color: #171717;
+  font: inherit;
+  font-size: 12px;
+}
+.attendance-classes-overview--landing .attendance-classes-date { gap: 6px; }
+.attendance-classes-overview--landing .attendance-classes-period-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-height: 42px;
+  padding: 3px;
+  border: 1px solid #e8e5de;
+  border-radius: 10px;
+  background: #f8f7f4;
+}
+.attendance-classes-overview--landing .attendance-classes-period-options button {
+  min-width: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #6d675c;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.attendance-classes-overview--landing .attendance-classes-period-options button.is-active {
+  background: #0a0a0a;
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 12%);
+}
+@media (max-width: 1100px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .attendance-classes-overview--landing .attendance-classes-period { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attendance-classes-overview--landing .attendance-classes-search-row,
+  .attendance-classes-overview--landing .attendance-classes-period { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls { grid-template-columns: minmax(0, 1fr); }
+  .attendance-classes-overview--landing .attendance-classes-search-row,
+  .attendance-classes-overview--landing .attendance-classes-period { grid-column: auto; }
+}
+
+.attendance-classes-overview--landing .attendance-classes-search-row { display: flex; align-items: end; }
+.attendance-classes-overview--landing .attendance-classes-search-row .attendance-classes-search { flex: 1; }
+.attendance-classes-overview--landing .attendance-classes-search-clear { flex: 0 0 auto; min-height: 42px; }
+
+
+/* Let the overview filters use the full toolbar width, with extra room for search. */
+.attendance-classes-overview--landing .attendance-classes-filter-controls {
+  width: 100%;
+  grid-template-columns:
+    minmax(145px, 0.9fr)
+    minmax(240px, 1.7fr)
+    minmax(130px, 0.9fr)
+    minmax(125px, 0.85fr)
+    minmax(220px, 1.35fr);
+}
+.attendance-classes-overview--landing .attendance-classes-search-row .attendance-classes-search {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .attendance-classes-overview--landing .attendance-classes-filter-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

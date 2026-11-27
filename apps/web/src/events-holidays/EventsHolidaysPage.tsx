@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { Button } from '../components/ui/Button.js';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { ErrorState, LoadingState } from '../components/ui/States.js';
 import {
   deleteSchoolEvent,
@@ -155,47 +156,39 @@ export function EventsHolidaysPage() {
           {error}
         </p>
       )}
-      <section className="events-holidays-stats" aria-label="Calendar summary">
-        <article className="events-holidays-stat">
-          <div className="events-holidays-stat-top">
-            <span className="reference-metric-label">Holidays</span>
-            <span className="events-holidays-stat-icon">
-              <CalendarDays size={16} />
-            </span>
-          </div>
-          <strong>{eventsQuery.data.summary.holidays}</strong>
-          <small>upcoming</small>
-        </article>
-        <article className="events-holidays-stat">
-          <div className="events-holidays-stat-top">
-            <span className="reference-metric-label">Events</span>
-            <span className="events-holidays-stat-icon">
-              <Sparkles size={16} />
-            </span>
-          </div>
-          <strong>{eventsQuery.data.summary.events}</strong>
-          <small>scheduled ahead</small>
-        </article>
-        <article className="events-holidays-stat">
-          <div className="events-holidays-stat-top">
-            <span className="reference-metric-label">Total</span>
-            <span className="events-holidays-stat-icon">
-              <CalendarCheck size={16} />
-            </span>
-          </div>
-          <strong>{eventsQuery.data.summary.total}</strong>
-          <small>holidays + events</small>
-        </article>
-        <article className="events-holidays-stat">
-          <div className="events-holidays-stat-top">
-            <span className="reference-metric-label">Past</span>
-            <span className="events-holidays-stat-icon">
-              <Clock3 size={16} />
-            </span>
-          </div>
-          <strong>{eventsQuery.data.summary.past}</strong>
-          <small>before today</small>
-        </article>
+      <section className="workspace-metric-grid" aria-label="Calendar summary">
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Holidays',
+            value: String(eventsQuery.data.summary.holidays),
+            detail: 'upcoming',
+            icon: CalendarDays,
+          }}
+        />
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Events',
+            value: String(eventsQuery.data.summary.events),
+            detail: 'scheduled ahead',
+            icon: Sparkles,
+          }}
+        />
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Total',
+            value: String(eventsQuery.data.summary.total),
+            detail: 'holidays + events',
+            icon: CalendarCheck,
+          }}
+        />
+        <WorkspaceMetricCard
+          metric={{
+            label: 'Past',
+            value: String(eventsQuery.data.summary.past),
+            detail: 'before today',
+            icon: Clock3,
+          }}
+        />
       </section>
       <section className="events-holidays-list-panel">
         <div className="events-holidays-tabs">
