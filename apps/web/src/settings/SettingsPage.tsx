@@ -110,12 +110,9 @@ const permissionGroups: Array<{
 ];
 
 const themeOptions = [
-  { id: 'obsidian-gold', name: 'Black & Gold', mood: 'Warm understated luxury', colors: ['#20201E', '#33312C', '#B18A4B', '#F6F5F1'] },
-  { id: 'midnight-sapphire', name: 'Midnight Sapphire', mood: 'Refined executive blue', colors: ['#1D3046', '#304963', '#527DAA', '#F3F6F9'] },
   { id: 'teal-ocean', name: 'Teal Ocean', mood: 'Balanced coastal teal', colors: ['#203F40', '#345958', '#438E87', '#F3F7F6'] },
-  { id: 'sage-forest', name: 'Sage Forest', mood: 'Natural muted green', colors: ['#293C32', '#405747', '#718B70', '#F5F7F2'] },
-  { id: 'violet-mist', name: 'Lavender Slate', mood: 'Quiet refined lavender', colors: ['#343344', '#4B4A60', '#8B829F', '#F7F6F8'] },
-  { id: 'jade-luxe', name: 'Jade Luxe', mood: 'Deep sophisticated jade', colors: ['#254139', '#3B5C50', '#568E78', '#F3F7F4'] },
+  { id: 'midnight-sapphire', name: 'Midnight Sapphire', mood: 'Refined executive blue', colors: ['#1D3046', '#304963', '#527DAA', '#F3F6F9'] },
+  { id: 'obsidian-gold', name: 'Black & Gold', mood: 'Warm understated luxury', colors: ['#20201E', '#33312C', '#B18A4B', '#F6F5F1'] },
 ] as const;
 
 const settingsTabs: Array<{

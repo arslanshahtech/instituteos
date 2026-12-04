@@ -22,7 +22,7 @@ function settingsRecord(
     notifications:
       record.notifications as OrganizationSettingsRecord['notifications'],
     navigation: (record.navigation ?? { layout: 'top' }) as OrganizationSettingsRecord['navigation'],
-    appearance: (record.appearance ?? { theme: 'obsidian-gold' }) as OrganizationSettingsRecord['appearance'],
+    appearance: (record.appearance ?? { theme: 'teal-ocean' }) as OrganizationSettingsRecord['appearance'],
     staffSetup: (record.staffSetup ?? {
       departments: [],
       designations: [],

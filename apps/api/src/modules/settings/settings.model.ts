@@ -63,7 +63,7 @@ const navigationSchema = new Schema({
 }, { _id: false });
 
 const appearanceSchema = new Schema({
-  theme: { type: String, enum: ['obsidian-gold', 'midnight-sapphire', 'emerald-luxe', 'royal-amethyst', 'arctic-platinum', 'champagne-ivory', 'graphite-silver', 'teal-ocean', 'navy-elite', 'sage-forest', 'violet-mist', 'jade-luxe', 'coastal-blue', 'plum-silk', 'olive-stone', 'iceberg'], default: 'obsidian-gold' },
+  theme: { type: String, enum: ['obsidian-gold', 'midnight-sapphire', 'teal-ocean'], default: 'teal-ocean' },
 }, { _id: false });
 
 const teacherSelfAttendanceSchema = new Schema(

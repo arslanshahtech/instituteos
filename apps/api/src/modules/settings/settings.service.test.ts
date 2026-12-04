@@ -28,7 +28,7 @@ function settingsRecord(
       autoAttendanceAlerts: false,
     },
     navigation: { layout: 'top' },
-    appearance: { theme: 'obsidian-gold' },
+    appearance: { theme: 'teal-ocean' },
     staffSetup: {
       departments: [],
       designations: [],
@@ -93,6 +93,21 @@ describe('SettingsService', () => {
     await expect(service.getSettings(organizationId)).resolves.toEqual(
       settingsRecord(),
     );
+  });
+
+  it('falls back to Teal Ocean when a stored theme is no longer supported', async () => {
+    const legacyRecord = settingsRecord({
+      appearance: {
+        theme: 'emerald-luxe' as OrganizationSettingsRecord['appearance']['theme'],
+      },
+    });
+    const service = new SettingsService(
+      repository({ findSettings: vi.fn().mockResolvedValue(legacyRecord) }),
+    );
+
+    const result = await service.getSettings(organizationId);
+
+    expect(result.appearance.theme).toBe('teal-ocean');
   });
 
   it('fills newly added settings sections for older stored records', async () => {
@@ -291,6 +306,14 @@ describe('SettingsService', () => {
       service.updateSettings(
         organizationId,
         { appearance: { theme: 'rose-quartz' as 'obsidian-gold' } },
+        { userId, role: 'organization_owner' },
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+
+    await expect(
+      service.updateSettings(
+        organizationId,
+        { appearance: { theme: 'emerald-luxe' as 'obsidian-gold' } },
         { userId, role: 'organization_owner' },
       ),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });

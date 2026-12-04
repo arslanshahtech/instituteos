@@ -46,7 +46,7 @@ export interface OrganizationSettings {
   };
   staffSetup: StaffSetup;
   navigation: { layout: 'top' | 'sidebar' };
-  appearance: { theme: 'obsidian-gold' | 'midnight-sapphire' | 'emerald-luxe' | 'royal-amethyst' | 'arctic-platinum' | 'champagne-ivory' | 'graphite-silver' | 'teal-ocean' | 'navy-elite' | 'sage-forest' | 'violet-mist' | 'jade-luxe' | 'coastal-blue' | 'plum-silk' | 'olive-stone' | 'iceberg' };
+  appearance: { theme: 'obsidian-gold' | 'midnight-sapphire' | 'teal-ocean' };
   createdAt: string;
   updatedAt: string;
 }

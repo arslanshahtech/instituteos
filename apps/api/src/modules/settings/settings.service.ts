@@ -3,11 +3,21 @@ import { AppError } from '../../errors/app-error.js';
 import type {
   OrganizationSettingsInput,
   OrganizationSettingsRecord,
+  OrganizationTheme,
   SettingsActor,
   SettingsRepository,
 } from './settings.types.js';
 
 const managerRoles = ['organization_owner', 'organization_admin'];
+const organizationThemes = [
+  'obsidian-gold',
+  'midnight-sapphire',
+  'teal-ocean',
+] as const;
+
+function isOrganizationTheme(value: unknown): value is OrganizationTheme {
+  return typeof value === 'string' && organizationThemes.some((theme) => theme === value);
+}
 
 function validateOrganizationId(organizationId: string): void {
   if (!mongoose.isValidObjectId(organizationId)) {
@@ -35,7 +45,7 @@ function defaultSettings(
       autoAttendanceAlerts: false,
     },
     navigation: { layout: 'top' },
-    appearance: { theme: 'obsidian-gold' },
+    appearance: { theme: 'teal-ocean' },
     staffSetup: {
       departments: [],
       designations: [],
@@ -75,7 +85,13 @@ function mergeSettingsWithDefaults(
     },
     staffSetup: { ...defaults.staffSetup, ...record.staffSetup },
     navigation: { ...defaults.navigation, ...record.navigation },
-    appearance: { ...defaults.appearance, ...record.appearance },
+    appearance: {
+      ...defaults.appearance,
+      ...record.appearance,
+      theme: isOrganizationTheme(record.appearance?.theme)
+        ? record.appearance.theme
+        : defaults.appearance.theme,
+    },
   };
 }
 
@@ -137,8 +153,7 @@ function validateInput(input: OrganizationSettingsInput): void {
           throw new AppError(400, 'VALIDATION_ERROR', 'Select a valid navigation layout.');
         }
       } else if (section === 'appearance') {
-        const themes = ['obsidian-gold', 'midnight-sapphire', 'emerald-luxe', 'royal-amethyst', 'arctic-platinum', 'champagne-ivory', 'graphite-silver', 'teal-ocean', 'navy-elite', 'sage-forest', 'violet-mist', 'jade-luxe', 'coastal-blue', 'plum-silk', 'olive-stone', 'iceberg'];
-        if (key !== 'theme' || !themes.includes(String(value))) {
+        if (key !== 'theme' || !isOrganizationTheme(value)) {
           throw new AppError(400, 'VALIDATION_ERROR', 'Select an available organization theme.');
         }
       } else if (section === 'staffSetup') {

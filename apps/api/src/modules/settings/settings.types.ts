@@ -49,20 +49,7 @@ export interface StaffSetupRecord {
 export type OrganizationTheme =
   | 'obsidian-gold'
   | 'midnight-sapphire'
-  | 'emerald-luxe'
-  | 'royal-amethyst'
-  | 'arctic-platinum'
-  | 'champagne-ivory'
-  | 'graphite-silver'
-  | 'teal-ocean'
-  | 'navy-elite'
-  | 'sage-forest'
-  | 'violet-mist'
-  | 'jade-luxe'
-  | 'coastal-blue'
-  | 'plum-silk'
-  | 'olive-stone'
-  | 'iceberg';
+  | 'teal-ocean';
 
 export interface OrganizationSettingsInput {
   branding?: Partial<OrganizationSettingsBranding>;

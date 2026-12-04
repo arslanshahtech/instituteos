@@ -922,7 +922,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
       ? organizationSettings.data?.settings.appearance.theme
       : organizationThemeQuery.data?.theme) ??
     organizationThemeQuery.data?.theme ??
-    'obsidian-gold';
+    'teal-ocean';
   const [openTopGroup, setOpenTopGroup] = useState<string | null>(null);
   const [openTopModule, setOpenTopModule] = useState<string | null>(null);
   const items = useMemo(
@@ -1241,7 +1241,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
 
   return (
     <div
-      data-theme={organizationId && !isDemoPreview ? organizationTheme : 'obsidian-gold'}
+      data-theme={organizationId && !isDemoPreview ? organizationTheme : 'teal-ocean'}
       className={`app-frame${navigationLayout === 'top' && role.key === 'admin' && organizationId ? ' app-frame-top-navigation' : ''}${role.key === 'admin' ? ' app-frame-admin' : ''}${role.key === 'teacher' ? ' app-frame-teacher' : ''}${role.key === 'parent' ? ' app-frame-parent' : ''}${sidebarCollapsed ? ' app-frame-sidebar-collapsed' : ''}${isDemoPreview ? ' app-frame-demo-preview' : ''}${isLiveOrganizationWorkspace ? ' app-frame-live-organization' : ''}`}
     >
       <a className="skip-link" href="#main-content">
