@@ -3,17 +3,14 @@
   gap: 16px;
   min-width: 0;
 }
-.parent-dashboard-panel,
-.parent-dashboard-metric {
+.parent-dashboard-panel {
   min-width: 0;
   border: 1px solid #e7e5e4;
   border-radius: 15px;
   background: #fff;
   box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
 }
-.parent-dashboard-metric-icon,
-.parent-dashboard-record-icon,
-.parent-dashboard-metric-label {
+.parent-dashboard-record-icon {
   color: #78716c;
   font-size: 9px;
   font-weight: 750;
@@ -23,27 +20,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-}
-.parent-dashboard-metric {
-  display: grid;
-  min-height: 135px;
-  align-content: start;
-  justify-items: start;
-  gap: 8px;
-  padding: 14px;
-}
-.parent-dashboard-metric strong {
-  color: #0f172a;
-  font-size: clamp(20px, 2vw, 26px);
-  font-weight: 760;
-  letter-spacing: -0.045em;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.parent-dashboard-metric small {
-  color: #78716c;
-  font-size: 10px;
-  line-height: 1.45;
 }
 .parent-dashboard-academic-grid {
   display: grid;
@@ -1599,12 +1575,7 @@
 .parent-dashboard-child-copy > span { color: #77736b; font-size: 9px; }
 .parent-dashboard-child-copy b { color: #24211c; }
 .parent-dashboard-child-selected { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 50%; background: #111; color: #d7bd83; }
-.parent-dashboard-metric, .parent-dashboard-panel { border-color: #e9e5dc; border-radius: 19px; box-shadow: 0 5px 18px rgb(15 15 15 / 3%); }
-.parent-dashboard-metric { min-height: 132px; gap: 9px; padding: 17px; }
-.parent-dashboard-metric-icon { display: grid; width: 37px; height: 37px; place-items: center; border: 1px solid #eee4d0; border-radius: 12px; background: #f7f0e2; color: #a78342; }
-.parent-dashboard-metric-label { color: #77736b; font-size: 9px; letter-spacing: .09em; }
-.parent-dashboard-metric strong { color: #171717; font-size: clamp(21px, 2vw, 27px); }
-.parent-dashboard-metric small { color: #858078; font-size: 10px; }
+.parent-dashboard-panel { border-color: #e9e5dc; border-radius: 19px; box-shadow: 0 5px 18px rgb(15 15 15 / 3%); }
 .parent-dashboard-panel { gap: 17px; padding: 18px; }
 .parent-dashboard-panel-heading h2 { color: #171717; font-size: 15px; }
 .parent-dashboard-panel-heading p { color: #858078; font-size: 10px; }
@@ -1614,7 +1585,7 @@
 .parent-dashboard-record { border-color: #eeebe4; border-radius: 13px; background: #fcfbf8; padding: 11px; }
 .parent-dashboard-record-icon { display: grid; flex: 0 0 31px; place-items: center; border: 1px solid #eee4d0; background: #f7f0e2; color: #98753c; }
 @media (max-width: 900px) { .parent-dashboard-hero { grid-template-columns: minmax(0, 1fr); } .parent-dashboard-current-child { width: 100%; max-width: 390px; } }
-@media (max-width: 620px) { .parent-dashboard { gap: 13px; } .parent-dashboard-hero { gap: 19px; border-radius: 21px; padding: 21px; } .parent-dashboard-hero-copy h1 { font-size: clamp(31px, 9vw, 42px); } .parent-dashboard-current-child { max-width: none; } .parent-dashboard-children { grid-template-columns: minmax(0, 1fr); gap: 9px; } .parent-dashboard-child-card { border-radius: 16px; padding: 12px; } .parent-dashboard-metric { min-height: 124px; padding: 13px; } .parent-dashboard-panel { padding: 14px; } }
+@media (max-width: 620px) { .parent-dashboard { gap: 13px; } .parent-dashboard-hero { gap: 19px; border-radius: 21px; padding: 21px; } .parent-dashboard-hero-copy h1 { font-size: clamp(31px, 9vw, 42px); } .parent-dashboard-current-child { max-width: none; } .parent-dashboard-children { grid-template-columns: minmax(0, 1fr); gap: 9px; } .parent-dashboard-child-card { border-radius: 16px; padding: 12px; } .parent-dashboard-panel { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .parent-dashboard-child-card { transition: none; } .parent-dashboard-child-card:hover { transform: none; } }
 
 
@@ -1712,14 +1683,6 @@
 .parent-dashboard-child-progress { display: block; width: 100%; height: 5px; overflow: hidden; border-radius: 999px; background: #eeece6; }
 .parent-dashboard-child-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--theme-accent, #b8944d), #e1c98e); }
 .parent-dashboard-child-selected { width: 24px; height: 24px; flex-basis: 24px; }
-.parent-dashboard-metric { position: relative; min-height: 145px; gap: 7px; border-color: #e8e6f2; border-radius: 17px; background: #fff; padding: 16px; box-shadow: 0 5px 18px rgb(31 28 55 / 4%); }
-.parent-dashboard-metric-icon { width: 36px; height: 36px; border-color: #eeeafa; border-radius: 12px; background: #f2efff; color: #8171c8; }
-.parent-dashboard-metric:nth-child(2) .parent-dashboard-metric-icon { border-color: #f4e8f2; background: #fbf0f8; color: #bd78a9; }
-.parent-dashboard-metric:nth-child(3) .parent-dashboard-metric-icon { border-color: #e5f0fa; background: #eef6fd; color: #6597c5; }
-.parent-dashboard-metric:nth-child(4) .parent-dashboard-metric-icon { border-color: #e5f1eb; background: #eff8f2; color: #6caa83; }
-.parent-dashboard-metric-label { margin-top: 3px; color: #89869a; font-size: 9px; font-weight: 750; letter-spacing: .08em; }
-.parent-dashboard-metric strong { color: #25233a; font-size: 25px; line-height: 1.15; }
-.parent-dashboard-metric small { color: #8a8795; font-size: 9px; }
 .parent-dashboard-panel { border-color: #e8e6f2; border-radius: 18px; box-shadow: 0 5px 18px rgb(31 28 55 / 3%); }
 .parent-dashboard-panel-heading h2 { font-size: 14px; font-weight: 750; }
 .parent-dashboard-panel-heading p { font-size: 9px; }
@@ -1729,18 +1692,10 @@
 .parent-dashboard-record > div strong { font-size: 10px; }
 .parent-dashboard-record > div small { font-size: 8px; }
 @media (max-width: 900px) { .parent-dashboard-hero { grid-template-columns: minmax(0, 1fr); } .parent-dashboard-current-child { width: 100%; max-width: 420px; } }
-@media (max-width: 620px) { .parent-dashboard-hero { padding: 19px; } .parent-dashboard-hero-copy h1 { font-size: clamp(20px, 5.8vw, 27px); white-space: normal; } .parent-dashboard-current-child { max-width: none; } .parent-dashboard-children-grid { grid-template-columns: minmax(0, 1fr); } .parent-dashboard-child-card { min-height: 104px; } .parent-dashboard-metric { min-height: 132px; padding: 13px; } }
+@media (max-width: 620px) { .parent-dashboard-hero { padding: 19px; } .parent-dashboard-hero-copy h1 { font-size: clamp(20px, 5.8vw, 27px); white-space: normal; } .parent-dashboard-current-child { max-width: none; } .parent-dashboard-children-grid { grid-template-columns: minmax(0, 1fr); } .parent-dashboard-child-card { min-height: 104px; } }
 
 
 /* Parent dashboard now uses the shared WorkspaceMetricCard primitive. */
-.parent-dashboard-metrics .workspace-metric-card { position: relative; display: grid; min-width: 0; min-height: 145px; align-content: start; justify-items: start; gap: 7px; border: 1px solid #e8e6f2; border-radius: 17px; background: #fff; padding: 16px; color: #25233a; text-align: left; box-shadow: 0 5px 18px rgb(31 28 55 / 4%); }
-.parent-dashboard-metrics .reference-metric-icon { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #eeeafa; border-radius: 12px; background: #f2efff; color: #8171c8; }
-.parent-dashboard-metrics .reference-metric-label { margin-top: 3px; color: #89869a; font-size: 9px; font-weight: 750; letter-spacing: .08em; }
-.parent-dashboard-metrics .workspace-metric-card > strong { color: #25233a; font-size: 25px; line-height: 1.15; }
-.parent-dashboard-metrics .workspace-metric-card > small { color: #8a8795; font-size: 9px; }
-.parent-dashboard-metrics .reference-metric-progress { display: block; width: 100%; height: 5px; overflow: hidden; margin-top: 5px; border-radius: 999px; background: #eeedf4; }
-.parent-dashboard-metrics .reference-metric-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9b8bdc, #c9bff2); }
-@media (max-width: 620px) { .parent-dashboard-metrics .workspace-metric-card { min-height: 132px; padding: 13px; } }
 
 
 /* Final parent selector: one compact control replaces the oversized child tiles. */
@@ -1761,22 +1716,9 @@
 
 
 /* Parent dashboard final palette: use the attendance Absent tint for shared metric icons. */
-.parent-dashboard .workspace-metric-card .reference-metric-icon {
-  border: 1px solid #f0d8d5;
-  background: #fbefed;
-  color: #b0443e;
-  transition: transform 320ms cubic-bezier(.2,.72,.25,1), background-color 180ms ease;
-}
-.parent-dashboard .workspace-metric-card .reference-metric-progress {
-  background: #eeeae1;
-}
-.parent-dashboard .workspace-metric-card .reference-metric-progress > span {
-  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
-}
 
 /* Match the admin workspace's restrained golden hover and lift on every parent card. */
 @media (hover: hover) and (pointer: fine) {
-  .parent-dashboard .workspace-metric-card,
   .parent-dashboard .parent-dashboard-panel,
   .parent-dashboard .parent-dashboard-current-child,
   .parent-dashboard .parent-dashboard-record,
@@ -1789,7 +1731,6 @@
   .parent-dashboard .parent-fees-receipt {
     transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   }
-  .parent-dashboard .workspace-metric-card:hover,
   .parent-dashboard .parent-dashboard-panel:hover,
   .parent-dashboard .parent-dashboard-current-child:hover,
   .parent-dashboard .parent-dashboard-record:hover,
@@ -1802,9 +1743,6 @@
     transform: translateY(-2px);
     border-color: var(--theme-accent-strong, #947238);
     box-shadow: 0 9px 22px rgb(15 23 42 / 7%);
-  }
-  .parent-dashboard .workspace-metric-card:hover .reference-metric-icon {
-    transform: translateY(-1px) scale(1.025);
   }
   .parent-dashboard .parent-dashboard-child-select select:hover {
     border-color: var(--theme-accent-strong, #947238);
@@ -1827,7 +1765,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .parent-dashboard .workspace-metric-card,
   .parent-dashboard .parent-dashboard-panel,
   .parent-dashboard .parent-dashboard-current-child,
   .parent-dashboard .parent-dashboard-record,
@@ -1842,17 +1779,6 @@
 }
 
 /* Verified parent-specific metric overrides: defeat the legacy per-card pastel rules above. */
-.parent-dashboard .parent-dashboard-metrics .workspace-metric-card:nth-child(n) .reference-metric-icon {
-  border: 1px solid #f0d8d5 !important;
-  background: #fbefed !important;
-  color: #b0443e !important;
-}
-.parent-dashboard .parent-dashboard-metrics .workspace-metric-card:nth-child(n) .reference-metric-progress {
-  background: #eeeae1 !important;
-}
-.parent-dashboard .parent-dashboard-metrics .workspace-metric-card:nth-child(n) .reference-metric-progress > span {
-  background: linear-gradient(90deg, var(--theme-accent, #b8944d) 0%, var(--theme-accent-strong, #947238) 55%, #e4d09d 100%) !important;
-}
 
 /* Fees, Recent Results and School Announcements share one equal three-column row. */
 .parent-dashboard .parent-dashboard-lower-grid {
@@ -2360,52 +2286,11 @@
     transform: none;
   }
 }
-.parent-attendance-stats > .workspace-metric-card,
-.parent-fees-summary > .workspace-metric-card,
-.parent-diary-summary > .workspace-metric-card,
-.parent-results-summary > .workspace-metric-card {
-  box-sizing: border-box; display: flex; min-width: 0; min-height: 148px; flex-direction: column; align-items: flex-start; gap: 8px; padding: 17px 18px 19px; border: 1px solid #e9e4da; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgb(25 22 15 / 4%); animation: parent-shared-metric-enter 420ms cubic-bezier(.22, 1, .36, 1) both; transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-}
-.parent-attendance-stats > .workspace-metric-card:nth-child(2), .parent-fees-summary > .workspace-metric-card:nth-child(2), .parent-diary-summary > .workspace-metric-card:nth-child(2), .parent-results-summary > .workspace-metric-card:nth-child(2) { animation-delay: 45ms; }
-.parent-attendance-stats > .workspace-metric-card:nth-child(3), .parent-fees-summary > .workspace-metric-card:nth-child(3), .parent-diary-summary > .workspace-metric-card:nth-child(3), .parent-results-summary > .workspace-metric-card:nth-child(3) { animation-delay: 90ms; }
-.parent-attendance-stats > .workspace-metric-card:nth-child(4), .parent-diary-summary > .workspace-metric-card:nth-child(4) { animation-delay: 135ms; }
-.parent-attendance-stats > .workspace-metric-card:hover, .parent-fees-summary > .workspace-metric-card:hover, .parent-diary-summary > .workspace-metric-card:hover, .parent-results-summary > .workspace-metric-card:hover { transform: translateY(-2px); border-color: var(--theme-accent-strong, #947238); box-shadow: 0 12px 26px rgb(15 23 42 / 8%); }
-.parent-attendance-stats > .workspace-metric-card .reference-metric-progress, .parent-fees-summary > .workspace-metric-card .reference-metric-progress, .parent-diary-summary > .workspace-metric-card .reference-metric-progress, .parent-results-summary > .workspace-metric-card .reference-metric-progress { display: block; width: 100%; height: 3px; flex: 0 0 3px; overflow: hidden; margin-top: auto; border-radius: 999px; background: #eeeae1; }
-.parent-attendance-stats > .workspace-metric-card .reference-metric-progress > span, .parent-fees-summary > .workspace-metric-card .reference-metric-progress > span, .parent-diary-summary > .workspace-metric-card .reference-metric-progress > span, .parent-results-summary > .workspace-metric-card .reference-metric-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238)); transform-origin: left center; animation: metric-progress-in 850ms cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes parent-shared-metric-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 560px) { .parent-attendance-stats > .workspace-metric-card, .parent-fees-summary > .workspace-metric-card, .parent-diary-summary > .workspace-metric-card, .parent-results-summary > .workspace-metric-card { min-height: 132px; padding: 13px 14px 15px; } }
-@media (prefers-reduced-motion: reduce) { .parent-attendance-stats > .workspace-metric-card, .parent-fees-summary > .workspace-metric-card, .parent-diary-summary > .workspace-metric-card, .parent-results-summary > .workspace-metric-card, .parent-attendance-stats > .workspace-metric-card .reference-metric-progress > span, .parent-fees-summary > .workspace-metric-card .reference-metric-progress > span, .parent-diary-summary > .workspace-metric-card .reference-metric-progress > span, .parent-results-summary > .workspace-metric-card .reference-metric-progress > span { animation: none; transition: none; } .parent-attendance-stats > .workspace-metric-card:hover, .parent-fees-summary > .workspace-metric-card:hover, .parent-diary-summary > .workspace-metric-card:hover, .parent-results-summary > .workspace-metric-card:hover { transform: none; } }
-.parent-attendance-stats > .workspace-metric-card > .reference-metric-label, .parent-fees-summary > .workspace-metric-card > .reference-metric-label, .parent-diary-summary > .workspace-metric-card > .reference-metric-label, .parent-results-summary > .workspace-metric-card > .reference-metric-label { color: #777267; font-size: 10px; font-weight: 700; line-height: 1.4; }
-.parent-attendance-stats > .workspace-metric-card > strong, .parent-fees-summary > .workspace-metric-card > strong, .parent-diary-summary > .workspace-metric-card > strong, .parent-results-summary > .workspace-metric-card > strong { margin: 0; color: #171612; font-size: clamp(25px, 2.2vw, 31px); font-weight: 750; letter-spacing: -.045em; line-height: 1.08; font-variant-numeric: tabular-nums; }
-.parent-attendance-stats > .workspace-metric-card > small, .parent-fees-summary > .workspace-metric-card > small, .parent-diary-summary > .workspace-metric-card > small, .parent-results-summary > .workspace-metric-card > small { color: #817c70; font-size: 10px; line-height: 1.45; }
-.parent-diary-summary > .workspace-metric-card::before, .parent-diary-summary > .workspace-metric-card::after { display: none !important; content: none !important; }
 /* Hover motion stays independent from the entrance animation. */
 @keyframes parent-shared-metric-enter {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-.parent-attendance-stats > .workspace-metric-card,
-.parent-fees-summary > .workspace-metric-card,
-.parent-diary-summary > .workspace-metric-card,
-.parent-results-summary > .workspace-metric-card {
-  cursor: default;
-  will-change: transform, box-shadow;
-  transition: transform 240ms cubic-bezier(.2,.8,.2,1), border-color 240ms ease, box-shadow 240ms ease;
-}
-.parent-attendance-stats > .workspace-metric-card:hover,
-.parent-fees-summary > .workspace-metric-card:hover,
-.parent-diary-summary > .workspace-metric-card:hover,
-.parent-results-summary > .workspace-metric-card:hover {
-  transform: translateY(-5px) scale(1.012);
-  border-color: var(--theme-accent-strong, #947238);
-  box-shadow: 0 16px 30px rgb(23 23 23 / 11%), 0 4px 10px rgb(23 23 23 / 4%);
-}
-.parent-attendance-stats > .workspace-metric-card:focus-visible,
-.parent-fees-summary > .workspace-metric-card:focus-visible,
-.parent-diary-summary > .workspace-metric-card:focus-visible,
-.parent-results-summary > .workspace-metric-card:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--theme-accent) 48%, transparent);
-  outline-offset: 3px;
 }
 
 

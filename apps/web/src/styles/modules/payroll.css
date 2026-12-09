@@ -618,12 +618,8 @@
 }
 
 @media (max-width: 360px) {
-  .payroll-page .payroll-summary-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .payroll-page .payroll-summary-grid .payroll-summary-card {
-    min-height: 96px;
+  .payroll-page .payroll-summary-grid .workspace-metric-card {
+    min-height: 132px;
   }
 }
 
@@ -760,4 +756,12 @@
   min-width: 0;
   padding-left: 1rem;
   overflow-wrap: anywhere;
+}
+
+/* Payroll section tabs use a theme-tinted selected state. */
+.payroll-page .payroll-section-tabs button.is-active {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+  box-shadow: inset 0 -2px 0 var(--theme-accent);
 }

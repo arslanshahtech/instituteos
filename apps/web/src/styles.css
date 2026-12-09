@@ -25,3 +25,5 @@
 @import './styles/admin-premium-theme.css';
 @import './styles/theme-system.css';
 @import './styles/search-dialog-fix.css';
+@import './styles/theme-overrides.css';
+@import './styles/workspace-primitives.css';

@@ -29,7 +29,6 @@ import {
 import {
   Link,
   Navigate,
-  NavLink,
   Outlet,
   useLocation,
   useNavigate,
@@ -185,7 +184,12 @@ function getNavigationItems(
 ): NavigationItem[] {
   const base = workspaceBasePath(role, organizationId);
   const items: NavigationItem[] = [
-    { label: 'Dashboard', to: base, icon: LayoutDashboard, end: true },
+    {
+      label: 'Dashboard',
+      to: base,
+      icon: LayoutDashboard,
+      end: true,
+    },
   ];
 
   if (!organizationId) {
@@ -772,29 +776,26 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
     window.location.pathname.endsWith('/settings'),
   );
   const [organizationExpanded, setOrganizationExpanded] = useState(() =>
-    ['settings', 'campuses', 'members', 'invitations'].includes(
+    ['overview', 'settings', 'campuses', 'members', 'invitations'].includes(
       new URLSearchParams(window.location.search).get('tab') ?? '',
     ),
   );
   const navigate = useNavigate();
   const location = useLocation();
-  useEffect(() => {
-    const activeTab = new URLSearchParams(location.search).get('tab');
-    setCurriculumExpanded(
-      (location.pathname.includes('/academics') && activeTab !== 'timetable') ||
-        (activeTab?.startsWith('curriculum-') ?? false),
-    );
-    setExamExpanded(location.pathname.includes('/examinations'));
-    setAdmissionExpanded(location.pathname.includes('/admissions'));
-    setStaffExpanded(/\/staff(?:\/|$)/.test(location.pathname));
-    setAttendanceExpanded(/\/attendance(?:\/|$)/.test(location.pathname));
-    setFinanceExpanded(/\/finance(?:\/|$)/.test(location.pathname));
-    setOrganizationExpanded(
-      ['campuses', 'members', 'invitations'].includes(activeTab ?? ''),
-    );
-    setSettingsExpanded(location.pathname.endsWith('/settings'));
-  }, [location.pathname, location.search]);
   const { organizationId } = useParams();
+
+  // Keep the sidebar as a single-open accordion: route changes inside a group
+  // preserve it, while selecting a different top-level destination closes it.
+  const collapseOtherNavigationGroups = (activeGroup: string) => {
+    if (activeGroup !== 'Admissions') setAdmissionExpanded(false);
+    if (activeGroup !== 'Staff') setStaffExpanded(false);
+    if (activeGroup !== 'Attendance') setAttendanceExpanded(false);
+    if (activeGroup !== 'Exam') setExamExpanded(false);
+    if (activeGroup !== 'Finance') setFinanceExpanded(false);
+    if (activeGroup !== 'Organization') setOrganizationExpanded(false);
+    if (activeGroup !== 'Settings') setSettingsExpanded(false);
+    if (activeGroup !== 'Curriculum') setCurriculumExpanded(false);
+  };
   const auth = useAuth();
   const isDevelopment = import.meta.env.DEV;
   const isDemoPreview =
@@ -1344,20 +1345,51 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                               ? activeTab === item.queryTab
                               : !activeTab;
                           const pathMatches = !item.children && isActive;
-                          const activeGroup = Boolean(item.children && isActive);
-                          const activeOverview = Boolean(
-                            activeGroup && (!activeTab || activeTab === 'overview'),
+                          const activeGroup = Boolean(
+                            item.children &&
+                              isActive &&
+                              (item.label !== 'Organization' || activeTab),
                           );
-                          return `navigation-link${item.children ? ' navigation-parent-toggle' : ''}${pathMatches && tabMatches || activeOverview ? ' navigation-link-active' : ''}${activeGroup ? ' navigation-parent-current' : ''}`;
+                          const childRouteIsActive = Boolean(
+                            item.children?.some((child) => {
+                              const childPath = child.to.split('?')[0];
+                              return (
+                                location.pathname === childPath &&
+                                (child.queryTab
+                                  ? activeTab === child.queryTab
+                                  : true)
+                              );
+                            }),
+                          );
+                          const isTimetableRoute =
+                            item.label === 'Curriculum' && activeTab === 'timetable';
+                          const activeOverview = Boolean(
+                            activeGroup &&
+                              !isTimetableRoute &&
+                              (!activeTab || activeTab === 'overview') &&
+                              !childRouteIsActive,
+                          );
+                          return `navigation-link${item.children ? ' navigation-parent-toggle' : ''}${pathMatches && tabMatches || activeOverview ? ' navigation-link-active' : ''}${activeOverview ? ' navigation-parent-current' : ''}`;
                         })()}
                         onClick={
                           item.children
                             ? (event) => {
                                 event.preventDefault();
+                                collapseOtherNavigationGroups(item.label);
                                 if (item.label === 'Admissions') {
-                                  setAdmissionExpanded((expanded) => !expanded);
+                                  if (location.pathname !== item.to.split('?')[0]) {
+                                    navigate(item.to);
+                                    setAdmissionExpanded(true);
+                                  } else {
+                                    setAdmissionExpanded((expanded) => !expanded);
+                                  }
                                 } else if (item.label === 'Staff') {
-                                  setStaffExpanded((expanded) => !expanded);
+                                  if (location.pathname !== item.to.split('?')[0]) {
+                                    navigate(item.to);
+                                    setStaffExpanded(true);
+                                  } else {
+                                    setStaffExpanded((expanded) => !expanded);
+                                  }
                                 } else if (item.label === 'Attendance') {
                                   const activeTab = new URLSearchParams(
                                     location.search,
@@ -1403,7 +1435,7 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                                   ).get('tab');
                                   if (
                                     location.pathname !== item.to.split('?')[0] ||
-                                    (activeTab !== null && activeTab !== 'overview')
+                                    activeTab !== 'overview'
                                   ) {
                                     navigate(item.to);
                                     setOrganizationExpanded(true);
@@ -1433,7 +1465,10 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                                   );
                                 }
                               }
-                            : closeMobileNav
+                            : () => {
+                                collapseOtherNavigationGroups('');
+                                closeMobileNav();
+                              }
                         }
                         title={sidebarCollapsed ? item.label : undefined}
                         to={item.to}
@@ -1501,9 +1536,12 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                                       ? isActive && activeTab === child.queryTab
                                       : item.label === 'Admissions'
                                         ? location.pathname === child.to.split('?')[0]
-                                        : isActive &&
-                                          (!child.queryTab ||
-                                            activeFinanceTab === child.queryTab);
+                                        : item.label === 'Finance' &&
+                                            child.label === 'Payroll & Salaries'
+                                          ? location.pathname.endsWith('/payroll')
+                                          : isActive &&
+                                            (!child.queryTab ||
+                                              activeFinanceTab === child.queryTab);
                               return `navigation-link navigation-sublink${isChildActive ? ' navigation-sublink-active' : ''}`;
                             })()}
                             onClick={() => {
@@ -1608,9 +1646,9 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
 
           {navigationLayout === 'top' && role.key === 'admin' && organizationId && !isDemoPreview && (
             <nav ref={topNavigationRef} className="workspace-top-navigation" aria-label="Organization navigation">
-              <NavLink className={({ isActive }) => 'workspace-top-dashboard' + (isActive ? ' is-active' : '')} to={homePath} end>
+              <Link className={'workspace-top-dashboard' + (location.pathname === homePath && !location.search ? ' is-active' : '')} to={homePath}>
                 <LayoutDashboard size={16} aria-hidden="true" /> Dashboard
-              </NavLink>
+              </Link>
               {navigationGroups.filter((group) => group.label).map((group) => {
                 const currentTab = new URLSearchParams(location.search).get('tab');
                 const groupActive = group.items.some((item) => {
@@ -1618,7 +1656,10 @@ export function AppShell({ role }: { role: RoleLayoutConfig }) {
                   if (item.children?.length) {
                     const overviewPath = item.to.split('?')[0];
                     const overviewActive =
-                      location.pathname === overviewPath && !currentTab;
+                      location.pathname === overviewPath &&
+                      (item.label === 'Organization'
+                        ? currentTab === 'overview'
+                        : !currentTab);
                     return overviewActive || item.children.some((child) => {
                       const childPath = child.to.split('?')[0];
                       return location.pathname === childPath &&

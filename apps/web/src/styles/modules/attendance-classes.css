@@ -652,26 +652,6 @@
   box-shadow: 0 10px 24px rgb(15 23 42 / 6%);
 }
 
-.attendance-classes-stats .attendance-metric-card .reference-metric-icon,
-.attendance-students-metrics .attendance-metric-card .reference-metric-icon,
-.attendance-staff-metrics .attendance-metric-card .reference-metric-icon {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #e9e5dc;
-  border-radius: 10px;
-  background: #f6f4ef;
-  color: #66583d;
-}
-
-.attendance-classes-stats .attendance-metric-card .reference-metric-label,
-.attendance-students-metrics .attendance-metric-card .reference-metric-label,
-.attendance-staff-metrics .attendance-metric-card .reference-metric-label {
-  color: #77736b;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .045em;
-}
-
 .attendance-classes-stats .attendance-metric-card strong,
 .attendance-students-metrics .attendance-metric-card strong,
 .attendance-staff-metrics .attendance-metric-card strong {
@@ -687,29 +667,6 @@
   color: #89857d;
   font-size: 10px;
   line-height: 1.45;
-}
-
-.attendance-classes-stats .attendance-metric-card .reference-metric-progress,
-.attendance-students-metrics .attendance-metric-card .reference-metric-progress,
-.attendance-staff-metrics .attendance-metric-card .reference-metric-progress {
-  display: block;
-  width: 100%;
-  height: 3px;
-  overflow: hidden;
-  margin-top: auto;
-  border-radius: 999px;
-  background: #eeeae1;
-}
-
-.attendance-classes-stats .attendance-metric-card .reference-metric-progress > span,
-.attendance-students-metrics .attendance-metric-card .reference-metric-progress > span,
-.attendance-staff-metrics .attendance-metric-card .reference-metric-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
-  transform-origin: left center;
-  animation: attendance-metric-enter 700ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 @keyframes attendance-metric-enter {
@@ -822,11 +779,6 @@
   .attendance-staff-metrics .attendance-metric-card,
   .attendance-classes-overview .attendance-class-card {
     transition: none;
-  }
-  .attendance-classes-stats .attendance-metric-card .reference-metric-progress > span,
-  .attendance-students-metrics .attendance-metric-card .reference-metric-progress > span,
-  .attendance-staff-metrics .attendance-metric-card .reference-metric-progress > span {
-    animation: none;
   }
 }
 
@@ -1163,4 +1115,50 @@
   .attendance-classes-overview--landing .attendance-classes-filter-controls {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Admin theme finish: attendance overview hero and KPI cards follow the selected organization theme. */
+.attendance-classes-overview .attendance-classes-summary {
+  border-color: var(--theme-hero-border, var(--theme-border));
+  background:
+    radial-gradient(circle at 92% 0%, var(--theme-hero-glow, transparent), transparent 36%),
+    var(--theme-hero-surface, var(--theme-header));
+}
+.attendance-classes-overview .attendance-classes-summary-heading h2,
+.attendance-classes-summary-context strong {
+  color: var(--theme-hero-text, var(--theme-header-text));
+}
+.attendance-classes-overview .attendance-classes-summary-heading p {
+  color: var(--theme-hero-muted, var(--theme-header-muted));
+}
+.attendance-classes-summary-context > span {
+  border-color: color-mix(in srgb, var(--theme-hero-text, #fff) 16%, transparent);
+  background: color-mix(in srgb, var(--theme-hero-text, #fff) 6%, transparent);
+}
+.attendance-classes-summary-context small {
+  color: var(--theme-accent, var(--color-accent));
+}
+.attendance-classes-overview .attendance-classes-stats .attendance-metric-card {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+}
+.attendance-classes-stats .attendance-metric-card small,
+.attendance-students-metrics .attendance-metric-card small,
+.attendance-staff-metrics .attendance-metric-card small {
+  color: var(--theme-muted);
+}
+.attendance-classes-stats .attendance-metric-card strong,
+.attendance-students-metrics .attendance-metric-card strong,
+.attendance-staff-metrics .attendance-metric-card strong {
+  color: var(--theme-text);
+}
+
+/* Keep attendance status indicators semantic while the card surfaces follow the theme. */
+
+/* Attendance period selection is the same accent as the active theme. */
+.attendance-classes-overview--landing .attendance-classes-period-options button.is-active {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-contrast);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--theme-accent) 24%, transparent);
 }

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import {
+  Building2,
   ChevronDown,
   GraduationCap,
   MapPin,
@@ -10,6 +11,7 @@ import {
   Plus,
   Eye,
   UserPlus,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -49,13 +51,13 @@ import {
   updateOrganization,
 } from '../../organizations/organizations-api.js';
 import { getOrganizationAccessContext } from '../../tenancy/tenancy-api.js';
-import { AdminDashboardOverview } from './AdminDashboardOverview.js';
 import type {
   AccessibleOrganization,
   Campus,
   OrganizationInvitation,
   OrganizationMember,
 } from '../../organizations/organizations-api.js';
+import { AdminDashboardOverview } from './AdminDashboardOverview.js';
 
 function apiMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -497,6 +499,17 @@ export function OrganizationAdminPage() {
       />
     );
 
+  if (!searchParams.has('tab')) {
+    return (
+      <main className="page-stack organization-admin-page">
+        <AdminDashboardOverview
+          organizationId={organizationId}
+          permissions={access.data.permissions}
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="page-stack organization-admin-page">
       {tab !== 'overview' && (
@@ -525,10 +538,50 @@ export function OrganizationAdminPage() {
         </p>
       )}
       {tab === 'overview' && (
-        <AdminDashboardOverview
-          organizationId={organizationId}
-          permissions={access.data.permissions}
-        />
+        <section
+          className="organization-module-overview"
+          aria-labelledby="organization-module-overview-title"
+        >
+          <header className="organization-module-overview-heading">
+            <div>
+              <p className="eyebrow">System group</p>
+              <h1 id="organization-module-overview-title">Organization</h1>
+              <p className="page-description">
+                Manage your institute profile, campuses, people and access from one place.
+              </p>
+            </div>
+          </header>
+          <div className="organization-module-overview-grid">
+            {access.data.permissions.includes('organization.read') && (
+              <Link className="organization-module-overview-card" to="?tab=settings">
+                <span className="organization-module-overview-icon"><Building2 size={20} aria-hidden="true" /></span>
+                <span><strong>Organization Profile</strong><small>Institute details, identity and settings</small></span>
+                <ChevronDown className="organization-module-overview-arrow" size={17} aria-hidden="true" />
+              </Link>
+            )}
+            {canReadCampuses && (
+              <Link className="organization-module-overview-card" to="?tab=campuses">
+                <span className="organization-module-overview-icon"><GraduationCap size={20} aria-hidden="true" /></span>
+                <span><strong>Campuses</strong><small>Locations and campus status</small></span>
+                <ChevronDown className="organization-module-overview-arrow" size={17} aria-hidden="true" />
+              </Link>
+            )}
+            {canReadMembers && (
+              <Link className="organization-module-overview-card" to="?tab=members">
+                <span className="organization-module-overview-icon"><Users size={20} aria-hidden="true" /></span>
+                <span><strong>Members</strong><small>People, roles and organization access</small></span>
+                <ChevronDown className="organization-module-overview-arrow" size={17} aria-hidden="true" />
+              </Link>
+            )}
+            {canManageMembers && (
+              <Link className="organization-module-overview-card" to="?tab=invitations">
+                <span className="organization-module-overview-icon"><UserPlus size={20} aria-hidden="true" /></span>
+                <span><strong>Invitations</strong><small>Invite people and review pending access</small></span>
+                <ChevronDown className="organization-module-overview-arrow" size={17} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </section>
       )}
       {tab === 'settings' && (
         <SettingsPanel

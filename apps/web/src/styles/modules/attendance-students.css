@@ -447,7 +447,7 @@
 }
 
 /* Tablet */
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .attendance-students-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -769,10 +769,6 @@
   display: none;
   content: none;
 }
-.attendance-students-workspace .attendance-students-metrics .reference-metric-progress {
-  display: none;
-}
-.attendance-students-workspace .attendance-students-metrics .reference-metric-icon,
 .attendance-students-workspace .attendance-students-metrics .attendance-students-metric-icon {
   border-color: #f0dadd;
   background: #fbebed;
@@ -805,8 +801,8 @@
   justify-content: space-between;
   gap: 14px;
   padding: 12px 15px;
-  border-bottom: 1px solid #302d26;
-  background: linear-gradient(110deg, #10100f 0%, #1b1915 100%);
+  border-bottom: 1px solid var(--theme-border);
+  background: var(--theme-surface-muted);
 }
 .attendance-students-table-toolbar-copy {
   display: grid;
@@ -814,13 +810,13 @@
   min-width: 0;
 }
 .attendance-students-table-toolbar-copy strong {
-  color: #fff;
+  color: var(--theme-text);
   font-size: 12px;
   font-weight: 750;
   letter-spacing: -.01em;
 }
 .attendance-students-table-toolbar-copy span {
-  color: #bdb5a6;
+  color: var(--theme-muted);
   font-size: 10px;
 }
 .attendance-students-table-toolbar .attendance-students-actions {
@@ -832,30 +828,30 @@
 .attendance-students-table-toolbar .attendance-students-actions > .button {
   min-height: 34px;
   padding: 0 12px;
-  border: 1px solid rgb(255 255 255 / 18%);
+  border: 1px solid var(--theme-border);
   border-radius: 9px;
-  background: rgb(255 255 255 / 7%);
-  color: #f5f1e8;
+  background: var(--theme-surface);
+  color: var(--theme-text);
   font-size: 11px;
   font-weight: 700;
   transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 .attendance-students-table-toolbar .attendance-students-actions > .button:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #c4a45f;
-  background: rgb(255 255 255 / 12%);
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
 }
 .attendance-students-table-toolbar .attendance-students-actions > .button:last-child {
-  border-color: #c5a45e;
-  background: linear-gradient(135deg, var(--theme-accent-strong, #947238), var(--theme-accent, #b8944d));
-  color: #17130b;
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-contrast);
 }
 .attendance-students-table-toolbar .attendance-students-actions > .button:disabled {
   opacity: .45;
 }
 .attendance-students-workspace .attendance-students-table thead th {
-  background: #f7f5f0;
-  color: #625d52;
+  background: var(--theme-surface-muted);
+  color: var(--theme-text);
 }
 @media (max-width: 640px) {
   .attendance-students-workspace .attendance-students-heading { padding: 17px; }
@@ -887,13 +883,73 @@
   border-bottom-color: rgb(211 181 116 / 24%);
 }
 .attendance-students-workspace .attendance-students-table thead tr {
-  background: #171613;
+  background: var(--theme-surface-muted);
 }
 .attendance-students-workspace .attendance-students-table thead th {
-  border-bottom-color: #3b3529;
-  background: #171613;
-  color: #e6d7b5;
+  border-bottom-color: var(--theme-border);
+  background: var(--theme-surface-muted);
+  color: var(--theme-text);
   font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.085em;
+}
+
+/* Student attendance header and register use the selected theme instead of a fixed gold/black grade. */
+.attendance-students-workspace .attendance-students-heading {
+  border-color: var(--theme-hero-border, var(--theme-border));
+  background:
+    radial-gradient(circle at 92% 0%, var(--theme-hero-glow, transparent), transparent 36%),
+    var(--theme-hero-surface, var(--theme-header));
+}
+.attendance-students-workspace .attendance-students-heading h2 {
+  color: var(--theme-hero-text, var(--theme-header-text));
+}
+.attendance-students-workspace .attendance-students-heading p:last-child {
+  color: var(--theme-hero-muted, var(--theme-header-muted));
+}
+.attendance-students-workspace .attendance-students-metrics .attendance-metric-card {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+}
+.attendance-students-workspace .attendance-students-metrics .attendance-students-metric-icon {
+  border-color: var(--theme-border);
+  background: var(--theme-icon-bg);
+  color: var(--theme-accent-dark);
+}
+.attendance-students-workspace .attendance-students-table thead tr,
+.attendance-students-workspace .attendance-students-table thead th {
+  border-bottom-color: var(--theme-header-raised);
+  background: var(--theme-header);
+  color: var(--theme-header-text);
+}
+
+/* Student attendance status metrics retain their positive, negative and warning meanings. */
+
+/* Remove the old black/gold attendance register skin and use the selected theme. */
+.attendance-students-workspace .attendance-students-table-toolbar {
+  border-color: var(--theme-border) !important;
+  border-bottom-color: var(--theme-border) !important;
+  background: var(--theme-surface-muted) !important;
+}
+.attendance-students-workspace .attendance-students-table-toolbar-copy strong {
+  color: var(--theme-text) !important;
+}
+.attendance-students-workspace .attendance-students-table-toolbar-copy span {
+  color: var(--theme-muted) !important;
+}
+.attendance-students-workspace .attendance-students-table-toolbar .attendance-students-actions > .button {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+.attendance-students-workspace .attendance-students-table-toolbar .attendance-students-actions > .button:last-child {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+.attendance-students-workspace .attendance-students-table thead tr,
+.attendance-students-workspace .attendance-students-table thead th {
+  border-bottom-color: var(--theme-border) !important;
+  background: var(--theme-surface-muted) !important;
+  color: var(--theme-text) !important;
 }

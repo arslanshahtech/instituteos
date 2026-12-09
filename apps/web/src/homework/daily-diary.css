@@ -11,31 +11,6 @@
   gap: 12px;
 }
 
-.daily-diary-page .daily-diary-stat {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-  padding: 16px 18px;
-  border: 1px solid var(--diary-border);
-  border-radius: 14px;
-  background: #fff;
-}
-
-.daily-diary-page .daily-diary-stat > span,
-.daily-diary-page .daily-diary-stat > small {
-  color: var(--diary-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.daily-diary-page .daily-diary-stat > strong {
-  color: var(--diary-ink);
-  font-size: 27px;
-  font-weight: 650;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Desktop: Date, Search and every filter stay on one aligned toolbar row. */
 .daily-diary-page .daily-diary-filters {
   display: grid;
@@ -311,21 +286,6 @@
     gap: 9px;
   }
 
-  .daily-diary-page .daily-diary-stat {
-    gap: 4px;
-    padding: 12px;
-    border-radius: 12px;
-  }
-
-  .daily-diary-page .daily-diary-stat > strong {
-    font-size: 23px;
-  }
-
-  .daily-diary-page .daily-diary-stat > span,
-  .daily-diary-page .daily-diary-stat > small {
-    font-size: 10px;
-  }
-
   /* Mobile: Date and Search share row one; remaining filters stay paired. */
   .daily-diary-page .daily-diary-filters {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -402,10 +362,6 @@
 @media (max-width: 380px) {
   .daily-diary-page .daily-diary-stats {
     gap: 7px;
-  }
-
-  .daily-diary-page .daily-diary-stat {
-    padding: 10px;
   }
 
   .daily-diary-page .daily-diary-filters {
@@ -668,71 +624,6 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.daily-diary-page .daily-diary-stats > .reference-metric-card {
-  min-height: 142px;
-  align-content: start;
-  gap: 7px;
-  padding: 16px 17px;
-  border: 1px solid #e9e4da;
-  border-radius: 17px;
-  background: linear-gradient(145deg, #fff 0%, #fbfaf7 100%);
-  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
-  animation: daily-diary-card-enter 420ms cubic-bezier(.22, 1, .36, 1) both;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-}
-.daily-diary-page .daily-diary-stats > .reference-metric-card:nth-child(2) {
-  animation-delay: 45ms;
-}
-.daily-diary-page .daily-diary-stats > .reference-metric-card:nth-child(3) {
-  animation-delay: 90ms;
-}
-.daily-diary-page .daily-diary-stats > .reference-metric-card:nth-child(4) {
-  animation-delay: 135ms;
-}
-.daily-diary-page .daily-diary-stats > .reference-metric-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--theme-accent-strong, #947238);
-  box-shadow: 0 12px 26px rgb(15 23 42 / 8%);
-}
-.daily-diary-page .daily-diary-stats .reference-metric-icon {
-  width: 34px;
-  height: 34px;
-  border: 1px solid #f0dadd;
-  border-radius: 10px;
-  background: #fbebed;
-  color: #a34d5a;
-}
-.daily-diary-page .daily-diary-stats .reference-metric-label {
-  margin-top: 5px;
-  color: #77736c;
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: .055em;
-}
-.daily-diary-page .daily-diary-stats .reference-metric-card strong {
-  margin-top: 1px;
-  color: #171717;
-  font-size: clamp(24px, 2.2vw, 30px);
-  font-weight: 800;
-  letter-spacing: -.05em;
-}
-.daily-diary-page .daily-diary-stats .reference-metric-card small {
-  color: #817c73;
-  font-size: 10px;
-  line-height: 1.45;
-}
-.daily-diary-page .daily-diary-stats .reference-metric-progress {
-  height: 4px;
-  overflow: hidden;
-  margin-top: 5px;
-  border-radius: 999px;
-  background: #f0ede6;
-}
-.daily-diary-page .daily-diary-stats .reference-metric-progress > span {
-  min-width: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
-}
 @keyframes daily-diary-card-enter {
   from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
@@ -754,17 +645,6 @@
   .daily-diary-page .daily-diary-stats {
     gap: 9px;
   }
-  .daily-diary-page .daily-diary-stats > .reference-metric-card {
-    min-height: 128px;
-    padding: 13px;
-    border-radius: 14px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .daily-diary-page .daily-diary-stats > .reference-metric-card {
-    animation: none;
-    transition: none;
-  }
 }
 
 
@@ -773,26 +653,40 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.daily-diary-page .daily-diary-stats > .reference-metric-card {
-  transform: translateY(0);
-  will-change: transform, box-shadow;
-  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), border-color 220ms ease, box-shadow 220ms ease;
+
+
+/* Final responsive layout for the six Tests filters. */
+.homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+  grid-template-columns:
+    minmax(112px, 0.82fr) minmax(190px, 1.55fr)
+    repeat(4, minmax(100px, 1fr));
+  align-items: end;
+  gap: 10px;
 }
-.daily-diary-page .daily-diary-stats > .reference-metric-card:hover {
-  transform: translateY(-5px) !important;
-  border-color: var(--theme-accent-strong, #947238);
-  box-shadow: 0 14px 28px rgb(23 23 23 / 10%), 0 3px 8px rgb(23 23 23 / 4%);
+.homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(-n + 6) {
+  grid-column: auto;
 }
-.daily-diary-page .daily-diary-stats > .reference-metric-card:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--theme-accent) 45%, transparent);
-  outline-offset: 3px;
+.homework-tests-page:not(.daily-diary-page) .daily-diary-filters > .daily-diary-clear {
+  grid-column: 1 / -1;
+  justify-self: end;
 }
-@media (prefers-reduced-motion: reduce) {
-  .daily-diary-page .daily-diary-stats > .reference-metric-card {
-    animation: none;
-    transition: none;
+@media (max-width: 760px) {
+  .homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
   }
-  .daily-diary-page .daily-diary-stats > .reference-metric-card:hover {
-    transform: none !important;
+  .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > :nth-child(-n + 6) {
+    grid-column: auto;
+  }
+  .homework-tests-page:not(.daily-diary-page) .daily-diary-filters > .daily-diary-clear {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 420px) {
+  .homework-tests-page:not(.daily-diary-page) .daily-diary-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
   }
 }

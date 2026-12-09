@@ -1,0 +1,371 @@
+/*
+ * Shared workspace metric cards.
+ * This file is loaded after module styles so every shared card has one
+ * geometry, typography rhythm, responsive grid and progress-line treatment.
+ */
+.app-frame[data-theme] .reference-metric-card,
+.app-frame[data-theme] .workspace-metric-card {
+  box-sizing: border-box !important;
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 142px !important;
+  height: 100%;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start;
+  gap: 7px !important;
+  overflow: hidden;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 14px !important;
+  background: var(--theme-surface) !important;
+  padding: 15px !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--theme-text) 5%, transparent) !important;
+  text-align: left;
+}
+
+.app-frame[data-theme] .reference-metric-card .reference-metric-icon,
+.app-frame[data-theme] .workspace-metric-card .reference-metric-icon {
+  display: grid !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, var(--theme-border)) !important;
+  border-radius: 9px !important;
+  background: var(--theme-icon-bg, var(--theme-accent-soft)) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame[data-theme] .reference-metric-card .reference-metric-label,
+.app-frame[data-theme] .workspace-metric-card .reference-metric-label {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 20px;
+  margin: 0 !important;
+  color: var(--theme-muted) !important;
+  font-size: 9px !important;
+  font-weight: 750;
+  line-height: 1.3 !important;
+  letter-spacing: 0.055em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.app-frame[data-theme] .reference-metric-card > strong,
+.app-frame[data-theme] .workspace-metric-card > strong {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+  color: var(--theme-text) !important;
+  font-size: clamp(19px, 1.8vw, 25px) !important;
+  font-weight: 750;
+  line-height: 1.15 !important;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.app-frame[data-theme] .reference-metric-card > small,
+.app-frame[data-theme] .workspace-metric-card > small {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0 !important;
+  color: var(--theme-muted) !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.app-frame[data-theme] .reference-metric-card .reference-metric-progress,
+.app-frame[data-theme] .workspace-metric-card .reference-metric-progress {
+  display: block !important;
+  width: 100% !important;
+  height: 4px !important;
+  min-height: 4px;
+  flex: 0 0 4px !important;
+  overflow: hidden;
+  margin: auto 0 0 !important;
+  border-radius: 999px;
+  background: var(--theme-surface-muted) !important;
+}
+
+.app-frame[data-theme] .reference-metric-card .reference-metric-progress > span,
+.app-frame[data-theme] .workspace-metric-card .reference-metric-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--theme-accent), var(--theme-accent-strong));
+  transition: width 220ms ease;
+}
+
+.app-frame[data-theme] .reference-metric-card::before,
+.app-frame[data-theme] .reference-metric-card::after,
+.app-frame[data-theme] .workspace-metric-card::before,
+.app-frame[data-theme] .workspace-metric-card::after {
+  display: none !important;
+  content: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-frame[data-theme] .reference-metric-card:hover,
+  .app-frame[data-theme] .workspace-metric-card:hover {
+    border-color: var(--theme-accent) !important;
+    box-shadow: 0 7px 18px color-mix(in srgb, var(--theme-accent) 12%, transparent) !important;
+    transform: translateY(-2px);
+  }
+}
+
+.app-frame[data-theme] .reference-metric-card:focus-visible,
+.app-frame[data-theme] .workspace-metric-card:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+/* Canonical metric-card grid.
+   Apply to the actual parent of shared cards, not only wrappers whose children
+   happen to be exclusively cards. This also defeats legacy module grid rules. */
+.app-frame[data-theme] .workspace-metric-grid,
+.app-frame[data-theme] :is(section, div):has(> .workspace-metric-card),
+.app-frame[data-theme] :is(section, div):has(> .reference-metric-card) {
+  display: grid !important;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+  align-items: stretch;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .app-frame[data-theme] .workspace-metric-grid,
+  .app-frame[data-theme] :is(section, div):has(> .workspace-metric-card),
+  .app-frame[data-theme] :is(section, div):has(> .reference-metric-card) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .app-frame[data-theme] .reference-metric-card,
+  .app-frame[data-theme] .workspace-metric-card {
+    min-height: 132px !important;
+    padding: 12px !important;
+    border-radius: 12px !important;
+    gap: 7px !important;
+  }
+
+  .app-frame[data-theme] .reference-metric-card > strong,
+  .app-frame[data-theme] .workspace-metric-card > strong {
+    font-size: clamp(18px, 4.8vw, 22px) !important;
+  }
+}
+
+/* Keep the requested two-column metric layout even on narrow phones. */
+
+/* Enrollment controls: native select remains operable and follows the theme. */
+.app-frame[data-theme] .class-enrollment-panel .form-grid select,
+.app-frame[data-theme] .class-enrollment-panel select {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  border: 1px solid var(--theme-border) !important;
+  border-radius: 10px !important;
+  background-color: var(--theme-surface) !important;
+  background-image: none !important;
+  color: var(--theme-text) !important;
+  -webkit-text-fill-color: var(--theme-text) !important;
+  color-scheme: light !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.app-frame[data-theme] .class-enrollment-panel select option {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+.app-frame[data-theme] .class-enrollment-panel .class-enrollment-view-tabs {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface-muted) !important;
+}
+
+.app-frame[data-theme] .class-enrollment-panel .class-enrollment-view-tabs button {
+  min-width: 0;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--theme-muted) !important;
+  -webkit-text-fill-color: var(--theme-muted) !important;
+  box-shadow: none !important;
+  appearance: none;
+}
+
+.app-frame[data-theme] .class-enrollment-panel .class-enrollment-view-tabs button.active,
+.app-frame[data-theme] .class-enrollment-panel .class-enrollment-view-tabs button[aria-selected='true'] {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+  color: var(--theme-accent-strong) !important;
+  -webkit-text-fill-color: var(--theme-accent-strong) !important;
+  box-shadow: inset 0 -2px 0 var(--theme-accent) !important;
+}
+
+.app-frame[data-theme] .class-enrollment-panel .button.button-primary {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+  -webkit-text-fill-color: var(--theme-accent-contrast) !important;
+}
+
+
+/* Student Enrollment Wizard: every visual state follows the selected organization theme. */
+.app-frame[data-theme] .enrollment-page .enroll-heading {
+  border-color: var(--theme-hero-border) !important;
+  background: radial-gradient(ellipse at 92% 0%, var(--theme-hero-glow), transparent 42%), var(--theme-hero-surface) !important;
+  color: var(--theme-hero-text) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-heading h1 { color: var(--theme-hero-text) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-heading .eyebrow { color: var(--theme-accent) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-heading > div > p:last-child { color: var(--theme-hero-muted) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-panel {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-stepper,
+.app-frame[data-theme] .enrollment-page .enroll-footer {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface-muted) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-step { color: var(--theme-muted) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-step:hover:not(.active) {
+  background: var(--theme-accent-soft) !important;
+  color: var(--theme-accent-strong) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-step.active {
+  border-bottom-color: var(--theme-accent) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-step > span {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-muted) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-step.active > span,
+.app-frame[data-theme] .enrollment-page .enroll-step.complete > span {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-section-title h2,
+.app-frame[data-theme] .enrollment-page .enroll-subheading,
+.app-frame[data-theme] .enrollment-page .enroll-card-toggle,
+.app-frame[data-theme] .enrollment-page .enroll-field,
+.app-frame[data-theme] .enrollment-page .enroll-registration-heading > label {
+  color: var(--theme-text) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-field input,
+.app-frame[data-theme] .enrollment-page .enroll-field select,
+.app-frame[data-theme] .enrollment-page .enroll-inline select,
+.app-frame[data-theme] .enrollment-page .enroll-registration > input,
+.app-frame[data-theme] .enrollment-page .enroll-family-number > input,
+.app-frame[data-theme] .enrollment-page .enroll-family-name input {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  -webkit-text-fill-color: var(--theme-text) !important;
+  color-scheme: light;
+}
+.app-frame[data-theme] .enrollment-page .enroll-field select option {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+.app-frame[data-theme] .enrollment-page .enroll-registration > input[readonly],
+.app-frame[data-theme] .enrollment-page .enroll-family-number > input[readonly] {
+  background: var(--theme-surface-muted) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-mode-switch {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface-muted) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-mode-switch button { color: var(--theme-muted) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-mode-switch button.selected {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+  -webkit-text-fill-color: var(--theme-accent-contrast) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-photo-option {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-photo-option:hover {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-photo-icon {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-icon-bg) !important;
+  color: var(--theme-accent-strong) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-basic-label,
+.app-frame[data-theme] .enrollment-page .enroll-address,
+.app-frame[data-theme] .enrollment-page .enroll-parent-card,
+.app-frame[data-theme] .enrollment-page .enroll-admission-options {
+  border-color: var(--theme-border) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-parent-card,
+.app-frame[data-theme] .enrollment-page .enroll-address,
+.app-frame[data-theme] .enrollment-page .enroll-admission-options {
+  background: var(--theme-surface) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-basic-label { color: var(--theme-muted) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-admission-choice strong { color: var(--theme-text) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-admission-choice small,
+.app-frame[data-theme] .enrollment-page .enroll-hint,
+.app-frame[data-theme] .enrollment-page .enroll-field-help,
+.app-frame[data-theme] .enrollment-page .enroll-registration small,
+.app-frame[data-theme] .enrollment-page .enroll-family-number small,
+.app-frame[data-theme] .enrollment-page .enroll-family-name small { color: var(--theme-muted) !important; }
+.app-frame[data-theme] .enrollment-page .enroll-family-choice.selected {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-footer .button-primary {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-footer .button-primary:hover {
+  border-color: var(--theme-accent-strong) !important;
+  background: var(--theme-accent-strong) !important;
+}
+.app-frame[data-theme] .enrollment-page .enroll-footer > span { color: var(--theme-muted) !important; }
+.app-frame[data-theme] .enrollment-page :is(input, select, button):focus-visible { outline-color: var(--theme-accent) !important; }
+@media (max-width: 680px) {
+  .app-frame[data-theme] .enrollment-page { min-width: 0; gap: 14px; }
+  .app-frame[data-theme] .enrollment-page .enroll-heading { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  .app-frame[data-theme] .enrollment-page .enroll-stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app-frame[data-theme] .enrollment-page .enroll-step {
+    min-width: 0;
+    padding: 12px 5px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .app-frame[data-theme] .enrollment-page .enroll-step b { font-size: 10px; line-height: 1.25; }
+  .app-frame[data-theme] .enrollment-page .enroll-content { min-width: 0; padding: 16px; }
+  .app-frame[data-theme] .enrollment-page .enroll-number-heading { flex-wrap: wrap; }
+  .app-frame[data-theme] .enrollment-page .enroll-registration-heading { align-items: center; }
+  .app-frame[data-theme] .enrollment-page .enroll-mode-switch { flex-shrink: 0; }
+  .app-frame[data-theme] .enrollment-page .enroll-inline { min-width: 0; }
+  .app-frame[data-theme] .enrollment-page .enroll-footer { align-items: stretch; }
+  .app-frame[data-theme] .enrollment-page .enroll-footer .button { justify-content: center; min-width: 0; }
+}

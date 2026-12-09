@@ -44,7 +44,7 @@ export function AcademicPremiumHero({
         <h2>{isOverview ? 'Curriculum' : section}</h2>
         <p>{descriptions[section]}</p>
       </div>
-      {isOverview ? (
+      {isOverview && (
         <span
           className={
             sessionName
@@ -54,7 +54,8 @@ export function AcademicPremiumHero({
         >
           {sessionName ? `Current Session - ${sessionName}` : 'No active session'}
         </span>
-      ) : canCreate && onCreate && createLabel ? (
+      )}
+      {!isOverview && canCreate && onCreate && createLabel ? (
         <Button onClick={onCreate} type="button" variant="primary">
           <Plus size={15} aria-hidden="true" />
           {createLabel}

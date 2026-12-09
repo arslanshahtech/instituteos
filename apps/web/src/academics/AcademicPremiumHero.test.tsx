@@ -8,7 +8,9 @@ describe('AcademicPremiumHero', () => {
     render(<AcademicPremiumHero section="Overview" sessionName="2026-2027" />);
 
     expect(screen.getByRole('heading', { name: 'Curriculum' })).toBeTruthy();
-    expect(screen.getByText('Current Session - 2026-2027')).toBeTruthy();
+    const currentSession = screen.getByText('Current Session - 2026-2027');
+    expect(currentSession).toBeTruthy();
+    expect(currentSession.parentElement).toHaveClass('academic-overview-header');
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText('Curriculum / Overview')).toBeNull();
   });

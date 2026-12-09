@@ -601,63 +601,46 @@ function StudentFamilyPortalPage({ mode }: { mode: PortalMode }) {
                   aria-label="Live student and family metrics"
                   className="reference-metrics-grid"
                 >
-                  <article className="reference-metric-card">
-                    <div className="reference-metric-icon">
-                      <CalendarCheck size={15} aria-hidden="true" />
-                    </div>
-                    <span className="reference-metric-label">
-                      ATTENDANCE RATE
-                    </span>
-                    <strong>
-                      {selectedStudent.attendance.percentage === null
+                  {[
+                    {
+                      label: 'ATTENDANCE RATE',
+                      value: selectedStudent.attendance.percentage === null
                         ? '—'
-                        : `${selectedStudent.attendance.percentage}%`}
-                    </strong>
-                    <small>Based on recorded attendance</small>
-                  </article>
-                  <article className="reference-metric-card">
-                    <div className="reference-metric-icon">
-                      <CheckCircle2 size={15} aria-hidden="true" />
-                    </div>
-                    <span className="reference-metric-label">
-                      ATTENDANCE DAYS
-                    </span>
-                    <strong>
-                      {selectedStudent.attendance.present} /{' '}
-                      {selectedStudent.attendance.totalMarked}
-                    </strong>
-                    <small>
-                      {selectedStudent.attendance.absent} absent ·{' '}
-                      {selectedStudent.attendance.late} late ·{' '}
-                      {selectedStudent.attendance.leave} leave
-                    </small>
-                  </article>
-                  <article className="reference-metric-card">
-                    <div className="reference-metric-icon">
-                      <WalletCards size={15} aria-hidden="true" />
-                    </div>
-                    <span className="reference-metric-label">
-                      FEES OUTSTANDING
-                    </span>
-                    <strong>
-                      {money(selectedStudent.fees.totalOutstanding)}
-                    </strong>
-                    <small>Calculated from live invoices</small>
-                  </article>
-                  <article className="reference-metric-card">
-                    <div className="reference-metric-icon">
-                      <GraduationCap size={15} aria-hidden="true" />
-                    </div>
-                    <span className="reference-metric-label">
-                      PUBLISHED RESULTS
-                    </span>
-                    <strong>
-                      {selectedStudent.resultsAvailable
-                        ? selectedStudent.results.length
-                        : '—'}
-                    </strong>
-                    <small>Results released by the college</small>
-                  </article>
+                        : `${selectedStudent.attendance.percentage}%`,
+                      detail: 'Based on recorded attendance',
+                      icon: CalendarCheck,
+                      progress: selectedStudent.attendance.percentage ?? 0,
+                    },
+                    {
+                      label: 'ATTENDANCE DAYS',
+                      value: `${selectedStudent.attendance.present} / ${selectedStudent.attendance.totalMarked}`,
+                      detail: `${selectedStudent.attendance.absent} absent · ${selectedStudent.attendance.late} late · ${selectedStudent.attendance.leave} leave`,
+                      icon: CheckCircle2,
+                      progress: selectedStudent.attendance.totalMarked > 0
+                        ? (selectedStudent.attendance.present / selectedStudent.attendance.totalMarked) * 100
+                        : 0,
+                    },
+                    {
+                      label: 'FEES OUTSTANDING',
+                      value: money(selectedStudent.fees.totalOutstanding),
+                      detail: 'Calculated from live invoices',
+                      icon: WalletCards,
+                      progress: selectedStudent.fees.totalInvoiced > 0
+                        ? (selectedStudent.fees.totalOutstanding / selectedStudent.fees.totalInvoiced) * 100
+                        : 0,
+                    },
+                    {
+                      label: 'PUBLISHED RESULTS',
+                      value: selectedStudent.resultsAvailable
+                        ? String(selectedStudent.results.length)
+                        : '—',
+                      detail: 'Results released by the college',
+                      icon: GraduationCap,
+                      progress: selectedStudent.resultsAvailable && selectedStudent.results.length > 0 ? 100 : 0,
+                    },
+                  ].map((metric) => (
+                    <WorkspaceMetricCard key={metric.label} metric={metric} />
+                  ))}
                 </section>
                 <section className="reference-dashboard-bottom">
                   <section className="reference-dashboard-panel">

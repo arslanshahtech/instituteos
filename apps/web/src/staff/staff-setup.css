@@ -407,7 +407,7 @@
   border-radius: 18px;
   background:
     radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent) 16%, transparent), transparent 38%),
-    #0a0a0a;
+    linear-gradient(116deg, var(--theme-header), var(--theme-header-raised));
   box-shadow: 0 12px 30px rgb(10 10 10 / 8%);
 }
 .staff-setup-page > .page-heading .eyebrow {

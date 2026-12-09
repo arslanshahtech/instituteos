@@ -495,10 +495,15 @@
   color: #fff;
 }
 
-.attendance-roster-table .attendance-status-choice-absent.is-active,
+.attendance-roster-table .attendance-status-choice-absent.is-active {
+  border-color: var(--color-negative);
+  background: var(--color-negative);
+  color: #fff;
+}
+
 .attendance-roster-table .attendance-status-choice-leave.is-active {
-  border-color: #111;
-  background: #111;
+  border-color: var(--color-warning, #d97706);
+  background: var(--color-warning, #d97706);
   color: #fff;
 }
 
@@ -1801,4 +1806,16 @@
     height: 34px;
     flex-basis: 34px;
   }
+}
+
+/* Selected attendance roster rows and teacher assignment cards use theme selection tint. */
+.teacher-roster-table tbody tr.is-selected {
+  background: var(--theme-accent-soft);
+}
+.teacher-students-page .teacher-assignment-card.is-selected {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+.teacher-students-page .teacher-assignment-card.is-selected .teacher-assignment-action {
+  color: var(--theme-accent-strong);
 }

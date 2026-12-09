@@ -327,6 +327,10 @@ const roleRoutes: RouteObject[] = [
         element: <RoleDemoModulePage />,
       },
       {
+        path: 'organizations/:organizationId/dashboard',
+        element: <Navigate to=".." relative="path" replace />,
+      },
+      {
         path: 'organizations/:organizationId',
         element: <OrganizationAdminPage />,
       },

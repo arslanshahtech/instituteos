@@ -1327,3 +1327,9 @@
     max-width: 180px;
   }
 }
+
+/* The selected conversation is a navigation state and follows the organization theme. */
+.inbox-conversation-item.is-selected {
+  border-left-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}

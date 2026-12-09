@@ -264,6 +264,28 @@ function ApplicationTable({
 }) {
   return (
     <div className="admissions-application-table">
+      <div className="admissions-application-mobile-list" aria-label="Applications">
+        {rows.map((row) => (
+          <article className="admissions-application-mobile-item" key={row.id}>
+            <div className="admissions-application-mobile-copy">
+              <strong>{row.firstName} {row.lastName}</strong>
+              <span className={`status-badge admissions-status-${row.status}`}>
+                {statusLabel(row.status)}
+              </span>
+            </div>
+            <Link
+              className="admissions-application-mobile-view"
+              aria-label={`View ${row.firstName} ${row.lastName} application`}
+              to={`/admin/organizations/${encodeURIComponent(organizationId)}/admissions/applications/${encodeURIComponent(row.id)}`}
+            >
+              View
+            </Link>
+          </article>
+        ))}
+        {!rows.length && (
+          <p className="admissions-application-mobile-empty">No applications found.</p>
+        )}
+      </div>
       <DataTable
         caption="Admission applications"
         wrapperClassName="admissions-register-table"

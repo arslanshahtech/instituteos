@@ -41,11 +41,11 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid #111;
+  border: 1px solid var(--theme-accent, var(--color-accent));
   border-radius: 999px;
-  background: #111;
+  background: var(--theme-accent, var(--color-accent));
   padding: 0 13px;
-  color: #fff;
+  color: var(--theme-accent-contrast, #fff);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
@@ -57,7 +57,7 @@
 }
 .organization-dashboard-action:hover {
   transform: translateY(-1px);
-  background: #292929;
+  background: var(--theme-accent-strong, var(--color-accent));
 }
 .organization-dashboard-action:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -1265,18 +1265,6 @@
   gap: 10px;
 }
 
-.organization-overview.admin-dashboard
-  .admin-metric-card.reference-metric-card {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 7px;
-  border: 1px solid #e9e7e3;
-  border-radius: 12px;
-  background: #fff;
-  padding: 12px 12px 13px;
-}
-
 .organization-overview.admin-dashboard .admin-metric-heading {
   display: contents;
 }
@@ -1474,12 +1462,7 @@
   }
 }
 
-@media (max-width: 420px) {
-  .organization-overview.admin-dashboard
-    .admin-metrics-grid.reference-metrics-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+/* Keep organization overview metric cards in the shared two-column mobile grid. */
 
 /* Organization page heading: mirror the approved HTML prototype. */
 /* Layout-only exception for the overview header; shared heading typography

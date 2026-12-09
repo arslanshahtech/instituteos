@@ -406,3 +406,24 @@
     font-size: 10px;
   }
 }
+
+/* Events & Holidays page hero follows the active organization theme. */
+.app-frame-admin .events-holidays-heading {
+  border: 1px solid var(--theme-hero-border, var(--theme-border));
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 0%, var(--theme-hero-glow, transparent), transparent 36%),
+    var(--theme-hero-surface, var(--theme-header));
+  padding: 20px 22px;
+}
+.app-frame-admin .events-holidays-heading h1 {
+  color: var(--theme-hero-text, var(--theme-header-text));
+}
+.app-frame-admin .events-holidays-heading p {
+  color: var(--theme-hero-muted, var(--theme-header-muted));
+}
+.app-frame-admin .events-holidays-heading-actions .button-primary {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-contrast);
+}

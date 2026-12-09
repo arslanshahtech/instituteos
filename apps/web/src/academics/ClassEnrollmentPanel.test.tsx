@@ -111,6 +111,8 @@ describe('ClassEnrollmentPanel', () => {
     expect(
       screen.getByRole('tab', { name: 'Add Student' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'View Students' })).toHaveClass('active');
+    expect(screen.getByLabelText('Class').closest('label')?.querySelector('select')).toBeInTheDocument();
     expect(
       screen.queryByRole('tab', { name: 'Assign Teacher' }),
     ).not.toBeInTheDocument();

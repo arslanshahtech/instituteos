@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Banknote, Clock3, WalletCards } from 'lucide-react';
+import { WorkspaceMetricCard } from '../components/ui/WorkspacePrimitives.js';
 import { Button } from '../components/ui/Button.js';
 import { LoadingState } from '../components/ui/States.js';
 import {
@@ -166,26 +168,37 @@ export function StudentFeeLedgerModal({
             <>
               {/* Summary Metrics */}
               <div className="finance-ledger-metrics">
-                <div className="finance-metric-card billed">
-                  <div className="finance-metric-card-lbl">Total Billed</div>
-                  <div className="finance-metric-card-val">
-                    {formatMoney(ledger.totalBilled)}
-                  </div>
-                </div>
-                <div className="finance-metric-card paid">
-                  <div className="finance-metric-card-lbl">Total Collected</div>
-                  <div className="finance-metric-card-val">
-                    {formatMoney(ledger.totalPaid)}
-                  </div>
-                </div>
-                <div className="finance-metric-card balance">
-                  <div className="finance-metric-card-lbl">
-                    Outstanding Baqaya
-                  </div>
-                  <div className="finance-metric-card-val">
-                    {formatMoney(ledger.outstandingBalance)}
-                  </div>
-                </div>
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Total billed',
+                    value: formatMoney(ledger.totalBilled),
+                    detail: 'Total fee invoices issued',
+                    icon: WalletCards,
+                    progress: ledger.totalBilled > 0 ? 100 : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Total collected',
+                    value: formatMoney(ledger.totalPaid),
+                    detail: 'Payments recorded against fees',
+                    icon: Banknote,
+                    progress: ledger.totalBilled > 0
+                      ? (ledger.totalPaid / ledger.totalBilled) * 100
+                      : 0,
+                  }}
+                />
+                <WorkspaceMetricCard
+                  metric={{
+                    label: 'Outstanding baqaya',
+                    value: formatMoney(ledger.outstandingBalance),
+                    detail: 'Remaining fee balance',
+                    icon: Clock3,
+                    progress: ledger.totalBilled > 0
+                      ? (ledger.outstandingBalance / ledger.totalBilled) * 100
+                      : 0,
+                  }}
+                />
               </div>
 
               {/* Previous dues */}

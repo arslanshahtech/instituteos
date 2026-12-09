@@ -94,53 +94,10 @@
 .app-frame-live-organization .organization-overview .reference-dashboard-panel,
 .app-frame-demo-preview .reference-module-section,
 .app-frame-demo-preview .reference-dashboard-panel {
-  border-color: #e9e6e1;
+  border-color: var(--theme-border, #e9e6e1);
   border-radius: 16px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   box-shadow: none;
-}
-
-.app-frame-live-organization .reference-live-module .reference-metric-card,
-.app-frame-live-organization .organization-overview .reference-metric-card {
-  border-color: #e9e6e1;
-  border-radius: 16px;
-  background: #fff;
-  padding: 16px;
-}
-
-.app-frame-live-organization .reference-live-module .reference-metric-icon,
-.app-frame-live-organization .organization-overview .reference-metric-icon {
-  border: 1px solid #e9e6e1;
-  border-radius: 10px;
-  background: #f6f5f2;
-  color: #3e3c38;
-}
-
-.app-frame-live-organization .reference-live-module .reference-metric-label,
-.app-frame-live-organization .organization-overview .reference-metric-label {
-  color: #7a7a7a;
-}
-
-.app-frame-live-organization
-  .reference-live-module
-  .reference-metric-card
-  strong,
-.app-frame-live-organization
-  .organization-overview
-  .reference-metric-card
-  strong {
-  color: #161616;
-}
-
-.app-frame-live-organization
-  .reference-live-module
-  .reference-metric-card
-  small,
-.app-frame-live-organization
-  .organization-overview
-  .reference-metric-card
-  small {
-  color: #7a7a7a;
 }
 
 .app-frame-live-organization .organization-overview .reference-dashboard-panel {
@@ -169,9 +126,9 @@
 .app-frame-live-organization .reference-student-card,
 .app-frame-live-organization .reference-family-contact-card,
 .app-frame-live-organization .reference-staff-card {
-  border-color: #e9e6e1;
+  border-color: var(--theme-border, #e9e6e1);
   border-radius: 16px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
 }
 
 .app-frame-live-organization .settings-tabs {

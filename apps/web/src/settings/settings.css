@@ -69,15 +69,16 @@
 
 .settings-category-card.is-active,
 .settings-tab.is-active {
-  border-color: #0a0a0a;
-  background: #0a0a0a;
-  color: #fff;
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-text);
+  box-shadow: inset 3px 0 0 var(--theme-accent);
 }
 
 .settings-category-card:focus-visible,
 .settings-tab:focus-visible,
 .settings-icon-button:focus-visible {
-  outline: 2px solid #0a0a0a;
+  outline: 2px solid var(--theme-accent);
   outline-offset: 3px;
 }
 
@@ -92,9 +93,11 @@
   color: #334155;
 }
 
-.settings-category-card.is-active .settings-category-icon {
-  background: rgb(255 255 255 / 12%);
-  color: #fff;
+.settings-category-card.is-active .settings-category-icon,
+.settings-tab.is-active .settings-category-icon {
+  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-border));
+  background: var(--theme-icon-bg, var(--theme-accent-soft));
+  color: var(--theme-accent-strong);
 }
 
 .settings-category-copy {
@@ -877,15 +880,18 @@
 }
 
 .settings-page .settings-category-card:hover {
-  border-color: #c9c6c0;
-  background: #fafaf9;
-  box-shadow: 0 4px 12px rgb(15 23 42 / 5%);
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-text);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-accent) 10%, transparent);
 }
 
 .settings-page .settings-category-card.is-active {
-  border-color: #0a0a0a;
-  background: #0a0a0a;
-  box-shadow: 0 5px 14px rgb(15 23 42 / 10%);
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-text);
+  box-shadow: inset 3px 0 0 var(--theme-accent),
+    0 4px 14px color-mix(in srgb, var(--theme-accent) 12%, transparent);
 }
 
 .settings-page .settings-card {
@@ -948,15 +954,7 @@
 .workspace-top-dashboard,.workspace-top-group-trigger{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;background:transparent;padding:0 12px;color:#4b4942;font:inherit;font-size:.78rem;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
 .workspace-top-dashboard:hover,.workspace-top-group-trigger:hover,.workspace-top-group-trigger.is-open{border-color:#e8dfca;background:var(--theme-accent-soft, #f4eddf);color:var(--theme-accent-strong, #947238)}
 .workspace-top-dashboard.is-active{background:#211f1a;color:#fff}
-.workspace-top-group{position:relative}
-.workspace-top-group-trigger svg{transition:transform .18s ease}.workspace-top-group-trigger.is-open svg{transform:rotate(180deg)}
-.workspace-top-group-menu{position:absolute;z-index:80;top:calc(100% + 10px);left:0;display:grid;width:min(320px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;gap:4px;border:1px solid #e8e3d8;border-radius:13px;background:#fff;padding:8px;box-shadow:0 18px 42px rgb(25 23 19 / 16%)}
-.workspace-top-menu-section{display:grid;gap:2px;padding:3px}
-.workspace-top-menu-link{display:flex;min-height:39px;align-items:center;gap:9px;border-radius:8px;padding:8px 10px;color:#292720;font-size:.8rem;font-weight:700;text-decoration:none}
-.workspace-top-menu-link:hover{background:#f7f3e9;color:var(--theme-accent-strong, #947238)}.workspace-top-menu-link span{flex:1}
-.workspace-top-menu-child{display:block;border-radius:7px;padding:7px 12px 7px 35px;color:#716c61;font-size:.76rem;text-decoration:none}
-.workspace-top-menu-child:hover{background:#f8f6f1;color:var(--theme-accent-strong, #947238)}
-@media(max-width:1100px){.app-frame-top-navigation .topbar-with-navigation{align-items:flex-start}.app-frame-top-navigation .workspace-top-navigation{order:3;flex-basis:100%;overflow-x:auto;padding-bottom:3px}.app-frame-top-navigation .topbar-actions{order:2}.workspace-top-group-menu{position:fixed;top:125px;left:16px}}
+@media(max-width:1100px){.app-frame-top-navigation .topbar-with-navigation{align-items:flex-start}.app-frame-top-navigation .workspace-top-navigation{order:3;flex-basis:100%;overflow-x:auto;padding-bottom:3px}.app-frame-top-navigation .topbar-actions{order:2}}
 @media(max-width:620px){.app-frame-top-navigation .topbar-with-navigation{padding:10px 14px}.app-frame-top-navigation .topbar-leading{flex:1}.app-frame-top-navigation .topbar-actions{margin-left:0}.app-frame-top-navigation .workspace-top-navigation{gap:2px}.workspace-top-dashboard,.workspace-top-group-trigger{padding:0 9px;font-size:.72rem}}
 
 /* Profile actions: crisp, opaque theme gradient. Keep this local stylesheet

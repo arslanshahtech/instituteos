@@ -123,7 +123,7 @@ describe('Admissions list page', () => {
 
   it('shows a compact application register and opens a dedicated application form', async () => {
     renderAdmissionsPage();
-    expect(await screen.findByText('Nora Ali')).toBeVisible();
+    expect(await screen.findAllByText('Nora Ali')).not.toHaveLength(0);
     expect(
       screen.queryByRole('heading', { name: 'New Admission Form' }),
     ).not.toBeInTheDocument();
@@ -135,8 +135,8 @@ describe('Admissions list page', () => {
       screen.getByRole('heading', { name: 'Application Register' }),
     ).toBeVisible();
     expect(
-      screen.getByText('Pending review', { selector: '.status-badge' }),
-    ).toBeVisible();
+      screen.getAllByText('Pending review', { selector: '.status-badge' }),
+    ).not.toHaveLength(0);
     expect(screen.getByRole('columnheader', { name: 'Applicant' })).toBeVisible();
     expect(screen.getByRole('columnheader', { name: 'Class' })).toBeVisible();
     expect(screen.getByRole('columnheader', { name: 'Application ID' })).toBeVisible();
@@ -147,6 +147,12 @@ describe('Admissions list page', () => {
     expect(screen.getByText('Father: Imran Ali')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Open Nora Ali application' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'View application' })).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: 'View Nora Ali application' }),
+    ).toHaveAttribute(
+      'href',
+      `/admin/organizations/${organizationId}/admissions/applications/${application.id}`,
+    );
     expect(
       screen.getByRole('button', { name: 'Inquiries' }),
     ).toBeVisible();
@@ -160,7 +166,7 @@ describe('Admissions list page', () => {
   it('submits an application with only student and father names required', async () => {
     const user = userEvent.setup();
     renderAdmissionsPage();
-    await screen.findByText('Nora Ali');
+    await screen.findAllByText('Nora Ali');
     await user.click(screen.getByRole('link', { name: 'New application' }));
     await screen.findByRole('heading', { name: 'New application' });
     await user.type(screen.getByLabelText('Student full name *'), 'Rina Patel');
@@ -183,7 +189,7 @@ describe('Admissions list page', () => {
   it('validates the admission form and does not submit incomplete data', async () => {
     const user = userEvent.setup();
     renderAdmissionsPage();
-    await screen.findByText('Nora Ali');
+    await screen.findAllByText('Nora Ali');
     await user.click(screen.getByRole('link', { name: 'New application' }));
     await user.click(
       screen.getByRole('button', { name: 'Submit application' }),

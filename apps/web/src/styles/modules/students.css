@@ -2744,3 +2744,24 @@
     max-width: none;
   }
 }
+
+/* Selected import file and profile tabs use the selected theme accent. */
+.student-import-selected-file {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+
+
+/* Directory filters: one balanced desktop row; compact two-column mobile layout. */
+.student-management-page .student-filters {
+  grid-template-columns: minmax(210px, 1.7fr) repeat(3, minmax(125px, 1fr));
+}
+@media (max-width: 900px) {
+  .student-management-page .student-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-management-page .student-filters .reference-search-input {
+    grid-column: 1 / -1;
+  }
+}

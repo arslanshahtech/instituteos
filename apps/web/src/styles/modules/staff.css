@@ -160,8 +160,8 @@
   height: 36px;
   flex-basis: 36px;
   border-radius: 50%;
-  background: #111;
-  color: #fff;
+  background: var(--theme-accent, var(--color-accent));
+  color: var(--theme-accent-contrast, #fff);
   font-size: 10px;
 }
 
@@ -215,9 +215,9 @@
 }
 
 .staff-management-page .reference-staff-profile-action {
-  border-color: #111;
-  background: #111;
-  color: #fff;
+  border-color: var(--theme-accent, var(--color-accent));
+  background: var(--theme-accent, var(--color-accent));
+  color: var(--theme-accent-contrast, #fff);
 }
 
 .staff-management-page .reference-staff-timetable-action {
@@ -2373,4 +2373,28 @@
   .staff-profile-info-card dl > div.is-wide {
     grid-column: auto;
   }
+}
+
+/* Staff profile tabs and pagination follow the active theme, not fixed blue/black. */
+.staff-profile-workspace .staff-profile-tabs button[aria-selected='true'] {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+.staff-profile-workspace .staff-profile-tabs button[aria-selected='true']::after {
+  background: var(--theme-accent);
+}
+.staff-directory-page .staff-directory-pagination [aria-current='page'] {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-contrast);
+}
+.staff-management-page .staff-wizard-step.is-current .staff-wizard-step-number {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-contrast);
+}
+.staff-management-page .staff-wizard-step.is-complete .staff-wizard-step-number {
+  border-color: var(--color-positive);
+  background: var(--color-positive);
+  color: #fff;
 }

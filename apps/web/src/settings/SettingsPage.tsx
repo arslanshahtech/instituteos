@@ -112,7 +112,7 @@ const permissionGroups: Array<{
 const themeOptions = [
   { id: 'teal-ocean', name: 'Teal Ocean', mood: 'Balanced coastal teal', colors: ['#203F40', '#345958', '#438E87', '#F3F7F6'] },
   { id: 'midnight-sapphire', name: 'Midnight Sapphire', mood: 'Refined executive blue', colors: ['#1D3046', '#304963', '#527DAA', '#F3F6F9'] },
-  { id: 'obsidian-gold', name: 'Black & Gold', mood: 'Warm understated luxury', colors: ['#20201E', '#33312C', '#B18A4B', '#F6F5F1'] },
+  { id: 'obsidian-gold', name: 'Black & Gold', mood: 'Warm understated luxury', colors: ['#171613', '#292720', '#B99A62', '#F7F5EF'] },
 ] as const;
 
 const settingsTabs: Array<{
@@ -541,7 +541,7 @@ export function SettingsPage() {
                   })}
                 </div>
                 {!canUpdateSettings && <p className="settings-readonly-note">You have read-only access to organization settings.</p>}
-                {updateSettings.isPending && <p className="settings-saving-note" role="status">Applying your theme?</p>}
+                {updateSettings.isPending && <p className="settings-saving-note" role="status">Applying your theme...</p>}
               </section>
             )}
             {activeTab === 'navigation' && (

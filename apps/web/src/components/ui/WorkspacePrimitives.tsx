@@ -8,6 +8,7 @@ export interface WorkspaceMetric {
   detail: string;
   icon: LucideIcon;
   progress?: number;
+  /** Semantic hook only; card geometry and typography belong to the shared stylesheet. */
   className?: string;
 }
 
@@ -299,15 +300,13 @@ export function WorkspaceMetricCard({
       </span>
       <strong>{metric.value}</strong>
       <small>{metric.detail}</small>
-      {metric.progress !== undefined && (
-        <span className="reference-metric-progress" aria-hidden="true">
-          <span
-            style={{
-              width: `${Math.max(0, Math.min(100, metric.progress))}%`,
-            }}
-          />
-        </span>
-      )}
+      <span className="reference-metric-progress" aria-hidden="true">
+        <span
+          style={{
+            width: `${Math.max(0, Math.min(100, metric.progress ?? 0))}%`,
+          }}
+        />
+      </span>
     </>
   );
   return onClick ? (

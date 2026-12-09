@@ -1533,11 +1533,20 @@ export function FinanceDashboard() {
             </Link>
           </div>
         </header>
-      ) : tab === 'Fee setup' ? null : (
+      ) : tab === 'Fee setup' ? (
+        <header className="page-heading finance-page-heading finance-fee-setup-heading">
+          <div>
+            <span className="finance-page-eyebrow">Finance</span>
+            <h1>Fee setup</h1>
+            <p className="page-description">Configure fee structures and billing settings for your institute.</p>
+          </div>
+        </header>
+      ) : (
         <header
           className={`page-heading finance-page-heading${tab === 'Create invoices' || tab === 'Concessions' || tab === 'Challan Management' ? ' finance-fee-setup-heading' : ''}${tab === 'Expenses' ? ' finance-expense-page-heading' : ''}`}
         >
           <div>
+            <span className="finance-page-eyebrow">Finance</span>
             <h1>
               {(tab === 'Create invoices' ||
                 tab === 'Concessions' ||

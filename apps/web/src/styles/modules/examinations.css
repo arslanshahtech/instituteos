@@ -3432,17 +3432,11 @@
   text-align: right;
 }
 .examinations-mark-filters {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.75rem;
 }
-.examinations-mark-filters > label:nth-child(1),
-.examinations-mark-filters > label:nth-child(2),
-.examinations-mark-filters > label:nth-child(3),
-.examinations-mark-filters > label:nth-child(4) {
-  grid-column: span 2;
-}
-.examinations-mark-filters > label:nth-child(5) {
-  grid-column: span 4;
+.examinations-mark-filters > label {
+  grid-column: auto;
 }
 .examinations-report-filters {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3602,8 +3596,6 @@
   .examinations-report-select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .examinations-mark-filters > label:nth-child(1),
-  .examinations-mark-filters > label:nth-child(5),
   .examinations-report-filters > label:first-child {
     grid-column: 1 / -1;
   }
@@ -3995,11 +3987,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
-.examinations-page .examinations-stats-grid > .reference-metric-card {
-  min-height: 142px;
-  border-radius: 18px;
-  padding: 17px 18px;
-}
 .examinations-page-heading {
   align-items: flex-start;
 }
@@ -4049,11 +4036,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
-  .examinations-page .examinations-stats-grid > .reference-metric-card {
-    min-height: 124px;
-    padding: 13px;
-    border-radius: 14px;
-  }
   .examinations-overview-actions {
     width: 100%;
     flex-direction: column;
@@ -4099,49 +4081,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-}
-.examinations-page .workspace-metric-grid > .reference-metric-card {
-  min-height: 138px;
-  gap: 7px;
-  padding: 16px 17px;
-  border: 1px solid #e9e4da;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #fff 0%, #fbfaf7 100%);
-  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
-}
-.examinations-page .workspace-metric-grid .reference-metric-icon {
-  width: 34px;
-  height: 34px;
-  border: 1px solid #f0dadd;
-  border-radius: 10px;
-  background: #fbebed;
-  color: #a34d5a;
-}
-.examinations-page .workspace-metric-grid .reference-metric-label {
-  color: #77736c;
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: .055em;
-}
-.examinations-page .workspace-metric-grid .reference-metric-card strong {
-  color: #171717;
-  font-size: clamp(24px, 2.1vw, 29px);
-  font-weight: 800;
-  letter-spacing: -.05em;
-}
-.examinations-page .workspace-metric-grid .reference-metric-card small {
-  color: #817c73;
-  font-size: 10px;
-  line-height: 1.45;
-}
-.examinations-page .workspace-metric-grid .reference-metric-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: #f0ede6;
-}
-.examinations-page .workspace-metric-grid .reference-metric-progress > span {
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--theme-accent, #b8944d), var(--theme-accent-strong, #947238));
 }
 .examinations-page .examinations-overview-panels {
   grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
@@ -4235,10 +4174,6 @@
 @media (max-width: 600px) {
   .examinations-page .workspace-metric-grid {
     gap: 9px;
-  }
-  .examinations-page .workspace-metric-grid > .reference-metric-card {
-    min-height: 128px;
-    padding: 13px;
   }
   .examinations-page .examinations-overview-panels > .examinations-card {
     padding: 14px;
@@ -4385,5 +4320,22 @@
   }
   .examinations-page .examinations-upcoming-card > .examinations-panel-heading > .button {
     margin-left: auto;
+  }
+}
+
+
+/* Keep all five mark-entry selectors on one desktop row; pair them on mobile. */
+.examinations-page .examinations-mark-filters {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.examinations-page .examinations-mark-filters > label {
+  grid-column: auto;
+}
+@media (max-width: 767px) {
+  .examinations-page .examinations-mark-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .examinations-page .examinations-mark-filters > label {
+    grid-column: auto;
   }
 }

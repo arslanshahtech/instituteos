@@ -402,6 +402,11 @@
     min-width: 0;
     max-width: 100%;
   }
+
+  /* Give the organization overview more usable width without changing other pages. */
+  .main-content:has(.admin-dashboard-overview) {
+    padding-inline: 10px;
+  }
 }
 
 /* Final prototype-aligned shell overrides */
@@ -846,6 +851,12 @@
   grid-auto-rows: auto;
 }
 
+/* Give the first Dashboard destination a little breathing room below the brand. */
+.primary-navigation .navigation-group:first-child
+  > .navigation-item-group[data-navigation-item='Dashboard'] {
+  margin-top: 10px;
+}
+
 /* Organization identity and consolidated account actions */
 .topbar-org-identity {
   display: flex;
@@ -1022,5 +1033,16 @@
   }
   .topbar-org-copy small {
     font-size: 8px;
+  }
+}
+
+/* Mobile dashboard shell spacing: keep the header divider subtle and content close to the topbar. */
+@media (max-width: 620px) {
+  .app-frame-admin .topbar {
+    border-bottom-color: color-mix(in srgb, var(--theme-border, var(--color-border)) 52%, transparent);
+  }
+
+  .app-frame-admin .main-content:has(.admin-dashboard-overview) {
+    padding-top: 11px;
   }
 }

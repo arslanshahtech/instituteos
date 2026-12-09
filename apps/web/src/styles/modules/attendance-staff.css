@@ -1262,3 +1262,45 @@
     padding-inline: 0.32rem;
   }
 }
+
+/* Staff attendance heading follows the active organization theme. */
+.attendance-staff-workspace .attendance-staff-heading {
+  border: 1px solid var(--theme-hero-border, var(--theme-border));
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 0%, var(--theme-hero-glow, transparent), transparent 36%),
+    var(--theme-hero-surface, var(--theme-header));
+  padding: 20px 22px;
+}
+.attendance-staff-workspace .attendance-staff-heading h2 {
+  color: var(--theme-hero-text, var(--theme-header-text));
+}
+.attendance-staff-workspace .attendance-staff-heading p {
+  color: var(--theme-hero-muted, var(--theme-header-muted));
+}
+
+/* Staff attendance status metrics keep their semantic colors over themed card surfaces. */
+.attendance-staff-workspace .attendance-staff-metric-present .attendance-staff-metric-icon {
+  border-color: color-mix(in srgb, var(--color-positive) 26%, var(--theme-border));
+  background: var(--color-positive-soft);
+  color: var(--color-positive);
+}
+.attendance-staff-workspace .attendance-staff-metric-absent .attendance-staff-metric-icon {
+  border-color: color-mix(in srgb, var(--color-negative) 24%, var(--theme-border));
+  background: var(--color-negative-soft);
+  color: var(--color-negative);
+}
+.attendance-staff-workspace .attendance-staff-metric-leave .attendance-staff-metric-icon {
+  border-color: color-mix(in srgb, var(--color-warning) 26%, var(--theme-border));
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.attendance-staff-workspace .attendance-staff-metric-present > strong {
+  color: var(--color-positive);
+}
+.attendance-staff-workspace .attendance-staff-metric-absent > strong {
+  color: var(--color-negative);
+}
+.attendance-staff-workspace .attendance-staff-metric-leave > strong {
+  color: var(--color-warning);
+}

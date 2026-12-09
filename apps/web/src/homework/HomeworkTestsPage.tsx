@@ -430,31 +430,52 @@ export function HomeworkTestsPage() {
       />
 
       {!isTeacher && (
-        <section className="daily-diary-stats" aria-label="Tests overview">
-          <article className="daily-diary-stat">
-            <span>Total tests</span>
-            <strong>{testStats.total}</strong>
-            <small>Scheduled in this organization</small>
-            <span className="reference-metric-accent" aria-hidden="true" />
-          </article>
-          <article className="daily-diary-stat">
-            <span>Published</span>
-            <strong>{testStats.published}</strong>
-            <small>Visible to students</small>
-            <span className="reference-metric-accent" aria-hidden="true" />
-          </article>
-          <article className="daily-diary-stat">
-            <span>Drafts</span>
-            <strong>{testStats.drafts}</strong>
-            <small>Not yet published</small>
-            <span className="reference-metric-accent" aria-hidden="true" />
-          </article>
-          <article className="daily-diary-stat">
-            <span>Upcoming</span>
-            <strong>{testStats.upcoming}</strong>
-            <small>Published tests due today or later</small>
-            <span className="reference-metric-accent" aria-hidden="true" />
-          </article>
+        <section
+          className="daily-diary-stats reference-metrics-grid"
+          aria-label="Tests overview"
+        >
+          <WorkspaceMetricCard
+            metric={{
+              label: 'Total tests',
+              value: String(testStats.total),
+              detail: 'Scheduled in this organization',
+              icon: FileText,
+              progress: testStats.total > 0 ? 100 : 0,
+            }}
+          />
+          <WorkspaceMetricCard
+            metric={{
+              label: 'Published',
+              value: String(testStats.published),
+              detail: 'Visible to students',
+              icon: Send,
+              progress: testStats.total
+                ? (testStats.published / testStats.total) * 100
+                : 0,
+            }}
+          />
+          <WorkspaceMetricCard
+            metric={{
+              label: 'Drafts',
+              value: String(testStats.drafts),
+              detail: 'Not yet published',
+              icon: FilePenLine,
+              progress: testStats.total
+                ? (testStats.drafts / testStats.total) * 100
+                : 0,
+            }}
+          />
+          <WorkspaceMetricCard
+            metric={{
+              label: 'Upcoming',
+              value: String(testStats.upcoming),
+              detail: 'Published tests due today or later',
+              icon: CalendarCheck,
+              progress: testStats.total
+                ? (testStats.upcoming / testStats.total) * 100
+                : 0,
+            }}
+          />
         </section>
       )}
 

@@ -858,10 +858,10 @@ describe('frontend application foundation', () => {
     ).not.toBeInTheDocument();
 
     for (const metric of [
-      'Total Students',
+      'Total students',
       'Revenue Collected',
-      'Attendance Rate',
-      'Pending Dues',
+      'Attendance rate',
+      'Pending dues',
     ]) {
       expect(screen.getByText(metric)).toBeInTheDocument();
     }
@@ -874,6 +874,16 @@ describe('frontend application foundation', () => {
     ]) {
       expect(screen.queryByText(action)).not.toBeInTheDocument();
     }
+  });
+
+  it('redirects the legacy dashboard URL to the canonical organization overview', async () => {
+    renderPath('/admin/organizations/650000000000000000000001/dashboard');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Your institute, at a glance.',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('lists only organizations assigned to the signed-in account', async () => {
@@ -1004,9 +1014,41 @@ describe('frontend application foundation', () => {
     const organizationLink = within(navigation).getByRole('link', {
       name: 'Organization',
     });
+    const dashboardLink = within(navigation).getByRole('link', {
+      name: 'Dashboard',
+    });
+    expect(dashboardLink).toHaveAttribute('href', base);
+    await userEvent.click(dashboardLink);
+    await waitFor(() => {
+      expect(dashboardLink).toHaveClass('navigation-link-active');
+      expect(organizationLink).not.toHaveClass('navigation-link-active');
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Your institute, at a glance.' }),
+    ).toBeInTheDocument();
+    for (const metric of [
+      'Total students',
+      'Revenue Collected',
+      'Attendance rate',
+      'Pending dues',
+    ]) {
+      expect(screen.getByText(metric)).toBeInTheDocument();
+    }
+    expect(
+      document.querySelector('.organization-module-overview'),
+    ).not.toBeInTheDocument();
+
     await userEvent.click(organizationLink);
-    expect(organizationLink).toHaveClass('navigation-link-active');
+    await waitFor(() =>
+      expect(organizationLink).toHaveClass('navigation-link-active'),
+    );
     expect(organizationLink).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      await screen.findByRole('heading', { name: 'Organization' }),
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector('.organization-module-overview'),
+    ).toBeInTheDocument();
     expect(
       within(navigation).getByRole('link', { name: 'Organization Profile' }),
     ).toHaveAttribute('href', base + '?tab=settings');
@@ -1021,6 +1063,7 @@ describe('frontend application foundation', () => {
     expect(staffLink).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(staffLink);
     expect(staffLink).toHaveAttribute('aria-expanded', 'true');
+    expect(organizationLink).toHaveAttribute('aria-expanded', 'false');
     expect(
       within(navigation).getByRole('link', { name: 'Add Staff' }),
     ).toHaveAttribute('href', base + '/staff/new');
@@ -1052,6 +1095,8 @@ describe('frontend application foundation', () => {
       name: 'Admissions',
     });
     await userEvent.click(admissionsLink);
+    expect(admissionsLink).toHaveAttribute('aria-expanded', 'true');
+    expect(staffLink).toHaveAttribute('aria-expanded', 'false');
     const applicationsLink = within(navigation).getByRole('link', {
       name: 'Applications',
     });
@@ -1087,6 +1132,7 @@ describe('frontend application foundation', () => {
     expect(examLink).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(examLink);
     expect(examLink).toHaveAttribute('aria-expanded', 'true');
+    expect(admissionsLink).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() =>
       expect(examLink).toHaveClass('navigation-parent-current'),
     );
@@ -1106,7 +1152,7 @@ describe('frontend application foundation', () => {
     expect(within(navigation).getByRole('link', { name: 'Marks' })).toHaveClass(
       'navigation-sublink-active',
     );
-    expect(examLink).toHaveClass('navigation-parent-current');
+    expect(examLink).not.toHaveClass('navigation-parent-current');
 
     const curriculumLink = within(navigation).getByRole('link', {
       name: 'Curriculum',
@@ -1114,6 +1160,7 @@ describe('frontend application foundation', () => {
     expect(curriculumLink).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(curriculumLink);
     expect(curriculumLink).toHaveAttribute('aria-expanded', 'true');
+    expect(examLink).toHaveAttribute('aria-expanded', 'false');
     for (const [label, tab] of [
       ['Sessions', 'curriculum-sessions'],
       ['Classes', 'curriculum-classes'],
@@ -1125,7 +1172,92 @@ describe('frontend application foundation', () => {
       ).toHaveAttribute('href', `${base}/academics?tab=${tab}`);
     }
     expect(curriculumLink).not.toHaveClass('navigation-link-active');
-  });
+
+    const timetableLink = within(navigation).getByRole('link', { name: 'Timetable' });
+    await userEvent.click(timetableLink);
+    await waitFor(() => {
+      expect(timetableLink).toHaveClass('navigation-link-active');
+      expect(curriculumLink).not.toHaveClass('navigation-link-active');
+      expect(curriculumLink).not.toHaveClass('navigation-parent-current');
+      expect(
+        navigation.querySelectorAll('.navigation-link-active, .navigation-sublink-active'),
+      ).toHaveLength(1);
+    });
+
+    const financeLink = within(navigation).getByRole('link', { name: 'Finance' });
+    await userEvent.click(financeLink);
+    expect(financeLink).toHaveAttribute('aria-expanded', 'true');
+    expect(curriculumLink).toHaveAttribute('aria-expanded', 'false');
+    for (const label of [
+      'Fee Operations',
+      'Payments & Receipts',
+      'Expense Management',
+      'Payroll & Salaries',
+      'Accounts & Ledger',
+    ]) {
+      expect(
+        within(navigation).getByRole('link', { name: label }),
+      ).toBeInTheDocument();
+    }
+
+    const paymentsLink = within(navigation).getByRole('link', {
+      name: 'Payments & Receipts',
+    });
+    await userEvent.click(paymentsLink);
+    expect(financeLink).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(paymentsLink).toHaveClass('navigation-sublink-active'),
+    );
+    for (const label of ['Fee Operations', 'Expense Management', 'Payroll & Salaries', 'Accounts & Ledger']) {
+      expect(
+        within(navigation).getByRole('link', { name: label }),
+      ).not.toHaveClass('navigation-sublink-active');
+    }
+
+    const payrollLink = within(navigation).getByRole('link', {
+      name: 'Payroll & Salaries',
+    });
+    await userEvent.click(payrollLink);
+    expect(financeLink).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(payrollLink).toHaveClass('navigation-sublink-active'),
+    );
+    expect(paymentsLink).not.toHaveClass('navigation-sublink-active');
+    for (const label of ['Fee Operations', 'Expense Management', 'Accounts & Ledger']) {
+      expect(
+        within(navigation).getByRole('link', { name: label }),
+      ).not.toHaveClass('navigation-sublink-active');
+    }
+
+    const studentsLink = within(navigation).getByRole('link', { name: 'Students' });
+    await userEvent.click(studentsLink);
+    expect(financeLink).toHaveAttribute('aria-expanded', 'false');
+
+    const admissionsParent = within(navigation).getByRole('link', { name: 'Admissions' });
+    if (admissionsParent.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(admissionsParent);
+    }
+    const applicationsLinkAfterParent = within(navigation).getByRole('link', { name: 'Applications' });
+    await userEvent.click(applicationsLinkAfterParent);
+    await waitFor(() =>
+      expect(applicationsLinkAfterParent).toHaveClass('navigation-sublink-active'),
+    );
+    expect(admissionsParent).not.toHaveClass('navigation-link-active');
+
+    const staffParent = navigation.querySelector(
+      '[data-navigation-item="Staff"] a',
+    ) as HTMLAnchorElement;
+    expect(staffParent).not.toBeNull();
+    if (staffParent.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(staffParent);
+    }
+    const allStaffLinkAfterParent = within(navigation).getByRole('link', { name: 'All Staff' });
+    await userEvent.click(allStaffLinkAfterParent);
+    await waitFor(() =>
+      expect(allStaffLinkAfterParent).toHaveClass('navigation-sublink-active'),
+    );
+    expect(staffParent).not.toHaveClass('navigation-link-active');
+  }, 20000);
 
   it('hides Admin modules and quick actions outside the assigned permissions', async () => {
     tenancyMocks.getOrganizationAccessContext.mockResolvedValueOnce({

@@ -1,0 +1,686 @@
+/*
+ * InstituteOS — selected organization theme application layer.
+ * Loaded after all workspace and feature styles so brand tokens win over
+ * legacy hard-coded neutral accents without changing layout or status meaning.
+ */
+
+.app-frame[data-theme] {
+  --color-ink: var(--theme-text) !important;
+  --color-muted: var(--theme-muted) !important;
+  --color-subtle: color-mix(in srgb, var(--theme-muted) 72%, var(--theme-surface)) !important;
+  --color-border: var(--theme-border) !important;
+  --color-border-strong: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-border)) !important;
+  --color-canvas: var(--theme-canvas) !important;
+  --color-surface: var(--theme-surface) !important;
+  --color-sidebar: var(--theme-surface) !important;
+  --color-sidebar-muted: var(--theme-muted) !important;
+  --color-accent: var(--theme-accent) !important;
+  --color-accent-dark: var(--theme-accent-strong) !important;
+  --color-accent-soft: var(--theme-accent-soft) !important;
+  --admin-gold: var(--theme-accent) !important;
+  --admin-gold-hover: var(--theme-accent-strong) !important;
+  --admin-gold-dark: var(--theme-accent-strong) !important;
+  --admin-gold-soft: var(--theme-accent-soft) !important;
+  --parent-gold: var(--theme-accent) !important;
+  --parent-gold-soft: var(--theme-accent-soft) !important;
+  --teacher-gold: var(--theme-accent) !important;
+  --teacher-accent: var(--theme-accent) !important;
+  --tr-gold: var(--theme-accent) !important;
+  --tr-gold2: var(--theme-accent-strong) !important;
+  --tr-goldsoft: var(--theme-accent-soft) !important;
+  accent-color: var(--theme-accent);
+  background: var(--theme-canvas);
+  color: var(--theme-text);
+}
+
+/* Workspace shell: retain the light premium surfaces, theme the interaction. */
+.app-frame[data-theme] .main-column,
+.app-frame[data-theme] .main-content {
+  background: var(--theme-canvas) !important;
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] .topbar,
+.app-frame[data-theme] .sidebar,
+.app-frame[data-theme] .app-footer {
+  border-color: var(--theme-border) !important;
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] .sidebar-label,
+.app-frame[data-theme] .sidebar-bottom,
+.app-frame[data-theme] .brand-name small,
+.app-frame[data-theme] .page-description,
+.app-frame[data-theme] .panel-heading p,
+.app-frame[data-theme] .section-heading > p {
+  color: var(--theme-muted);
+}
+
+/* Keep page introductions compact and readable across modules on phones. */
+@media (max-width: 640px) {
+  .app-frame[data-theme] .page-description {
+    max-width: 100%;
+    margin-top: 5px;
+    font-size: 11px !important;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+}
+
+.app-frame[data-theme] .navigation-link:hover,
+.app-frame[data-theme] .navigation-parent-link:hover,
+.app-frame[data-theme] .navigation-sublink:hover {
+  background: var(--theme-accent-soft) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame[data-theme] .navigation-link:hover svg,
+.app-frame[data-theme] .navigation-parent-link:hover svg {
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame[data-theme] .navigation-link-active,
+.app-frame[data-theme] .navigation-link-active:hover,
+.app-frame[data-theme] .navigation-parent-link.navigation-link-active,
+.app-frame[data-theme] .navigation-sublink-active,
+.app-frame[data-theme] .navigation-sublink-active:hover,
+.app-frame[data-theme] .workspace-top-dashboard.is-active {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme] .navigation-link-active svg,
+.app-frame[data-theme] .navigation-sublink-active svg,
+.app-frame[data-theme] .workspace-top-dashboard.is-active svg {
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme] .navigation-link-active::before,
+.app-frame[data-theme] .navigation-sublink-active::before {
+  background: var(--theme-accent-contrast) !important;
+}
+
+/* Primary actions use the selected theme, including Admin and Live overrides. */
+.app-frame[data-theme] .button.button-primary,
+.app-frame[data-theme] button.button-primary,
+.app-frame[data-theme] a.button-primary,
+.app-frame[data-theme] .settings-primary-button,
+.app-frame[data-theme] .organization-dashboard-action,
+.app-frame[data-theme] .topbar-add-button,
+.app-frame[data-theme] .reference-quick-action,
+.app-frame[data-theme] .enroll-footer .button-primary,
+.app-frame[data-theme] .payroll-page .button-primary {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  background-image: none !important;
+  color: var(--theme-accent-contrast) !important;
+  -webkit-text-fill-color: var(--theme-accent-contrast) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--theme-accent) 20%, transparent) !important;
+}
+
+.app-frame[data-theme] .button.button-primary:hover:not(:disabled),
+.app-frame[data-theme] button.button-primary:hover:not(:disabled),
+.app-frame[data-theme] a.button-primary:hover,
+.app-frame[data-theme] .settings-primary-button:hover:not(:disabled),
+.app-frame[data-theme] .organization-dashboard-action:hover,
+.app-frame[data-theme] .topbar-add-button:hover,
+.app-frame[data-theme] .reference-quick-action:hover,
+.app-frame[data-theme] .enroll-footer .button-primary:hover:not(:disabled),
+.app-frame[data-theme] .payroll-page .button-primary:hover:not(:disabled) {
+  border-color: var(--theme-accent-strong) !important;
+  background: var(--theme-accent-strong) !important;
+  background-image: none !important;
+  color: var(--theme-accent-contrast) !important;
+  -webkit-text-fill-color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme] .button-secondary:hover:not(:disabled),
+.app-frame[data-theme] .button-quiet:hover:not(:disabled),
+.app-frame[data-theme] .button-icon:hover:not(:disabled),
+.app-frame[data-theme] .settings-quiet-button:hover:not(:disabled) {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+/* Selected tabs, filters and segmented navigation. */
+.app-frame[data-theme] .settings-tab.is-active,
+.app-frame[data-theme] .settings-category-card.is-active,
+.app-frame[data-theme] .admissions-tab.active,
+.app-frame[data-theme] .academics-tab.active,
+.app-frame[data-theme] .events-holidays-tabs button.active,
+.app-frame[data-theme] .reporting-workspace-tabs button[aria-selected="true"],
+.app-frame[data-theme] .examinations-module-nav button.is-active,
+.app-frame[data-theme] .student-profile-tabs button.active,
+.app-frame[data-theme] .finance-tabs button.active,
+.app-frame[data-theme] [role="tab"][aria-selected="true"] {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame[data-theme] .settings-tab.is-active,
+.app-frame[data-theme] .admissions-tab.active,
+.app-frame[data-theme] .academics-tab.active {
+  box-shadow: inset 0 -2px 0 var(--theme-accent) !important;
+}
+
+/* Forms and keyboard focus. */
+.app-frame[data-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app-frame[data-theme] select,
+.app-frame[data-theme] textarea {
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] input:focus,
+.app-frame[data-theme] select:focus,
+.app-frame[data-theme] textarea:focus,
+.app-frame[data-theme] input:focus-visible,
+.app-frame[data-theme] select:focus-visible,
+.app-frame[data-theme] textarea:focus-visible,
+.app-frame[data-theme] :focus-visible {
+  outline-color: var(--theme-accent) !important;
+  border-color: var(--theme-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 18%, transparent);
+}
+
+.app-frame[data-theme] input[type="checkbox"],
+.app-frame[data-theme] input[type="radio"],
+.app-frame[data-theme] input[type="range"] {
+  accent-color: var(--theme-accent);
+}
+
+/* Shared cards, panels, tables and neutral surfaces. */
+.app-frame[data-theme] .panel,
+.app-frame[data-theme] .system-panel,
+.app-frame[data-theme] .settings-card,
+.app-frame[data-theme] .reference-dashboard-panel,
+.app-frame[data-theme] .reference-module-section,
+.app-frame[data-theme] .finance-section,
+.app-frame[data-theme] .reference-student-card,
+.app-frame[data-theme] .reference-staff-card,
+.app-frame[data-theme] .reference-family-contact-card,
+.app-frame[data-theme] .setup-step-content,
+.app-frame[data-theme] .setup-list-card {
+  border-color: var(--theme-border);
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] .panel-heading h2,
+.app-frame[data-theme] .section-heading h2,
+.app-frame[data-theme] .setup-step-intro h2,
+.app-frame[data-theme] .setup-list-title h3 {
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] .setup-step-intro > div:first-child > p,
+.app-frame[data-theme] .setup-list-help,
+.app-frame[data-theme] .setup-list-example {
+  color: var(--theme-muted);
+}
+
+/* Icons, metric indicators and progress tracks follow the brand accent. */
+.app-frame[data-theme] .admin-dashboard-icon,
+.app-frame[data-theme] .admin-dashboard-feature-icon {
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, var(--theme-border)) !important;
+  background: var(--theme-icon-bg) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame[data-theme] .workspace-metric-progress {
+  background: var(--theme-surface-muted) !important;
+}
+
+.app-frame[data-theme] .workspace-metric-progress > span {
+  background: linear-gradient(90deg, var(--theme-progress-start), var(--theme-progress-end)) !important;
+}
+
+/* Text links, small accents and decorative rules. */
+.app-frame[data-theme] .eyebrow,
+.app-frame[data-theme] .section-kicker,
+.app-frame[data-theme] .text-link,
+.app-frame[data-theme] .setup-step-kicker,
+.app-frame[data-theme] .academic-sections-metric-icon,
+.app-frame[data-theme] .academic-sessions-metric-icon {
+  color: var(--theme-accent-strong);
+}
+
+.app-frame[data-theme] .text-link:hover,
+.app-frame[data-theme] a:not(.button):hover {
+  color: var(--theme-accent-strong);
+}
+
+.app-frame[data-theme] .foundation-note-line,
+.app-frame[data-theme] .loading-mark {
+  background-color: var(--theme-accent);
+}
+
+.app-frame[data-theme] .loading-mark {
+  border-top-color: var(--theme-accent-strong);
+}
+
+/* Theme-aware setup stepper and organization settings cards. */
+.app-frame[data-theme] .setup-stepper > button.current,
+.app-frame[data-theme] .setup-suggestions button:hover,
+.app-frame[data-theme] .setup-add-control button:hover {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame[data-theme] .setup-stepper > button.completed .setup-step-number,
+.app-frame[data-theme] .setup-step-number {
+  background: var(--theme-icon-bg);
+  color: var(--theme-accent-strong);
+  border-color: var(--theme-border);
+}
+
+.app-frame[data-theme] .organization-navigation-option.is-selected {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent-soft) !important;
+}
+
+.app-frame[data-theme] .organization-navigation-preview {
+  border-color: var(--theme-border);
+  background: var(--theme-canvas);
+}
+
+.app-frame[data-theme] .organization-navigation-preview span {
+  background: var(--theme-border);
+}
+
+.app-frame[data-theme] .organization-navigation-preview span:first-child {
+  background: var(--theme-header);
+}
+
+.app-frame[data-theme] .organization-navigation-copy strong {
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] .organization-navigation-copy small {
+  color: var(--theme-muted);
+}
+
+/* Do not recolor success, warning, danger, attendance or financial statuses. */
+
+/* Additional legacy workspace accents that predate the shared components. */
+.app-frame[data-theme] .admin-quick-action,
+.app-frame[data-theme] .admin-dashboard-quick-action,
+.app-frame[data-theme] .teacher-quick-action,
+.app-frame[data-theme] .parent-quick-action {
+  border-color: color-mix(in srgb, var(--theme-accent) 32%, var(--theme-border));
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+
+.app-frame[data-theme] .admin-quick-action:hover,
+.app-frame[data-theme] .admin-dashboard-quick-action:hover,
+.app-frame[data-theme] .teacher-quick-action:hover,
+.app-frame[data-theme] .parent-quick-action:hover {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme] .admin-metric-icon,
+.app-frame[data-theme] .parent-metric-icon,
+.app-frame[data-theme] .parent-fee-icon,
+.app-frame[data-theme] .parent-result-icon,
+.app-frame[data-theme] .parent-message-icon,
+.app-frame[data-theme] .teacher-class-icon,
+.app-frame[data-theme] .teacher-upcoming-icon,
+.app-frame[data-theme] .admin-dashboard-notice-icon,
+.app-frame[data-theme] .admin-dashboard-avatar {
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, var(--theme-border));
+  background: var(--theme-icon-bg);
+  color: var(--theme-accent-strong);
+}
+
+.app-frame[data-theme] .parent-fees-progress,
+.app-frame[data-theme] .parent-results-progress,
+.app-frame[data-theme] .parent-dashboard-progress,
+.app-frame[data-theme] .admin-dashboard-progress {
+  background: var(--theme-surface-muted);
+}
+
+.app-frame[data-theme] .parent-fees-progress > span,
+.app-frame[data-theme] .parent-results-progress > span,
+.app-frame[data-theme] .parent-dashboard-progress > span,
+.app-frame[data-theme] .admin-dashboard-progress > span {
+  background: linear-gradient(90deg, var(--theme-progress-start), var(--theme-progress-end));
+}
+
+.app-frame[data-theme] .welcome-panel {
+  border-color: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-border));
+  background: linear-gradient(
+    112deg,
+    var(--theme-accent-soft) 0%,
+    var(--theme-surface) 68%,
+    color-mix(in srgb, var(--theme-accent) 10%, var(--theme-canvas)) 100%
+  );
+}
+
+.app-frame[data-theme] .welcome-copy h2 {
+  color: var(--theme-text);
+}
+
+.app-frame[data-theme] .welcome-copy > p:not(.eyebrow) {
+  color: var(--theme-muted);
+}
+
+.app-frame[data-theme] .welcome-mark {
+  border-color: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+  color: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+.app-frame[data-theme] .welcome-mark::before,
+.app-frame[data-theme] .welcome-mark::after {
+  border-color: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+/* Keep feature-specific state colors intact; only neutral selected states inherit the brand. */
+.app-frame[data-theme] .setup-stepper > button.current .setup-step-number,
+.app-frame[data-theme] .organization-theme-option.is-selected .organization-theme-selection {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-contrast);
+}
+
+
+/* Final theme-aware sidebar: Teal and Sapphire use their own dark header palette.
+   Obsidian keeps its existing light sidebar; the topbar remains white in every theme. */
+.app-frame[data-theme="teal-ocean"] .sidebar,
+.app-frame[data-theme="midnight-sapphire"] .sidebar {
+  border-color: color-mix(in srgb, var(--theme-header-text) 14%, var(--theme-header)) !important;
+  background: var(--theme-header) !important;
+  color: var(--theme-header-text) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .brand-name strong,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .brand-name strong {
+  color: var(--theme-header-text) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .brand-name small,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .brand-name small,
+.app-frame[data-theme="teal-ocean"] .sidebar .sidebar-label,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .sidebar-label,
+.app-frame[data-theme="teal-ocean"] .sidebar .sidebar-bottom,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .sidebar-bottom,
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-group-heading,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-group-heading {
+  color: var(--theme-header-muted) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .brand-mark,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .brand-mark {
+  border-color: var(--theme-header-raised) !important;
+  background: var(--theme-header-raised) !important;
+  color: var(--theme-header-text) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link {
+  color: var(--theme-header-muted) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link svg,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link svg,
+.app-frame[data-theme="teal-ocean"] .sidebar .sidebar-collapse-button,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .sidebar-collapse-button {
+  color: var(--theme-header-muted) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link:hover,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link:hover,
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-parent-row:hover,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-parent-row:hover {
+  background: color-mix(in srgb, var(--theme-accent) 24%, var(--theme-header)) !important;
+  color: var(--theme-header-text) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link:hover svg,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link:hover svg {
+  color: var(--theme-header-text) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link-active,
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link-active:hover,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link-active,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link-active:hover,
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-sublink-active,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-sublink-active {
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-link-active svg,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-link-active svg,
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-sublink-active svg,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-sublink-active svg {
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .sidebar-collapse-button,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .sidebar-collapse-button {
+  border-color: color-mix(in srgb, var(--theme-header-text) 18%, transparent) !important;
+  background: var(--theme-header-raised) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-item-group:has(.navigation-sublink),
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-item-group:has(.navigation-sublink) {
+  background: color-mix(in srgb, var(--theme-header-text) 5%, var(--theme-header)) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .topbar,
+.app-frame[data-theme="midnight-sapphire"] .topbar {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+/* Organization is its own module hub, not the institute analytics dashboard. */
+.app-frame-admin[data-theme] .organization-module-overview {
+  display: grid;
+  gap: 22px;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-heading h1 {
+  margin: 0 0 8px;
+  color: var(--theme-text);
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.035em;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-heading .eyebrow {
+  margin: 0 0 8px;
+  color: var(--theme-accent-strong);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-card {
+  display: flex;
+  min-width: 0;
+  min-height: 92px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--theme-border);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  padding: 18px;
+  color: var(--theme-text);
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, var(--theme-border));
+  border-radius: 12px;
+  background: var(--theme-icon-bg);
+  color: var(--theme-accent-strong);
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-card > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-card strong {
+  color: var(--theme-text);
+  font-size: 13px;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-card small {
+  color: var(--theme-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.app-frame-admin[data-theme] .organization-module-overview-arrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--theme-accent-strong);
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 680px) {
+  .app-frame-admin[data-theme] .organization-module-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Keep expanded/current navigation states legible on the dark themed sidebar. */
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-parent-toggle.navigation-parent-current,
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-parent-toggle.navigation-parent-current:hover,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-parent-toggle.navigation-parent-current,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-parent-toggle.navigation-parent-current:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 46%, transparent) !important;
+  background: color-mix(in srgb, var(--theme-accent) 25%, var(--theme-header)) !important;
+  color: var(--theme-header-text) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-parent-toggle.navigation-parent-current svg,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-parent-toggle.navigation-parent-current svg {
+  color: var(--theme-accent) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-sublink-active:hover,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-sublink-active:hover {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-accent) !important;
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .navigation-sublink-active:hover svg,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .navigation-sublink-active:hover svg {
+  color: var(--theme-accent-contrast) !important;
+}
+
+.app-frame[data-theme="teal-ocean"] .sidebar .sidebar-collapse-button:hover,
+.app-frame[data-theme="midnight-sapphire"] .sidebar .sidebar-collapse-button:hover {
+  border-color: var(--theme-accent) !important;
+  background: var(--theme-header-raised) !important;
+  color: var(--theme-header-text) !important;
+}
+
+
+/* Finance is a live theme-aware workspace; retain semantic status colors only. */
+
+.app-frame-admin[data-theme] .finance-page .finance-tabs {
+  border-bottom-color: var(--theme-border) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-tab:hover,
+.app-frame-admin[data-theme] .finance-page .finance-tab-active {
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-tab-active {
+  border-bottom-color: var(--theme-accent) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-operation-card {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-operation-card:hover:not(.is-upcoming) {
+  border-color: var(--theme-accent) !important;
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--theme-accent) 12%, transparent) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-operation-icon {
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 22%, var(--theme-border)) !important;
+  background: var(--theme-icon-bg) !important;
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-operation-link,
+.app-frame-admin[data-theme] .finance-page .finance-field input:focus,
+.app-frame-admin[data-theme] .finance-page input:focus-visible,
+.app-frame-admin[data-theme] .finance-page select:focus-visible {
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-field input:focus,
+.app-frame-admin[data-theme] .finance-page input:focus-visible,
+.app-frame-admin[data-theme] .finance-page select:focus-visible {
+  outline-color: var(--theme-accent) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-operation-card.is-upcoming {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-canvas) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-section,
+.app-frame-admin[data-theme] .finance-page .finance-plan-total,
+.app-frame-admin[data-theme] .finance-page .finance-section-scope-note {
+  border-color: var(--theme-border) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-plan-total {
+  background: var(--theme-accent-soft) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-plan-total strong {
+  color: var(--theme-accent-strong) !important;
+}
+
+.app-frame-admin[data-theme] .finance-page .finance-section-scope-note {
+  background: var(--theme-canvas) !important;
+  color: var(--theme-muted) !important;
+}
+
+/* Payroll uses the same semantic palette and shared metric-card primitive. */
+.app-frame-admin[data-theme] .payroll-page .payroll-metric {
+  border-color: var(--theme-border) !important;
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}

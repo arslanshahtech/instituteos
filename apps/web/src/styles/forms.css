@@ -59,7 +59,7 @@ select:focus-visible {
   gap: 7px;
 }
 .form-field label {
-  color: #34485a;
+  color: var(--theme-text, #34485a);
   font-size: 11px;
   font-weight: 650;
 }
@@ -86,7 +86,7 @@ select:focus-visible {
   line-height: 1.45;
 }
 .field-hint {
-  color: var(--color-muted);
+  color: var(--theme-muted, var(--color-muted));
 }
 .form-error {
   color: var(--color-negative);
